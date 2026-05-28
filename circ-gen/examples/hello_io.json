@@ -1,0 +1,19 @@
+{
+  "name": "hello_io",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+        {"id": "vcc",   "type": "Constant", "value": 1, "ports": {"Out": "always_on"}},
+        {"id": "led_on","type": "LED",     "ports": {"In": "always_on"}},
+
+        {"id": "btn",   "type": "Button",  "ports": {"Out": "pressed"}},
+        {"id": "led_p", "type": "LED",     "ports": {"In": "pressed"}},
+
+        {"id": "inv",   "type": "NOT",     "in": "pressed", "out": "not_pressed"},
+        {"id": "led_n", "type": "LED",     "ports": {"In": "not_pressed"}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "full_adder_demo",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["A", "B", "Cin"],
+        "out": ["Sum", "Cout"]
+      },
+      "components": [
+        {"id": "x1", "type": "XOR", "in": ["A", "B"],     "out": "p"},
+        {"id": "x2", "type": "XOR", "in": ["p", "Cin"],   "out": "Sum"},
+        {"id": "a1", "type": "AND", "in": ["A", "B"],     "out": "g1"},
+        {"id": "a2", "type": "AND", "in": ["p", "Cin"],   "out": "g2"},
+        {"id": "o1", "type": "OR",  "in": ["g1", "g2"],   "out": "Cout"}
+      ]
+    }
+  ]
+}

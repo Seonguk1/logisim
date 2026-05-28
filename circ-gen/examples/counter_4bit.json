@@ -1,0 +1,22 @@
+{
+  "name": "counter_4bit",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["rst", "en"],
+        "out": ["q", "carry"],
+        "widths": {"rst": 1, "en": 1, "q": 4, "carry": 1}
+      },
+      "components": [
+        {"id":"clk", "type":"Clock", "ports":{"Out":"tick"}},
+        {"id":"cnt", "type":"Counter", "width":4,
+         "ports":{
+           "Clk":"tick", "Reset":"rst", "En":"en",
+           "Q":"q", "Carry":"carry"
+         }}
+      ]
+    }
+  ]
+}

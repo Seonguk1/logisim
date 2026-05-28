@@ -1,0 +1,350 @@
+{
+  "_comment": "Phase 2a Tetris game core, 10-wide board (standard 10x20 tetris). 7-block ROM (no rotation), 4-cycle lockdown FSM, per-block max_x via ROM+Comparator. Note: x_pos is 3-bit (max 7), so O-block (2-wide) reaches cells 7-8 instead of ideal 8-9 (cell 9 unreachable). All other blocks reach cell 9 (the right wall).",
+  "circuits": [
+    {
+      "name": "game_core",
+      "io": {
+        "in":  ["tick", "game_tick", "rst", "btn_L", "btn_R", "btn_D"],
+        "out": ["r0","r1","r2","r3","r4","r5","r6","r7","r8","r9",
+                "r10","r11","r12","r13","r14","r15","r16","r17","r18","r19",
+                "line_full","score_event","game_over"],
+        "widths": {
+          "r0":10,"r1":10,"r2":10,"r3":10,"r4":10,
+          "r5":10,"r6":10,"r7":10,"r8":10,"r9":10,
+          "r10":10,"r11":10,"r12":10,"r13":10,"r14":10,
+          "r15":10,"r16":10,"r17":10,"r18":10,"r19":10
+        }
+      },
+      "components": [
+        {"_comment": "--- Constants ---"},
+        {"id":"low",   "type":"Constant","value":0,             "ports":{"Out":"low"}},
+        {"id":"hi",    "type":"Constant","value":1,             "ports":{"Out":"hi"}},
+        {"id":"zero10","type":"Constant","value":0,"width":10,  "ports":{"Out":"zero10"}},
+        {"id":"three3","type":"Constant","value":3,"width":3,   "ports":{"Out":"three3"}},
+        {"id":"zero3", "type":"Constant","value":0,"width":3,   "ports":{"Out":"zero3"}},
+        {"id":"zero5", "type":"Constant","value":0,"width":5,   "ports":{"Out":"zero5"}},
+        {"id":"zero2", "type":"Constant","value":0,"width":2,   "ports":{"Out":"zero2"}},
+        {"id":"one5",  "type":"Constant","value":1,"width":5,   "ports":{"Out":"one5"}},
+        {"id":"mask_full","type":"Constant","value":1023,"width":10, "ports":{"Out":"mask_full"}},
+
+        {"_comment": "--- Button edge detectors ---"},
+        {"id":"edL", "type":"SUBCIRCUIT","of":"edge_det",
+         "ports":{"sig":"btn_L","tick":"tick","rst":"rst","pulse":"pL"}},
+        {"id":"edR", "type":"SUBCIRCUIT","of":"edge_det",
+         "ports":{"sig":"btn_R","tick":"tick","rst":"rst","pulse":"pR"}},
+        {"id":"edD", "type":"SUBCIRCUIT","of":"edge_det",
+         "ports":{"sig":"btn_D","tick":"tick","rst":"rst","pulse":"pD"}},
+
+        {"_comment": "--- Block type counter (0..6, advances on lockdown_done) ---"},
+        {"id":"type_cnt", "type":"Counter","width":3,"label":"Type",
+         "attrs":{"max":"6"},
+         "ports":{"Clk":"tick","Reset":"low","Load":"rst","En":"new_trigger",
+                  "UpDown":"hi","D":"zero3","Q":"type"}},
+
+        {"_comment": "--- Block-shape ROMs (4 rows x 7 types), 10-bit data. Originals were 0xF000-style 16-bit left-aligned; here >>6 for 10-bit width. ---"},
+        {"id":"rom_r0", "type":"ROM","addr_bits":3,"data_bits":10,
+         "contents":[0, 384, 256, 128, 512, 384, 768],
+         "ports":{"A":"type","D":"block_r0"}},
+        {"id":"rom_r1", "type":"ROM","addr_bits":3,"data_bits":10,
+         "contents":[960, 384, 896, 896, 896, 768, 384],
+         "ports":{"A":"type","D":"block_r1"}},
+        {"id":"rom_r2", "type":"ROM","addr_bits":3,"data_bits":10,
+         "contents":[0],
+         "ports":{"A":"type","D":"block_r2"}},
+        {"id":"rom_r3", "type":"ROM","addr_bits":3,"data_bits":10,
+         "contents":[0],
+         "ports":{"A":"type","D":"block_r3"}},
+
+        {"_comment": "--- X position split + shift amount (4-bit, MSB forced 0; max shamt=7) ---"},
+        {"id":"sp_x", "type":"Splitter","width":3,
+         "ports":{"Combined":"x_pos","0":"xb0","1":"xb1","2":"xb2"}},
+        {"id":"sp_shamt", "type":"Splitter","width":4,
+         "ports":{"Combined":"shamt","0":"xb0","1":"xb1","2":"xb2","3":"low"}},
+
+        {"_comment": "--- Per-row block shifters (logical-right = visual-right shift), width 10 ---"},
+        {"foreach": {"j": [0, 4]}, "template":
+          {"id":"sh_r{j}", "type":"Shifter","width":10,"attrs":{"shift":"lr"},
+           "ports":{"In":"block_r{j}","Sh":"shamt","Out":"shifted_r{j}"}}
+        },
+
+        {"_comment": "--- Sub-step counter (0,1,2,3) for 4-cycle lockdown FSM ---"},
+        {"id":"sub_cnt", "type":"Counter","width":2,"label":"Sub",
+         "ports":{"Clk":"tick","Reset":"rst","En":"sub_en",
+                  "UpDown":"hi","D":"zero2","Q":"sub"}},
+        {"id":"sp_sub", "type":"Splitter","width":2,
+         "ports":{"Combined":"sub","0":"sb0","1":"sb1"}},
+        {"id":"sub_active", "type":"OR","inputs":2,"in":["sb0","sb1"],"out":"lockdown_active"},
+        {"id":"sub_at_3",   "type":"AND","inputs":2,"in":["sb0","sb1"],"out":"sub_at_3"},
+        {"id":"n_lock",     "type":"NOT","in":["lockdown_active"],"out":"n_lockdown_active"},
+        {"id":"sub_lockdone","type":"AND","inputs":2,"in":["sub_at_3","lockdown_active"],"out":"lockdown_done"},
+        {"id":"sp_sub_5", "type":"Splitter","width":5,
+         "ports":{"Combined":"sub5","0":"sb0","1":"sb1","2":"low","3":"low","4":"low"}},
+
+        {"_comment": "--- Y+1..Y+4 adders for collision-look-ahead + lockdown write_y ---"},
+        {"id":"y_inc1", "type":"Adder","width":5,
+         "ports":{"A":"y_pos","B":"one5","Cin":"low","S":"y1","Cout":"_nc_co1"}},
+        {"id":"y_inc2", "type":"Adder","width":5,
+         "ports":{"A":"y1","B":"one5","Cin":"low","S":"y2","Cout":"_nc_co2"}},
+        {"id":"y_inc3", "type":"Adder","width":5,
+         "ports":{"A":"y2","B":"one5","Cin":"low","S":"y3","Cout":"_nc_co3"}},
+        {"id":"y_inc4", "type":"Adder","width":5,
+         "ports":{"A":"y3","B":"one5","Cin":"low","S":"y4","Cout":"_nc_co4"}},
+        {"id":"write_y_add", "type":"Adder","width":5,
+         "ports":{"A":"y_pos","B":"sub5","Cin":"low","S":"write_y","Cout":"_nc_co_wy"}},
+
+        {"id":"sp_y", "type":"Splitter","width":5,
+         "ports":{"Combined":"y_pos","0":"yb0","1":"yb1","2":"yb2","3":"yb3","4":"yb4"}},
+
+        {"_comment": "--- 4 collision-check rows: board_y(j+1) AND shifted_r(j), 10-bit OR-reduce ---"},
+        {"foreach": {"j": [0, 4]}, "template": [
+          {"id":"mux_y{j+1}", "type":"Multiplexer","select_bits":5,"width":10,
+           "ports":{
+             "Sel":"y{j+1}",
+             "foreach": {"i": [0, 20]},
+             "template": {"In{i}": "row{i}"},
+             "In20":"zero10","In21":"zero10","In22":"zero10","In23":"zero10",
+             "In24":"zero10","In25":"zero10","In26":"zero10","In27":"zero10",
+             "In28":"zero10","In29":"zero10","In30":"zero10","In31":"zero10",
+             "Out":"board_y{j+1}"
+           }},
+          {"id":"and_c{j}", "type":"AND","inputs":2,"width":10,
+           "in":["board_y{j+1}","shifted_r{j}"],"out":"cbits{j}"},
+          {"id":"ro_c{j}", "type":"SUBCIRCUIT","of":"reduce_or10",
+           "ports":{"data":"cbits{j}","any":"col{j}"}}
+        ]},
+
+        {"id":"col_board","type":"OR","inputs":4,"in":["col0","col1","col2","col3"],"out":"collide_board"},
+        {"id":"y_high_or","type":"OR","inputs":3,"in":["yb1","yb2","yb3"],"out":"y_high_or"},
+        {"id":"y_at_max","type":"AND","inputs":2,"in":["yb4","y_high_or"],"out":"y_at_max"},
+        {"id":"col_down", "type":"OR","inputs":2,"in":["y_at_max","collide_board"],"out":"collide_down"},
+        {"id":"n_col_d",  "type":"NOT","in":["collide_down"],"out":"n_collide_down"},
+
+        {"_comment": "--- LEFT wall gating: x_pos == 0 ---"},
+        {"id":"x_is_zero","type":"NOR","inputs":3,"in":["xb0","xb1","xb2"],"out":"x_is_zero"},
+        {"id":"n_x_zero", "type":"NOT","in":["x_is_zero"],"out":"n_x_zero"},
+
+        {"_comment": "--- RIGHT wall gating: ROM[type] -> max_x per block, Comparator EQ -> x_at_max. For 10-wide board: I(4-wide) max=6, others max=7 (3-bit x_pos limit; O-block ideal max=8 unreachable, costs cell 9). ---"},
+        {"id":"rom_max_x", "type":"ROM","addr_bits":3,"data_bits":3,
+         "contents":[6, 7, 7, 7, 7, 7, 7],
+         "ports":{"A":"type","D":"max_x"}},
+        {"id":"cmp_max", "type":"Comparator","width":3,
+         "ports":{"A":"x_pos","B":"max_x","EQ":"x_at_max","GT":"_nc_cmp_gt","LT":"_nc_cmp_lt"}},
+        {"id":"n_x_max", "type":"NOT","in":["x_at_max"],"out":"n_x_at_max"},
+        {"id":"n_pL",    "type":"NOT","in":["pL"],"out":"n_pL"},
+
+        {"_comment": "--- Horizontal move gating ---"},
+        {"id":"left_safe", "type":"AND","inputs":2,"in":["pL","n_x_zero"], "out":"left_safe"},
+        {"id":"right_raw", "type":"AND","inputs":2,"in":["pR","n_x_at_max"],  "out":"right_raw"},
+        {"id":"right_safe","type":"AND","inputs":4,"in":["right_raw","n_pL","n_lockdown_active","n_pause"], "out":"right_safe"},
+        {"id":"left_safe2","type":"AND","inputs":3,"in":["left_safe","n_lockdown_active","n_pause"], "out":"left_safe2"},
+        {"id":"x_move_en", "type":"OR", "inputs":2,"in":["left_safe2","right_safe"], "out":"x_move_en"},
+
+        {"_comment": "--- Drop + lockdown ---"},
+        {"id":"drop_raw",  "type":"OR", "inputs":2,"in":["pD","game_tick"],"out":"drop_raw"},
+        {"id":"drop_attempt","type":"AND","inputs":3,"in":["drop_raw","n_lockdown_active","n_pause"],"out":"drop_attempt"},
+        {"id":"safe_drop", "type":"AND","inputs":2,"in":["drop_attempt","n_collide_down"],"out":"safe_drop"},
+        {"id":"lockdown_trig","type":"AND","inputs":2,"in":["drop_attempt","collide_down"],"out":"lockdown_trigger"},
+
+        {"_comment": "--- Game pause gating: shifting=1 freezes lockdown / write / movement. ---"},
+        {"id":"sub_en_raw","type":"OR","inputs":2,"in":["lockdown_trigger","lockdown_active"],"out":"sub_en_raw"},
+        {"id":"sub_en_g", "type":"AND","inputs":2,"in":["sub_en_raw","n_pause"],"out":"sub_en"},
+
+        {"_comment": "--- X Counter: width 3, value 0..7. Loaded to 3 on new_trigger (= lockdown_done&~line_full | shift_done | rst). ---"},
+        {"id":"x_move_active","type":"AND","inputs":2,"in":["x_move_en","n_lockdown_active"],"out":"x_move_active"},
+        {"id":"x_en_or","type":"OR","inputs":2,"in":["new_trigger","x_move_active"],"out":"x_en"},
+        {"id":"x_cnt", "type":"Counter","width":3,"label":"Xc",
+         "attrs":{"max":"7"},
+         "ports":{"Clk":"tick","Reset":"low","Load":"new_trigger","En":"x_en",
+                  "UpDown":"right_safe","D":"three3","Q":"x_pos"}},
+
+        {"_comment": "--- Y Counter: width 5, value 0..19. Loaded to 0 on new_trigger. ---"},
+        {"id":"y_drop_active","type":"AND","inputs":2,"in":["safe_drop","n_lockdown_active"],"out":"y_drop_active"},
+        {"id":"y_en_or","type":"OR","inputs":2,"in":["new_trigger","y_drop_active"],"out":"y_en"},
+        {"id":"y_cnt", "type":"Counter","width":5,"label":"Yc",
+         "attrs":{"max":"19"},
+         "ports":{"Clk":"tick","Reset":"low","Load":"new_trigger","En":"y_en",
+                  "UpDown":"hi","D":"zero5","Q":"y_pos"}},
+
+        {"_comment": "--- Mask MUX: pick shifted_r(sub) for write into board ---"},
+        {"id":"mask_mux", "type":"Multiplexer","select_bits":2,"width":10,
+         "ports":{"Sel":"sub",
+                  "In0":"shifted_r0","In1":"shifted_r1","In2":"shifted_r2","In3":"shifted_r3",
+                  "Out":"write_mask"}},
+        {"id":"write_en_raw","type":"OR","inputs":2,"in":["lockdown_trigger","lockdown_active"],"out":"write_en_raw"},
+        {"id":"write_en_g","type":"AND","inputs":2,"in":["write_en_raw","n_pause"],"out":"write_en"},
+
+        {"_comment": "--- Line-clear detection: row_i == 0x3FF -> full_i; clear bit i = full_i & lockdown_done. 20-bit clear_mask combined via Splitter. ---"},
+        {"foreach": {"i": [0, 20]}, "template": [
+          {"id":"cmp_full{i}", "type":"Comparator","width":10,
+           "ports":{"A":"row{i}","B":"mask_full",
+                    "EQ":"full{i}","GT":"_nc_fgt{i}","LT":"_nc_flt{i}"}},
+          {"id":"ck{i}", "type":"AND","inputs":2,
+           "in":["full{i}","lockdown_done"], "out":"ck{i}"}
+        ]},
+        {"id":"sp_clear_g", "type":"Splitter","width":20,
+         "ports":{
+           "Combined":"clear_mask",
+           "foreach": {"i": [0, 20]},
+           "template": {"{i}": "ck{i}"}
+         }},
+
+        {"_comment": "--- Debug: line_full = OR(full_0..full_19), driven to main LED ---"},
+        {"id":"any_full_a","type":"OR","inputs":5,
+         "in":["full0","full1","full2","full3","full4"],"out":"af_a"},
+        {"id":"any_full_b","type":"OR","inputs":5,
+         "in":["full5","full6","full7","full8","full9"],"out":"af_b"},
+        {"id":"any_full_c","type":"OR","inputs":5,
+         "in":["full10","full11","full12","full13","full14"],"out":"af_c"},
+        {"id":"any_full_d","type":"OR","inputs":5,
+         "in":["full15","full16","full17","full18","full19"],"out":"af_d"},
+        {"id":"any_full_t","type":"OR","inputs":4,
+         "in":["af_a","af_b","af_c","af_d"],"out":"line_full"},
+
+        {"_comment": "--- score_event: 1-tick pulse at lockdown_done if any line was cleared. Driven to main for HexDigit. ---"},
+        {"id":"score_evt","type":"AND","inputs":2,"in":["ld_pulse","line_full"],"out":"score_event"},
+
+        {"_comment": "--- game_over: combinational, fires whenever the top 2 rows (spawn zone) are non-empty. Clears on RST since row registers reset. ---"},
+        {"id":"go_raw",   "type":"OR", "inputs":2,"in":["row_nonzero0","row_nonzero1"],"out":"game_over"},
+        {"id":"n_go",     "type":"NOT","in":["game_over"],"out":"n_game_over"},
+
+        {"_comment": "--- pause = shifting | game_over. Used to gate lockdown / write / movement / spawn. ---"},
+        {"id":"pause_or", "type":"OR", "inputs":2,"in":["shifting","game_over"],"out":"pause"},
+        {"id":"n_pause",  "type":"NOT","in":["pause"],"out":"n_pause"},
+
+        {"_comment": "--- Shifting FSM: start when lockdown_done & line_full, runs for 20 ticks via shift_cnt 0..19, then shift_done -> shifting drops, new block spawned. ---"},
+        {"id":"start_shift","type":"AND","inputs":2,"in":["lockdown_done","line_full"],"out":"start_shift"},
+        {"id":"shift_keep", "type":"AND","inputs":2,"in":["shifting","n_shift_done"],"out":"shift_keep"},
+        {"id":"sh_d_or",    "type":"OR", "inputs":2,"in":["start_shift","shift_keep"],"out":"shifting_d"},
+        {"id":"sh_dff",     "type":"DFF",
+         "ports":{"D":"shifting_d","Clk":"tick","Reset":"rst","Q":"shifting","Qn":"n_shifting"}},
+        {"id":"shift_rst",  "type":"OR","inputs":2,"in":["n_shifting","rst"],"out":"shift_rst"},
+        {"id":"shift_cnt",  "type":"Counter","width":5,"attrs":{"max":"19"},"label":"SCnt",
+         "ports":{"Clk":"tick","Reset":"shift_rst","En":"shifting",
+                  "UpDown":"hi","D":"zero5","Q":"shift_cnt_q"}},
+        {"id":"cnt19",      "type":"Constant","value":19,"width":5,"ports":{"Out":"cnt19"}},
+        {"id":"cmp_sdone",  "type":"Comparator","width":5,
+         "ports":{"A":"shift_cnt_q","B":"cnt19","EQ":"shift_done","GT":"_nc_sdg","LT":"_nc_sdl"}},
+        {"id":"not_sd",     "type":"NOT","in":["shift_done"],"out":"n_shift_done"},
+
+        {"_comment": "--- lockdown_done is sustained while shifting (sub_en gated), so we edge-detect to a 1-tick pulse for spawn logic. ---"},
+        {"id":"ld_q_dff", "type":"DFF",
+         "ports":{"D":"lockdown_done","Clk":"tick","Reset":"rst","Q":"ld_q"}},
+        {"id":"not_ld_q", "type":"NOT","in":["ld_q"],"out":"n_ld_q"},
+        {"id":"ld_pulse", "type":"AND","inputs":2,"in":["lockdown_done","n_ld_q"],"out":"ld_pulse"},
+
+        {"_comment": "--- new_trigger = rst | (ld_pulse & ~line_full & ~game_over) | (shift_done & ~game_over). ld_pulse is 1-tick; n_game_over blocks spawn after death. ---"},
+        {"id":"n_lf",        "type":"NOT","in":["line_full"],"out":"n_line_full"},
+        {"id":"ld_no_full",  "type":"AND","inputs":3,"in":["ld_pulse","n_line_full","n_game_over"],"out":"ld_no_full"},
+        {"id":"shift_done_g","type":"AND","inputs":2,"in":["shift_done","n_game_over"],"out":"shift_done_g"},
+        {"id":"new_trigger", "type":"OR", "inputs":3,"in":["ld_no_full","shift_done_g","rst"],"out":"new_trigger"},
+
+        {"_comment": "--- Row nonzero detection (all 20 rows); row_zero only for rows 1..19 (row 0's zero status is unused). ---"},
+        {"foreach": {"i": [0, 20]}, "template":
+          {"id":"ro_nz{i}", "type":"SUBCIRCUIT","of":"reduce_or10",
+           "ports":{"data":"row{i}","any":"row_nonzero{i}"}}
+        },
+        {"foreach": {"i": [1, 20]}, "template":
+          {"id":"not_nz{i}", "type":"NOT","in":["row_nonzero{i}"],"out":"row_zero{i}"}
+        },
+
+        {"_comment": "--- shift_in: row i empty AND row (i-1) non-empty AND shifting. i=0 has no row above -> shift_in0 forced low at splitter. ---"},
+        {"foreach": {"i": [1, 20]}, "template":
+          {"id":"si_g{i}", "type":"AND","inputs":3,
+           "in":["shifting","row_zero{i}","row_nonzero{i-1}"], "out":"shift_in{i}"}
+        },
+        {"_comment": "--- shift_out: row i non-empty AND row (i+1) empty AND shifting. i=19 has no row below -> shift_out19 forced low at splitter. ---"},
+        {"foreach": {"i": [0, 19]}, "template":
+          {"id":"so_g{i}", "type":"AND","inputs":3,
+           "in":["shifting","row_nonzero{i}","row_zero{i+1}"], "out":"shift_out{i}"}
+        },
+
+        {"id":"sp_si_g", "type":"Splitter","width":20,
+         "ports":{
+           "Combined":"shift_in_mask",
+           "0":"low",
+           "foreach": {"i": [1, 20]},
+           "template": {"{i}":"shift_in{i}"}
+         }},
+        {"id":"sp_so_g", "type":"Splitter","width":20,
+         "ports":{
+           "Combined":"shift_out_mask",
+           "19":"low",
+           "foreach": {"i": [0, 19]},
+           "template": {"{i}":"shift_out{i}"}
+         }},
+
+        {"_comment": "--- Board (write-through register bank with line clear + cascade shift) ---"},
+        {"id":"board", "type":"SUBCIRCUIT","of":"board",
+         "ports":{
+           "tick":"tick","rst":"rst",
+           "write_y":"write_y","write_mask":"write_mask","write_en":"write_en",
+           "clear_mask":"clear_mask",
+           "shift_in_mask":"shift_in_mask","shift_out_mask":"shift_out_mask",
+           "foreach": {"i": [0, 20]},
+           "template": {"row{i}": "row{i}"}
+         }},
+
+        {"_comment": "--- Render path: decode y_pos to one-hot for 20 rows ---"},
+        {"id":"dec_rend", "type":"Decoder","select_bits":5,
+         "ports":{
+           "Sel":"y_pos",
+           "foreach": {"i": [0, 20]},
+           "template": {"Out{i}": "ry{i}"},
+           "Out20":"rnc20","Out21":"rnc21","Out22":"rnc22","Out23":"rnc23",
+           "Out24":"rnc24","Out25":"rnc25","Out26":"rnc26","Out27":"rnc27",
+           "Out28":"rnc28","Out29":"rnc29","Out30":"rnc30","Out31":"rnc31"
+         }},
+
+        {"_comment": "--- Render rows 0..2 (special: Sel=low when index would go negative) ---"},
+        {"id":"ov0_0", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"ry0","In0":"zero10","In1":"shifted_r0","Out":"ovA0"}},
+        {"id":"ov0_1", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"low","In0":"zero10","In1":"shifted_r1","Out":"ovB0"}},
+        {"id":"ov0_2", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"low","In0":"zero10","In1":"shifted_r2","Out":"ovC0"}},
+        {"id":"ov0_3", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"low","In0":"zero10","In1":"shifted_r3","Out":"ovD0"}},
+        {"id":"contr0","type":"OR","inputs":4,"width":10,"in":["ovA0","ovB0","ovC0","ovD0"],"out":"contr0"},
+        {"id":"final0","type":"OR","inputs":2,"width":10,"in":["row0","contr0"],"out":"r0"},
+
+        {"id":"ov1_0", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"ry1","In0":"zero10","In1":"shifted_r0","Out":"ovA1"}},
+        {"id":"ov1_1", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"ry0","In0":"zero10","In1":"shifted_r1","Out":"ovB1"}},
+        {"id":"ov1_2", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"low","In0":"zero10","In1":"shifted_r2","Out":"ovC1"}},
+        {"id":"ov1_3", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"low","In0":"zero10","In1":"shifted_r3","Out":"ovD1"}},
+        {"id":"contr1","type":"OR","inputs":4,"width":10,"in":["ovA1","ovB1","ovC1","ovD1"],"out":"contr1"},
+        {"id":"final1","type":"OR","inputs":2,"width":10,"in":["row1","contr1"],"out":"r1"},
+
+        {"id":"ov2_0", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"ry2","In0":"zero10","In1":"shifted_r0","Out":"ovA2"}},
+        {"id":"ov2_1", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"ry1","In0":"zero10","In1":"shifted_r1","Out":"ovB2"}},
+        {"id":"ov2_2", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"ry0","In0":"zero10","In1":"shifted_r2","Out":"ovC2"}},
+        {"id":"ov2_3", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"low","In0":"zero10","In1":"shifted_r3","Out":"ovD2"}},
+        {"id":"contr2","type":"OR","inputs":4,"width":10,"in":["ovA2","ovB2","ovC2","ovD2"],"out":"contr2"},
+        {"id":"final2","type":"OR","inputs":2,"width":10,"in":["row2","contr2"],"out":"r2"},
+
+        {"_comment": "--- Render rows 3..19 (regular pattern, i-1, i-2, i-3 all >= 0) ---"},
+        {"foreach": {"i": [3, 20]}, "template": [
+          {"id":"ov{i}_0", "type":"Multiplexer","select_bits":1,"width":10,
+           "ports":{"Sel":"ry{i}","In0":"zero10","In1":"shifted_r0","Out":"ovA{i}"}},
+          {"id":"ov{i}_1", "type":"Multiplexer","select_bits":1,"width":10,
+           "ports":{"Sel":"ry{i-1}","In0":"zero10","In1":"shifted_r1","Out":"ovB{i}"}},
+          {"id":"ov{i}_2", "type":"Multiplexer","select_bits":1,"width":10,
+           "ports":{"Sel":"ry{i-2}","In0":"zero10","In1":"shifted_r2","Out":"ovC{i}"}},
+          {"id":"ov{i}_3", "type":"Multiplexer","select_bits":1,"width":10,
+           "ports":{"Sel":"ry{i-3}","In0":"zero10","In1":"shifted_r3","Out":"ovD{i}"}},
+          {"id":"contr{i}","type":"OR","inputs":4,"width":10,
+           "in":["ovA{i}","ovB{i}","ovC{i}","ovD{i}"],"out":"contr{i}"},
+          {"id":"final{i}","type":"OR","inputs":2,"width":10,
+           "in":["row{i}","contr{i}"],"out":"r{i}"}
+        ]}
+      ]
+    }
+  ]
+}

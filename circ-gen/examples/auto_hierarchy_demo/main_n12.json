@@ -1,0 +1,26 @@
+{
+  "main": "top",
+  "imports": ["unit.json"],
+  "circuits": [
+    {
+      "name": "top",
+      "io": {
+        "in": ["in_0","in_1","in_2","in_3","in_4","in_5","in_6","in_7","in_8","in_9","in_10","in_11","clk"],
+        "out": ["out_0","out_1","out_2","out_3","out_4","out_5","out_6","out_7","out_8","out_9","out_10","out_11"]
+      },
+      "components": [
+        {
+          "foreach": {"r": [0, 12]},
+          "auto_hierarchy": true,
+          "threshold": 3,
+          "group_name": "lvl",
+          "exposed_ports": {"in": ["a", "clk"], "out": ["y"]},
+          "template": {
+            "id": "u_{r}", "type": "SUBCIRCUIT", "of": "unit",
+            "ports": {"a": "in_{r}", "clk": "clk", "y": "out_{r}"}
+          }
+        }
+      ]
+    }
+  ]
+}

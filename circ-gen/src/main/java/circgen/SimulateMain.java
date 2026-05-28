@@ -1,0 +1,119 @@
+package circgen;
+
+import circgen.emit.Emitter;
+import circgen.netlist.Netlist;
+import circgen.netlist.NetlistParser;
+import circgen.netlist.Validator;
+
+import com.cburch.logisim.circuit.Circuit;
+import com.cburch.logisim.circuit.CircuitState;
+import com.cburch.logisim.comp.Component;
+import com.cburch.logisim.data.Value;
+import com.cburch.logisim.file.LogisimFile;
+import com.cburch.logisim.instance.Instance;
+import com.cburch.logisim.instance.InstanceState;
+import com.cburch.logisim.instance.StdAttr;
+import com.cburch.logisim.proj.Project;
+import com.cburch.logisim.std.wiring.Pin;
+
+import java.nio.file.Path;
+
+/**
+ * Step 9 PoC entry — headless로 Logisim 시뮬 호출 가능성 검증.
+ *
+ * <p>본체 함수 {@link #run}은 단계 주석만으로 흐름이 드러나도록 헬퍼만 호출.
+ * 세부 구현은 같은 클래스의 public/private static 헬퍼로 분리.
+ *
+ * <p>외부({@link SimulateTest})가 호출하는 public 헬퍼 5개:
+ * {@link #buildFromJson}, {@link #newState}, {@link #setPin}, {@link #propagate}, {@link #readPin}.
+ */
+public final class SimulateMain {
+  /** PoC 기본 회로 이름 (full_adder.json은 단일 main 회로 구조). */
+  private static final String DEFAULT_CIRCUIT = "main";
+
+  private SimulateMain() {}
+
+  /** CLI 본체 — 한 입력 조합으로 시뮬 1회 + 출력 출력. */
+  public static int run(String[] args) throws Exception {
+    // 1. JSON 입력을 LogisimFile로 빌드 (인자 없으면 full_adder 예제)
+    String jsonPath = args.length > 0 ? args[0] : "examples/full_adder.json";
+    LogisimFile lf = buildFromJson(jsonPath);
+    // 2. 시뮬할 회로 + 상태 + 전파기 준비 (현재 thread를 propagator thread로)
+    Circuit circ = lf.getCircuit(DEFAULT_CIRCUIT);
+    CircuitState state = newState(lf, circ);
+    // 3. 초기 전파 (UNKNOWN → 0/1 정착)
+    propagate(state);
+    return 0;
+  }
+
+  // === 외부 호출용 public static 헬퍼 ===
+
+  /** JSON 파일 → LogisimFile. NetlistParser + Validator + Emitter.build 재사용. */
+  public static LogisimFile buildFromJson(String jsonPath) throws Exception {
+    Netlist nl = NetlistParser.parseFile(Path.of(jsonPath));
+    Validator.validate(nl);
+    return Emitter.build(nl);
+  }
+
+  /** Circuit의 새 root CircuitState 생성. 현재 thread를 propagator thread로 지정해 헤드리스 호출 가능. */
+  public static CircuitState newState(LogisimFile lf, Circuit circuit) {
+    Project proj = new Project(lf);
+    return new CircuitState(proj, circuit, null, Thread.currentThread());
+  }
+
+  /** label로 식별된 1-bit Pin에 0/1 주입. */
+  public static void setPin(CircuitState state, String label, int value) {
+    InstanceState pinState = findInputPinState(state, label);
+    Value driveValue = (value == 0) ? Value.FALSE : Value.TRUE;
+    Pin.FACTORY.driveInputPin(pinState, driveValue);
+    state.markComponentAsDirty(pinState.getInstance().getComponent());
+  }
+
+  /** state의 Propagator로 한 라운드 전파. */
+  public static void propagate(CircuitState state) {
+    state.getPropagator().propagate();
+  }
+
+  /** label로 식별된 1-bit Pin의 현재 값을 0/1로 읽기. UNKNOWN/ERROR은 -1 반환. */
+  public static int readPin(CircuitState state, String label) {
+    InstanceState pinState = findPinState(state, label);
+    Value v = Pin.FACTORY.getValue(pinState);
+    if (v.isUnknown() || v.isErrorValue()) return -1;
+    return (int) v.toLongValue();
+  }
+
+  // === 내부 헬퍼 ===
+
+  /** circuit 내부에서 라벨 일치하는 Pin component를 찾아 InstanceState 반환. 입력 핀만. */
+  private static InstanceState findInputPinState(CircuitState state, String label) {
+    InstanceState s = findPinByLabel(state, label, /*inputOnly*/ true);
+    if (s == null) throw new RuntimeException("input pin not found: " + label);
+    return s;
+  }
+
+  /** circuit 내부에서 라벨 일치하는 Pin component (input/output 무관)의 InstanceState 반환. */
+  private static InstanceState findPinState(CircuitState state, String label) {
+    InstanceState s = findPinByLabel(state, label, /*inputOnly*/ false);
+    if (s == null) throw new RuntimeException("pin not found: " + label);
+    return s;
+  }
+
+  /** 공통 lookup — Circuit.getNonWires() 순회하면서 Pin factory + label 매치. */
+  private static InstanceState findPinByLabel(CircuitState state, String label, boolean inputOnly) {
+    for (Component comp : state.getCircuit().getNonWires()) {
+      if (!(comp.getFactory() instanceof Pin)) continue;
+      Instance inst = Instance.getInstanceFor(comp);
+      if (inst == null) continue;
+      InstanceState pinState = state.getInstanceState(comp);
+      String pinLabel = pinState.getAttributeValue(StdAttr.LABEL);
+      if (!label.equals(pinLabel)) continue;
+      if (inputOnly && !Pin.FACTORY.isInputPin(inst)) continue;
+      return pinState;
+    }
+    return null;
+  }
+
+  public static void main(String[] args) throws Exception {
+    System.exit(run(args));
+  }
+}

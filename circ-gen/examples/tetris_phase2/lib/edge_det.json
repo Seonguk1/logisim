@@ -1,0 +1,18 @@
+{
+  "_comment": "Rising-edge detector. Outputs a 1-tick pulse on the rising edge of sig.",
+  "circuits": [
+    {
+      "name": "edge_det",
+      "io": {
+        "in":  ["sig", "tick", "rst"],
+        "out": ["pulse"]
+      },
+      "components": [
+        {"id":"dff", "type":"DFF",
+         "ports":{"D":"sig", "Clk":"tick", "Reset":"rst", "Q":"prev"}},
+        {"id":"n",   "type":"NOT", "in":["prev"], "out":"not_prev"},
+        {"id":"a",   "type":"AND", "inputs":2, "in":["sig","not_prev"], "out":"pulse"}
+      ]
+    }
+  ]
+}

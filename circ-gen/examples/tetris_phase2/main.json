@@ -1,0 +1,55 @@
+{
+  "_comment": "Tetris Phase 2a entry point. Modular file structure: lib helpers + board + game_core all imported. Build: circgen.Main examples/tetris_phase2/main.json build/tetris_phase2.circ",
+  "name": "tetris_phase2",
+  "main": "main",
+  "imports": [
+    "./lib/edge_det.json",
+    "./lib/reduce_or10.json",
+    "./lib/clock_div.json",
+    "./board.json",
+    "./game_core.json"
+  ],
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+        {"id":"btnRST", "type":"Button","label":"RST",  "ports":{"Out":"rst"}},
+        {"id":"btnL",   "type":"Button","label":"LEFT", "ports":{"Out":"btn_L"}},
+        {"id":"btnR",   "type":"Button","label":"RIGHT","ports":{"Out":"btn_R"}},
+        {"id":"btnD",   "type":"Button","label":"DOWN", "ports":{"Out":"btn_D"}},
+
+        {"id":"clk", "type":"Clock", "ports":{"Out":"tick"}},
+        {"id":"div", "type":"SUBCIRCUIT","of":"clock_div",
+         "ports":{"tick":"tick","rst":"rst","slow":"game_tick"}},
+
+        {"id":"core", "type":"SUBCIRCUIT","of":"game_core",
+         "ports":{
+           "tick":"tick","game_tick":"game_tick","rst":"rst",
+           "btn_L":"btn_L","btn_R":"btn_R","btn_D":"btn_D",
+           "line_full":"line_full","score_event":"score_event","game_over":"game_over",
+           "foreach": {"i": [0, 20]},
+           "template": {"r{i}": "r{i}"}
+         }},
+
+        {"id":"led_full","type":"LED","label":"FULL","ports":{"In":"line_full"}},
+        {"id":"led_go",  "type":"LED","label":"GAME OVER","ports":{"In":"game_over"}},
+
+        {"_comment": "--- Score: 4-bit Counter ticked by score_event (1-tick pulse on each line-clear lockdown). Wraps at 15. ---"},
+        {"id":"hi",        "type":"Constant","value":1,"ports":{"Out":"hi"}},
+        {"id":"zero4",     "type":"Constant","value":0,"width":4,"ports":{"Out":"zero4"}},
+        {"id":"score_cnt", "type":"Counter","width":4,"attrs":{"max":"15"},"label":"Score",
+         "ports":{"Clk":"tick","Reset":"rst","Load":"rst","En":"score_event",
+                  "UpDown":"hi","D":"zero4","Q":"score_q"}},
+        {"id":"score_hex", "type":"HexDigit","label":"SCORE",
+         "ports":{"Hex":"score_q","DecPoint":"low"}},
+        {"id":"low",       "type":"Constant","value":0,"ports":{"Out":"low"}},
+
+        {"id":"dm", "type":"DotMatrix","cols":10,"rows":20,"input_type":"row",
+         "ports":{
+           "foreach": {"i": [0, 20]},
+           "template": {"Row{i}": "r{i}"}
+         }}
+      ]
+    }
+  ]
+}

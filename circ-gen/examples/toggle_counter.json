@@ -1,0 +1,21 @@
+{
+  "name": "toggle_counter",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "out": ["Q", "Qn"]
+      },
+      "components": [
+        {"id": "clk", "type": "Clock",
+         "ports": {"Out": "tick"}},
+
+        {"id": "inv", "type": "NOT", "in": "Q", "out": "Dnext"},
+
+        {"id": "ff",  "type": "DFF",
+         "ports": {"D": "Dnext", "Clk": "tick", "Q": "Q", "Qn": "Qn"}}
+      ]
+    }
+  ]
+}

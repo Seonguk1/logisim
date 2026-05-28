@@ -1,0 +1,29 @@
+{
+  "name": "decoder_3to8",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["Pos"],
+        "widths": {"Pos": 3}
+      },
+      "components": [
+        {"id": "dec", "type": "Decoder", "select_bits": 3,
+         "ports": {
+           "Sel":  "Pos",
+           "Out0": "l0", "Out1": "l1", "Out2": "l2", "Out3": "l3",
+           "Out4": "l4", "Out5": "l5", "Out6": "l6", "Out7": "l7"
+         }},
+        {"id":"led0","type":"LED","ports":{"In":"l0"}},
+        {"id":"led1","type":"LED","ports":{"In":"l1"}},
+        {"id":"led2","type":"LED","ports":{"In":"l2"}},
+        {"id":"led3","type":"LED","ports":{"In":"l3"}},
+        {"id":"led4","type":"LED","ports":{"In":"l4"}},
+        {"id":"led5","type":"LED","ports":{"In":"l5"}},
+        {"id":"led6","type":"LED","ports":{"In":"l6"}},
+        {"id":"led7","type":"LED","ports":{"In":"l7"}}
+      ]
+    }
+  ]
+}

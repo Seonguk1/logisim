@@ -1,0 +1,33 @@
+{
+  "_comment": "Entry point demonstrating file imports + foreach macros. The board circuit is defined in board.json (imported below) and used as a SUBCIRCUIT here. Build with: circgen.Main examples/macro_demo/main.json build/macro_demo.circ",
+  "name": "macro_demo",
+  "main": "main",
+  "imports": ["./board.json"],
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["write_y", "write_mask", "write_en"],
+        "out": ["row5", "row10", "row19"],
+        "widths": {
+          "write_y": 5, "write_mask": 16,
+          "row5": 16, "row10": 16, "row19": 16
+        }
+      },
+      "components": [
+        {"id":"clk", "type":"Clock", "ports":{"Out":"tick"}},
+        {"id":"rstBtn", "type":"Button", "label":"RST", "ports":{"Out":"rst"}},
+
+        {"id":"bd", "type":"SUBCIRCUIT", "of":"board",
+         "ports":{
+           "tick":"tick", "rst":"rst",
+           "write_y":"write_y", "write_mask":"write_mask", "write_en":"write_en",
+           "row0":"nc0","row1":"nc1","row2":"nc2","row3":"nc3","row4":"nc4",
+           "row5":"row5","row6":"nc6","row7":"nc7","row8":"nc8","row9":"nc9",
+           "row10":"row10","row11":"nc11","row12":"nc12","row13":"nc13","row14":"nc14",
+           "row15":"nc15","row16":"nc16","row17":"nc17","row18":"nc18","row19":"row19"
+         }}
+      ]
+    }
+  ]
+}

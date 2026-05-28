@@ -1,0 +1,35 @@
+{
+  "_comment": "Speed-controlled clock divider. 7-bit free-running counter exposes 7 divided outputs (tick/2, tick/4, ..., tick/128). A 3-bit speed selector picks one (speed=0 → raw tick, speed=k → tick/2^k).",
+  "name": "clock_div_lib",
+  "circuits": [
+    {
+      "name": "clock_div",
+      "io": {
+        "in":  ["tick","rst","speed"],
+        "out": ["slow"],
+        "widths": {"speed":3}
+      },
+      "components": [
+        {"id":"lowc","type":"Constant","value":0,"width":1,"ports":{"Out":"low"}},
+        {"id":"hic","type":"Constant","value":1,"width":1,"ports":{"Out":"hi"}},
+        {"id":"zero7","type":"Constant","value":0,"width":7,"ports":{"Out":"zero7"}},
+
+        {"id":"cnt","type":"Counter","width":7,"label":"Div7",
+         "ports":{"Clk":"tick","Reset":"rst","En":"hi","UpDown":"hi",
+                  "Load":"low","D":"zero7","Q":"cnt7","Carry":"_unused_carry_div"}},
+
+        {"id":"sp","type":"Splitter","width":7,
+         "ports":{"Combined":"cnt7",
+                  "0":"cnt_b0","1":"cnt_b1","2":"cnt_b2","3":"cnt_b3",
+                  "4":"cnt_b4","5":"cnt_b5","6":"cnt_b6"}},
+
+        {"_comment":"Speed=0 → raw tick; speed=k → tick divided by 2^k. cnt_b{k-1} has period 2^k cycles."},
+        {"id":"mux","type":"Multiplexer","select_bits":3,"width":1,
+         "ports":{"Sel":"speed",
+                  "In0":"tick","In1":"cnt_b0","In2":"cnt_b1","In3":"cnt_b2",
+                  "In4":"cnt_b3","In5":"cnt_b4","In6":"cnt_b5","In7":"cnt_b6",
+                  "Out":"slow"}}
+      ]
+    }
+  ]
+}

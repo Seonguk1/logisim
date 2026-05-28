@@ -1,0 +1,36 @@
+{
+  "name": "test_nested",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "inner",
+      "io": {
+        "in": ["a"], "out": ["b"],
+        "widths": {"a":1, "b":1}
+      },
+      "components": [
+        {"id":"n", "type":"NOT", "in":["a"], "out":"b"}
+      ]
+    },
+    {
+      "name": "outer",
+      "io": {
+        "in": ["x"], "out": ["y"],
+        "widths": {"x":1, "y":1}
+      },
+      "components": [
+        {"id":"i", "type":"SUBCIRCUIT", "of":"inner",
+         "ports":{"a":"x", "b":"y"}}
+      ]
+    },
+    {
+      "name": "main",
+      "components": [
+        {"id":"btn", "type":"Button", "label":"X", "ports":{"Out":"x_net"}},
+        {"id":"o", "type":"SUBCIRCUIT", "of":"outer",
+         "ports":{"x":"x_net", "y":"y_net"}},
+        {"id":"led", "type":"LED", "ports":{"In":"y_net"}}
+      ]
+    }
+  ]
+}

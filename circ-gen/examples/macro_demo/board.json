@@ -1,0 +1,42 @@
+{
+  "_comment": "Same board SUBCIRCUIT as tetris_phase1, but written with foreach macros. 20 rows of (Register + enable AND + D = Q OR mask) expressed in a single foreach. Compare with examples/tetris_phase1.json board (80 lines of mechanical repetition).",
+  "circuits": [
+    {
+      "name": "board",
+      "io": {
+        "in":  ["tick", "rst", "write_y", "write_mask", "write_en"],
+        "out": ["row0","row1","row2","row3","row4","row5","row6","row7","row8","row9",
+                "row10","row11","row12","row13","row14","row15","row16","row17","row18","row19"],
+        "widths": {
+          "write_y": 5, "write_mask": 16,
+          "row0":16,"row1":16,"row2":16,"row3":16,"row4":16,
+          "row5":16,"row6":16,"row7":16,"row8":16,"row9":16,
+          "row10":16,"row11":16,"row12":16,"row13":16,"row14":16,
+          "row15":16,"row16":16,"row17":16,"row18":16,"row19":16
+        }
+      },
+      "components": [
+        {"_comment": "ports-level foreach: 32 Out ports in 6 lines instead of 30.",
+         "id":"dec", "type":"Decoder", "select_bits":5,
+         "ports":{
+           "Sel": "write_y",
+           "foreach": {"i": [0, 20]},
+           "template": {"Out{i}": "sy{i}"},
+           "Out20":"nc20","Out21":"nc21","Out22":"nc22","Out23":"nc23",
+           "Out24":"nc24","Out25":"nc25","Out26":"nc26","Out27":"nc27",
+           "Out28":"nc28","Out29":"nc29","Out30":"nc30","Out31":"nc31"
+         }},
+
+        {"foreach": {"i": [0, 20]}, "template": [
+          {"id":"en{i}", "type":"AND", "inputs":2,
+           "in":["sy{i}","write_en"], "out":"e{i}"},
+          {"id":"or{i}", "type":"OR", "inputs":2, "width":16,
+           "in":["row{i}","write_mask"], "out":"d{i}"},
+          {"id":"reg{i}", "type":"Register", "width":16, "label":"R{i}",
+           "ports":{"D":"d{i}", "Clk":"tick", "Reset":"rst",
+                    "En":"e{i}", "Q":"row{i}"}}
+        ]}
+      ]
+    }
+  ]
+}

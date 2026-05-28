@@ -1,0 +1,119 @@
+{
+  "_comment": "row_group_12: 12 cellrow_120 instances + per-row gating (and_load, or_clken, and_clk). Reduces grid_120's 600+ components down to ~150 by extracting row_group as SUBCIRCUIT. Vertical neighbors: cellrow_0.n_row comes from n_row_top (outside group), cellrow_11.s_row goes to s_row_bot (outside group). row_sel_bus (12-bit) packs 12 row_sel signals from grid level.",
+  "name": "row_group_12_lib",
+  "imports": ["./cell_row_120_v4.json"],
+  "circuits": [{
+    "name": "row_group_12",
+    "io": {
+      "in": [
+        "clk_cell", "not_load_en", "rst", "load_en",
+        "load_val_hi", "load_val_lo",
+        "row_sel_bus",
+        "n_row_top_hi", "n_row_top_lo",
+        "s_row_bot_hi", "s_row_bot_lo"
+      ],
+      "out": [
+        "q_row_0_hi", "q_row_0_lo",
+        "q_row_1_hi", "q_row_1_lo",
+        "q_row_2_hi", "q_row_2_lo",
+        "q_row_3_hi", "q_row_3_lo",
+        "q_row_4_hi", "q_row_4_lo",
+        "q_row_5_hi", "q_row_5_lo",
+        "q_row_6_hi", "q_row_6_lo",
+        "q_row_7_hi", "q_row_7_lo",
+        "q_row_8_hi", "q_row_8_lo",
+        "q_row_9_hi", "q_row_9_lo",
+        "q_row_10_hi", "q_row_10_lo",
+        "q_row_11_hi", "q_row_11_lo"
+      ],
+      "widths": {
+        "load_val_hi": 60, "load_val_lo": 60,
+        "row_sel_bus": 12,
+        "n_row_top_hi": 60, "n_row_top_lo": 60,
+        "s_row_bot_hi": 60, "s_row_bot_lo": 60,
+        "q_row_0_hi": 60, "q_row_0_lo": 60,
+        "q_row_1_hi": 60, "q_row_1_lo": 60,
+        "q_row_2_hi": 60, "q_row_2_lo": 60,
+        "q_row_3_hi": 60, "q_row_3_lo": 60,
+        "q_row_4_hi": 60, "q_row_4_lo": 60,
+        "q_row_5_hi": 60, "q_row_5_lo": 60,
+        "q_row_6_hi": 60, "q_row_6_lo": 60,
+        "q_row_7_hi": 60, "q_row_7_lo": 60,
+        "q_row_8_hi": 60, "q_row_8_lo": 60,
+        "q_row_9_hi": 60, "q_row_9_lo": 60,
+        "q_row_10_hi": 60, "q_row_10_lo": 60,
+        "q_row_11_hi": 60, "q_row_11_lo": 60
+      }
+    },
+    "components": [
+      {"_comment": "Split row_sel_bus (12-bit) into individual row_sel_0..11"},
+      {
+        "id": "sp_row_sel",
+        "type": "Splitter",
+        "width": 12,
+        "ports": {
+          "Combined": "row_sel_bus",
+          "0": "row_sel_0", "1": "row_sel_1", "2": "row_sel_2",
+          "3": "row_sel_3", "4": "row_sel_4", "5": "row_sel_5",
+          "6": "row_sel_6", "7": "row_sel_7", "8": "row_sel_8",
+          "9": "row_sel_9", "10": "row_sel_10", "11": "row_sel_11"
+        }
+      },
+
+      {"_comment": "Wrap aliases: cellrow_0.n_row reads from q_row_-1, cellrow_11.s_row from q_row_12. These tie to group io."},
+      {"id":"buf_n_top_hi","type":"BUFFER","width":60,"in":["n_row_top_hi"],"out":"q_row_-1_hi"},
+      {"id":"buf_n_top_lo","type":"BUFFER","width":60,"in":["n_row_top_lo"],"out":"q_row_-1_lo"},
+      {"id":"buf_s_bot_hi","type":"BUFFER","width":60,"in":["s_row_bot_hi"],"out":"q_row_12_hi"},
+      {"id":"buf_s_bot_lo","type":"BUFFER","width":60,"in":["s_row_bot_lo"],"out":"q_row_12_lo"},
+
+      {"_comment": "Per-row gating: and_load_r = load_en AND row_sel_r"},
+      {"foreach": {"r":[0,12]},
+       "template": {
+         "id":"and_load_{r}", "type":"AND",
+         "auto_layout":"2d",
+         "in":["load_en","row_sel_{r}"],
+         "out":"load_en_r{r}"
+       }},
+
+      {"_comment": "Per-row gating: clk_enable_r = not_load_en OR row_sel_r"},
+      {"foreach": {"r":[0,12]},
+       "template": {
+         "id":"or_clken_{r}", "type":"OR",
+         "auto_layout":"2d",
+         "in":["not_load_en","row_sel_{r}"],
+         "out":"clk_enable_r{r}"
+       }},
+
+      {"_comment": "Per-row gating: clk_row_local_r = clk_cell AND clk_enable_r"},
+      {"foreach": {"r":[0,12]},
+       "template": {
+         "id":"and_clk_{r}", "type":"AND",
+         "auto_layout":"2d",
+         "in":["clk_cell","clk_enable_r{r}"],
+         "out":"clk_row_local_{r}"
+       }},
+
+      {"_comment": "12 cellrow_120 instances. n_row reads previous row's q, s_row reads next row's q. r=0 reads q_row_-1 (=n_row_top), r=11 writes to q_row_11 with s_row from q_row_12 (=s_row_bot)."},
+      {"foreach": {"r":[0,12]},
+       "template": {
+         "id":"cellrow_{r}",
+         "type":"SUBCIRCUIT",
+         "of":"cell_row_120",
+         "auto_layout":"2d",
+         "ports": {
+           "n_row_hi": "q_row_{r-1}_hi",
+           "n_row_lo": "q_row_{r-1}_lo",
+           "s_row_hi": "q_row_{r+1}_hi",
+           "s_row_lo": "q_row_{r+1}_lo",
+           "clk": "clk_row_local_{r}",
+           "rst": "rst",
+           "load_en": "load_en_r{r}",
+           "load_val_hi": "load_val_hi",
+           "load_val_lo": "load_val_lo",
+           "q_row_hi": "q_row_{r}_hi",
+           "q_row_lo": "q_row_{r}_lo"
+         }
+       }}
+    ]
+  }]
+}

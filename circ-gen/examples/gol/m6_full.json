@@ -1,0 +1,54 @@
+{
+  "_comment": "M6 full integration: all user controls live. Buttons: RST, STEP. Switches: SW_PAUSE (1-bit toggle), SW_SPEED (3-bit, 0=fastest), SW_PAT (3-bit pattern select).",
+  "_comment_demo": "Workflow: 1) Set SW_PAT, 2) press RST → pattern loads + auto evolution begins. 3) Adjust SW_SPEED to slow down. 4) Flip SW_PAUSE on to freeze. 5) Press STEP to advance one generation at a time. 6) Flip SW_PAUSE off to resume auto.",
+  "name": "m6_full",
+  "main": "main",
+  "imports": [
+    "./popcount8.json","./cell.json","./grid_16.json",
+    "./pattern_rom.json","./controller.json"
+  ],
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": ["SW_PAT","SW_PAUSE","SW_SPEED"],
+        "widths": {"SW_PAT":3, "SW_SPEED":3}
+      },
+      "components": [
+        {"id":"clk","type":"Clock","ports":{"Out":"tick"}},
+        {"id":"btnRST","type":"Button","label":"RST","ports":{"Out":"btn_rst"}},
+        {"id":"btnSTEP","type":"Button","label":"STEP","ports":{"Out":"btn_step"}},
+
+        {"id":"ctrl","type":"SUBCIRCUIT","of":"controller",
+         "ports":{
+           "tick":"tick","btn_rst":"btn_rst",
+           "btn_pause":"SW_PAUSE","btn_step":"btn_step",
+           "sw_speed":"SW_SPEED","sw_pat":"SW_PAT",
+           "clk_cell":"clk_cell","rst":"grid_rst","load_en":"load_en",
+           "load_row_addr":"load_row_addr","pat_out":"pat_out"
+         }},
+
+        {"id":"rom","type":"SUBCIRCUIT","of":"pattern_rom",
+         "ports":{"pat":"pat_out","row":"load_row_addr","row_vec":"load_row_vec"}},
+
+        {"id":"g","type":"SUBCIRCUIT","of":"grid_16",
+         "ports":{
+           "clk_cell":"clk_cell","rst":"grid_rst",
+           "load_en":"load_en","load_row_addr":"load_row_addr","load_row_vec":"load_row_vec",
+           "q_row0":"q_row0","q_row1":"q_row1","q_row2":"q_row2","q_row3":"q_row3",
+           "q_row4":"q_row4","q_row5":"q_row5","q_row6":"q_row6","q_row7":"q_row7",
+           "q_row8":"q_row8","q_row9":"q_row9","q_row10":"q_row10","q_row11":"q_row11",
+           "q_row12":"q_row12","q_row13":"q_row13","q_row14":"q_row14","q_row15":"q_row15"
+         }},
+
+        {"id":"dm","type":"DotMatrix","cols":16,"rows":16,"input_type":"row",
+         "ports":{
+           "Row0":"q_row0","Row1":"q_row1","Row2":"q_row2","Row3":"q_row3",
+           "Row4":"q_row4","Row5":"q_row5","Row6":"q_row6","Row7":"q_row7",
+           "Row8":"q_row8","Row9":"q_row9","Row10":"q_row10","Row11":"q_row11",
+           "Row12":"q_row12","Row13":"q_row13","Row14":"q_row14","Row15":"q_row15"
+         }}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "name": "game_stage_b",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "player_input",
+      "io": {
+        "in":  ["left", "right", "rst"],
+        "out": ["px"],
+        "widths": {"left":1, "right":1, "rst":1, "px":3}
+      },
+      "components": [
+        {"id":"or",  "type":"OR",  "inputs":2, "in":["left","right"], "out":"tick"},
+        {"id":"cnt", "type":"Counter", "width":3,
+         "ports":{"Clk":"tick", "Reset":"rst", "UpDown":"right", "Q":"px"}}
+      ]
+    },
+
+    {
+      "name": "obstacle_drop",
+      "io": {
+        "in":  ["rst"],
+        "out": ["ox", "oy"],
+        "widths": {"rst":1, "ox":3, "oy":3}
+      },
+      "components": [
+        {"id":"clk",  "type":"Clock", "ports":{"Out":"tick"}},
+        {"id":"yc",   "type":"Counter", "width":3,
+         "ports":{"Clk":"tick", "Reset":"rst", "Q":"oy", "Carry":"ywrap"}},
+        {"id":"ncar", "type":"NOT", "in":["ywrap"], "out":"xtrig"},
+        {"id":"xc",   "type":"Counter", "width":3,
+         "ports":{"Clk":"xtrig", "Reset":"rst", "Q":"ox"}}
+      ]
+    },
+
+    {
+      "name": "pos_xy_to_select",
+      "io": {
+        "in":  ["x", "y"],
+        "out": ["colsel", "rowsel"],
+        "widths": {"x":3, "y":3, "colsel":8, "rowsel":8}
+      },
+      "components": [
+        {"id":"invy", "type":"NOT", "width":3, "in":["y"], "out":"ny"},
+
+        {"id":"dx", "type":"Decoder", "select_bits":3,
+         "ports":{"Sel":"x",
+           "Out0":"x0","Out1":"x1","Out2":"x2","Out3":"x3",
+           "Out4":"x4","Out5":"x5","Out6":"x6","Out7":"x7"}},
+
+        {"id":"dy", "type":"Decoder", "select_bits":3,
+         "ports":{"Sel":"ny",
+           "Out0":"y0","Out1":"y1","Out2":"y2","Out3":"y3",
+           "Out4":"y4","Out5":"y5","Out6":"y6","Out7":"y7"}},
+
+        {"id":"sx", "type":"Splitter", "width":8,
+         "ports":{"Combined":"colsel",
+           "0":"x0","1":"x1","2":"x2","3":"x3",
+           "4":"x4","5":"x5","6":"x6","7":"x7"}},
+
+        {"id":"sy", "type":"Splitter", "width":8,
+         "ports":{"Combined":"rowsel",
+           "0":"y0","1":"y1","2":"y2","3":"y3",
+           "4":"y4","5":"y5","6":"y6","7":"y7"}}
+      ]
+    },
+
+    {
+      "name": "main",
+      "io": {
+        "in":  ["rst"],
+        "widths": {"rst":1}
+      },
+      "components": [
+        {"id":"btnL", "type":"Button", "label":"LEFT",  "ports":{"Out":"left"}},
+        {"id":"btnR", "type":"Button", "label":"RIGHT", "ports":{"Out":"right"}},
+
+        {"id":"pin", "type":"SUBCIRCUIT", "of":"player_input",
+         "ports":{"left":"left", "right":"right", "rst":"rst", "px":"player_x"}},
+
+        {"id":"obs", "type":"SUBCIRCUIT", "of":"obstacle_drop",
+         "ports":{"rst":"rst", "ox":"obs_x", "oy":"obs_y"}},
+
+        {"id":"oc",  "type":"SUBCIRCUIT", "of":"pos_xy_to_select",
+         "ports":{"x":"obs_x", "y":"obs_y", "colsel":"colsel", "rowsel":"rowsel"}},
+
+        {"id":"m", "type":"DotMatrix", "cols":8, "rows":8, "input_type":"select",
+         "ports":{"ColSel":"colsel", "RowSel":"rowsel"}},
+
+        {"id":"dpx", "type":"Decoder", "select_bits":3,
+         "ports":{"Sel":"player_x",
+           "Out0":"p0","Out1":"p1","Out2":"p2","Out3":"p3",
+           "Out4":"p4","Out5":"p5","Out6":"p6","Out7":"p7"}},
+
+        {"id":"l0","type":"LED","ports":{"In":"p0"}},
+        {"id":"l1","type":"LED","ports":{"In":"p1"}},
+        {"id":"l2","type":"LED","ports":{"In":"p2"}},
+        {"id":"l3","type":"LED","ports":{"In":"p3"}},
+        {"id":"l4","type":"LED","ports":{"In":"p4"}},
+        {"id":"l5","type":"LED","ports":{"In":"p5"}},
+        {"id":"l6","type":"LED","ports":{"In":"p6"}},
+        {"id":"l7","type":"LED","ports":{"In":"p7"}}
+      ]
+    }
+  ]
+}

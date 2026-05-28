@@ -1,0 +1,22 @@
+{
+  "_comment": "L3 smoke test. 2 Buttons -> AND -> dangling. NOT inverts AND output. DotMatrix is standalone (all rows fed from zero8 constant) so L3 has 5 YOLO-class components to recognize (2 Button + 1 AND + 1 NOT + 1 DotMatrix). Width is consistent 1-bit through the gate chain; the 8-bit constant only drives the matrix.",
+  "name": "l3_smoke_wire",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+        {"id":"btn0", "type":"Button", "ports":{"Out":"a"}},
+        {"id":"btn1", "type":"Button", "ports":{"Out":"b"}},
+        {"id":"and0", "type":"AND", "inputs":2, "in":["a","b"], "out":"ab"},
+        {"id":"inv",  "type":"NOT", "in":["ab"], "out":"_nab"},
+        {"id":"z8",   "type":"Constant", "value":0, "width":8, "ports":{"Out":"zero8"}},
+        {"id":"m",    "type":"DotMatrix", "cols":8, "rows":8, "input_type":"row",
+         "ports":{
+           "Row0":"zero8","Row1":"zero8","Row2":"zero8","Row3":"zero8",
+           "Row4":"zero8","Row5":"zero8","Row6":"zero8","Row7":"zero8"
+         }}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "rom_lookup",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["addr"],
+        "out": ["data"],
+        "widths": {"addr": 4, "data": 8}
+      },
+      "components": [
+        {"id":"r", "type":"ROM",
+         "addr_bits": 4, "data_bits": 8,
+         "contents": [0, 1, 2, 4, 8, 16, 32, 64,
+                      128, 255, 170, 85, 0, 0, 0, 0],
+         "ports": {"A":"addr", "D":"data"}}
+      ]
+    }
+  ]
+}

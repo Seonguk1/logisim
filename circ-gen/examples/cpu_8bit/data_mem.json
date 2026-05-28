@@ -1,0 +1,18 @@
+{
+  "_comment": "8-bit x 256-byte RAM. Async read (data_out = RAM[addr] continuously), sync write (RAM[addr] <- data_in on rising clk edge when we=1).",
+  "circuits": [
+    {
+      "name": "data_mem",
+      "io": {
+        "in":  ["addr", "data_in", "we", "clk"],
+        "out": ["data_out"],
+        "widths": {"addr":8, "data_in":8, "data_out":8}
+      },
+      "components": [
+        {"id":"ram", "type":"RAM","addr_bits":8,"data_bits":8,"label":"DMem",
+         "ports":{"A":"addr","Din":"data_in","Dout":"data_out",
+                  "W":"we","Clk":"clk"}}
+      ]
+    }
+  ]
+}

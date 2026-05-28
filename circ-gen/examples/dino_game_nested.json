@@ -1,0 +1,204 @@
+{
+  "name": "dino_game_nested",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "dino_state",
+      "io": {
+        "in":  ["tick", "start", "skok"],
+        "out": ["jumping"],
+        "widths": {"tick":1, "start":1, "skok":1, "jumping":1}
+      },
+      "components": [
+        {"id":"djf1", "type":"DFF", "ports":{"D":"skok","Clk":"tick","Reset":"start","Q":"j1"}},
+        {"id":"djf2", "type":"DFF", "ports":{"D":"j1",  "Clk":"tick","Reset":"start","Q":"j2"}},
+        {"id":"djf3", "type":"DFF", "ports":{"D":"j2",  "Clk":"tick","Reset":"start","Q":"j3"}},
+        {"id":"djf4", "type":"DFF", "ports":{"D":"j3",  "Clk":"tick","Reset":"start","Q":"j4"}},
+        {"id":"djf5", "type":"DFF", "ports":{"D":"j4",  "Clk":"tick","Reset":"start","Q":"j5"}},
+        {"id":"or_jall", "type":"OR", "inputs":5,
+         "in":["j1","j2","j3","j4","j5"], "out":"jumping"}
+      ]
+    },
+
+    {
+      "name": "obstacle_motion",
+      "io": {
+        "in":  ["tick", "start", "en"],
+        "out": ["obs_x"],
+        "widths": {"tick":1, "start":1, "en":1, "obs_x":5}
+      },
+      "components": [
+        {"id":"low", "type":"Constant", "value":0, "ports":{"Out":"low"}},
+        {"id":"cnt", "type":"Counter", "width":5, "label":"ObsCnt",
+         "ports":{"Clk":"tick", "Reset":"start", "En":"en", "UpDown":"low", "Q":"obs_x"}}
+      ]
+    },
+
+    {
+      "name": "game_state",
+      "io": {
+        "in":  ["tick", "start", "obs_x", "jumping"],
+        "out": ["running", "keep_run", "hit"],
+        "widths": {"tick":1, "start":1, "obs_x":5, "jumping":1,
+                   "running":1, "keep_run":1, "hit":1}
+      },
+      "components": [
+        {"id":"low",   "type":"Constant", "value":0, "ports":{"Out":"low"}},
+        {"id":"zero5", "type":"Constant", "value":0, "width":5, "ports":{"Out":"zero5"}},
+        {"id":"five5", "type":"Constant", "value":5, "width":5, "ports":{"Out":"five5"}},
+
+        {"id":"nj",      "type":"NOT", "in":["jumping"], "out":"not_jumping"},
+        {"id":"cmp_gt",  "type":"Comparator", "width":5,
+         "ports":{"A":"obs_x", "B":"zero5", "GT":"above_zero"}},
+        {"id":"cmp_lt",  "type":"Comparator", "width":5,
+         "ports":{"A":"obs_x", "B":"five5", "LT":"below_five"}},
+        {"id":"and_xm",  "type":"AND", "inputs":2,
+         "in":["above_zero","below_five"], "out":"x_match"},
+        {"id":"and_hit", "type":"AND", "inputs":2,
+         "in":["x_match","not_jumping"], "out":"hit"},
+
+        {"id":"nh",      "type":"NOT", "in":["hit"], "out":"not_hit"},
+        {"id":"and_kr",  "type":"AND", "inputs":2, "in":["running","not_hit"], "out":"keep_run"},
+        {"id":"or_d",    "type":"OR",  "inputs":2, "in":["start","keep_run"],  "out":"d_run"},
+        {"id":"dff_run", "type":"DFF",
+         "ports":{"D":"d_run", "Clk":"tick", "Reset":"low", "Q":"running"}}
+      ]
+    },
+
+    {
+      "name": "display",
+      "io": {
+        "in":  ["obs_x", "jumping"],
+        "out": ["row0","row1","row2","row3","row4","row5","row6","row7",
+                "row8","row9","row10","row11","row12","row13","row14","row15"],
+        "widths": {"obs_x":5, "jumping":1,
+                   "row0":32,"row1":32,"row2":32,"row3":32,
+                   "row4":32,"row5":32,"row6":32,"row7":32,
+                   "row8":32,"row9":32,"row10":32,"row11":32,
+                   "row12":32,"row13":32,"row14":32,"row15":32}
+      },
+      "components": [
+        {"id":"z0",  "type":"Constant", "value":0, "width":32, "ports":{"Out":"row0"}},
+        {"id":"z1",  "type":"Constant", "value":0, "width":32, "ports":{"Out":"row1"}},
+        {"id":"z2",  "type":"Constant", "value":0, "width":32, "ports":{"Out":"row2"}},
+        {"id":"z3",  "type":"Constant", "value":0, "width":32, "ports":{"Out":"row3"}},
+        {"id":"z4",  "type":"Constant", "value":0, "width":32, "ports":{"Out":"row4"}},
+        {"id":"z5",  "type":"Constant", "value":0, "width":32, "ports":{"Out":"row5"}},
+        {"id":"z6",  "type":"Constant", "value":0, "width":32, "ports":{"Out":"row6"}},
+        {"id":"gnd", "type":"Constant", "value":4294967295, "width":32, "ports":{"Out":"row15"}},
+
+        {"id":"z32", "type":"Constant", "value":0,          "width":32, "ports":{"Out":"zero32"}},
+        {"id":"dr0", "type":"Constant", "value":939524096,  "width":32, "ports":{"Out":"dino_r0"}},
+        {"id":"dr1", "type":"Constant", "value":2013265920, "width":32, "ports":{"Out":"dino_r1"}},
+        {"id":"dr2", "type":"Constant", "value":2013265920, "width":32, "ports":{"Out":"dino_r2"}},
+        {"id":"dr3", "type":"Constant", "value":671088640,  "width":32, "ports":{"Out":"dino_r3"}},
+
+        {"id":"invox", "type":"NOT", "width":5, "in":["obs_x"], "out":"nox"},
+        {"id":"dec_o", "type":"Decoder", "select_bits":5,
+         "ports":{"Sel":"nox",
+           "Out0":"ox0","Out1":"ox1","Out2":"ox2","Out3":"ox3",
+           "Out4":"ox4","Out5":"ox5","Out6":"ox6","Out7":"ox7",
+           "Out8":"ox8","Out9":"ox9","Out10":"ox10","Out11":"ox11",
+           "Out12":"ox12","Out13":"ox13","Out14":"ox14","Out15":"ox15",
+           "Out16":"ox16","Out17":"ox17","Out18":"ox18","Out19":"ox19",
+           "Out20":"ox20","Out21":"ox21","Out22":"ox22","Out23":"ox23",
+           "Out24":"ox24","Out25":"ox25","Out26":"ox26","Out27":"ox27",
+           "Out28":"ox28","Out29":"ox29","Out30":"ox30","Out31":"ox31"}},
+        {"id":"sp_o",  "type":"Splitter", "width":32,
+         "ports":{"Combined":"cactus_mask",
+           "0":"ox0","1":"ox1","2":"ox2","3":"ox3",
+           "4":"ox4","5":"ox5","6":"ox6","7":"ox7",
+           "8":"ox8","9":"ox9","10":"ox10","11":"ox11",
+           "12":"ox12","13":"ox13","14":"ox14","15":"ox15",
+           "16":"ox16","17":"ox17","18":"ox18","19":"ox19",
+           "20":"ox20","21":"ox21","22":"ox22","23":"ox23",
+           "24":"ox24","25":"ox25","26":"ox26","27":"ox27",
+           "28":"ox28","29":"ox29","30":"ox30","31":"ox31"}},
+
+        {"id":"mux_r7",  "type":"Multiplexer", "select_bits":1, "width":32,
+         "ports":{"Sel":"jumping", "In0":"zero32", "In1":"dino_r0", "Out":"row7"}},
+        {"id":"mux_r8",  "type":"Multiplexer", "select_bits":1, "width":32,
+         "ports":{"Sel":"jumping", "In0":"zero32", "In1":"dino_r1", "Out":"row8"}},
+        {"id":"mux_r9",  "type":"Multiplexer", "select_bits":1, "width":32,
+         "ports":{"Sel":"jumping", "In0":"zero32", "In1":"dino_r2", "Out":"row9"}},
+        {"id":"mux_r10", "type":"Multiplexer", "select_bits":1, "width":32,
+         "ports":{"Sel":"jumping", "In0":"zero32", "In1":"dino_r3", "Out":"row10"}},
+
+        {"id":"mux_b11", "type":"Multiplexer", "select_bits":1, "width":32,
+         "ports":{"Sel":"jumping", "In0":"dino_r0", "In1":"zero32", "Out":"dino_b0"}},
+        {"id":"mux_b12", "type":"Multiplexer", "select_bits":1, "width":32,
+         "ports":{"Sel":"jumping", "In0":"dino_r1", "In1":"zero32", "Out":"dino_b1"}},
+        {"id":"mux_b13", "type":"Multiplexer", "select_bits":1, "width":32,
+         "ports":{"Sel":"jumping", "In0":"dino_r2", "In1":"zero32", "Out":"dino_b2"}},
+        {"id":"mux_b14", "type":"Multiplexer", "select_bits":1, "width":32,
+         "ports":{"Sel":"jumping", "In0":"dino_r3", "In1":"zero32", "Out":"dino_b3"}},
+
+        {"id":"or_r11", "type":"OR", "inputs":2, "width":32,
+         "in":["dino_b0","cactus_mask"], "out":"row11"},
+        {"id":"or_r12", "type":"OR", "inputs":2, "width":32,
+         "in":["dino_b1","cactus_mask"], "out":"row12"},
+        {"id":"or_r13", "type":"OR", "inputs":2, "width":32,
+         "in":["dino_b2","cactus_mask"], "out":"row13"},
+        {"id":"or_r14", "type":"OR", "inputs":2, "width":32,
+         "in":["dino_b3","cactus_mask"], "out":"row14"}
+      ]
+    },
+
+    {
+      "name": "game_engine",
+      "io": {
+        "in":  ["start", "skok"],
+        "out": ["row0","row1","row2","row3","row4","row5","row6","row7",
+                "row8","row9","row10","row11","row12","row13","row14","row15"],
+        "widths": {"start":1, "skok":1,
+                   "row0":32,"row1":32,"row2":32,"row3":32,
+                   "row4":32,"row5":32,"row6":32,"row7":32,
+                   "row8":32,"row9":32,"row10":32,"row11":32,
+                   "row12":32,"row13":32,"row14":32,"row15":32}
+      },
+      "components": [
+        {"id":"clk", "type":"Clock", "ports":{"Out":"tick"}},
+
+        {"id":"s_dino", "type":"SUBCIRCUIT", "of":"dino_state",
+         "ports":{"tick":"tick", "start":"start", "skok":"skok", "jumping":"jumping"}},
+
+        {"id":"s_obs",  "type":"SUBCIRCUIT", "of":"obstacle_motion",
+         "ports":{"tick":"tick", "start":"start", "en":"keep_run", "obs_x":"obs_x"}},
+
+        {"id":"s_state","type":"SUBCIRCUIT", "of":"game_state",
+         "ports":{"tick":"tick", "start":"start", "obs_x":"obs_x", "jumping":"jumping",
+                  "running":"running", "keep_run":"keep_run", "hit":"hit"}},
+
+        {"id":"s_disp", "type":"SUBCIRCUIT", "of":"display",
+         "ports":{"obs_x":"obs_x", "jumping":"jumping",
+                  "row0":"row0","row1":"row1","row2":"row2","row3":"row3",
+                  "row4":"row4","row5":"row5","row6":"row6","row7":"row7",
+                  "row8":"row8","row9":"row9","row10":"row10","row11":"row11",
+                  "row12":"row12","row13":"row13","row14":"row14","row15":"row15"}}
+      ]
+    },
+
+    {
+      "name": "main",
+      "components": [
+        {"id":"btnS", "type":"Button", "label":"START", "ports":{"Out":"start"}},
+        {"id":"btnJ", "type":"Button", "label":"SKOK",  "ports":{"Out":"skok"}},
+
+        {"id":"engine", "type":"SUBCIRCUIT", "of":"game_engine",
+         "ports":{"start":"start", "skok":"skok",
+                  "row0":"row0","row1":"row1","row2":"row2","row3":"row3",
+                  "row4":"row4","row5":"row5","row6":"row6","row7":"row7",
+                  "row8":"row8","row9":"row9","row10":"row10","row11":"row11",
+                  "row12":"row12","row13":"row13","row14":"row14","row15":"row15"}},
+
+        {"id":"m", "type":"DotMatrix", "cols":32, "rows":16, "input_type":"row",
+         "ports":{
+           "Row0":"row0", "Row1":"row1", "Row2":"row2", "Row3":"row3",
+           "Row4":"row4", "Row5":"row5", "Row6":"row6", "Row7":"row7",
+           "Row8":"row8", "Row9":"row9", "Row10":"row10", "Row11":"row11",
+           "Row12":"row12", "Row13":"row13", "Row14":"row14", "Row15":"row15"
+         }}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "_comment": "M3 verification: 4x4 mini-grid with blinker pattern (3-cell horizontal line at row 1) seeded via the load interface. Expected behavior: blinker oscillates horizontal ↔ vertical with each CLK press.",
+  "_comment2": "Test sequence: (1) RST → all cells dead. (2) LOAD_EN_R1=1, LOAD_VAL_C0=C1=C2=1, C3=0, all other LOAD_EN=0, press CLK → row 1 loads [1,1,1,0]. (3) Set all LOAD_EN=0, press CLK → row 1 stays alive as the rule applies normally; expect oscillation: horizontal blinker on row 1 → vertical on column 1 (row 0/1/2) → back to horizontal.",
+  "name": "m3_blinker_test",
+  "main": "main",
+  "imports": ["./popcount8.json", "./cell.json", "./grid_4.json"],
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": [
+          "LOAD_EN_R0","LOAD_EN_R1","LOAD_EN_R2","LOAD_EN_R3",
+          "LOAD_VAL_C0","LOAD_VAL_C1","LOAD_VAL_C2","LOAD_VAL_C3"
+        ]
+      },
+      "components": [
+        {"id":"btnRST","type":"Button","label":"RST","ports":{"Out":"rst"}},
+        {"id":"btnCLK","type":"Button","label":"CLK","ports":{"Out":"clk"}},
+
+        {"id":"g","type":"SUBCIRCUIT","of":"grid_4",
+         "ports":{
+           "clk_cell":"clk","rst":"rst",
+           "load_en_r0":"LOAD_EN_R0","load_en_r1":"LOAD_EN_R1",
+           "load_en_r2":"LOAD_EN_R2","load_en_r3":"LOAD_EN_R3",
+           "load_val_c0":"LOAD_VAL_C0","load_val_c1":"LOAD_VAL_C1",
+           "load_val_c2":"LOAD_VAL_C2","load_val_c3":"LOAD_VAL_C3",
+           "q_row0":"q_row0","q_row1":"q_row1","q_row2":"q_row2","q_row3":"q_row3"
+         }},
+
+        {"_comment":"4x4 DotMatrix display in row mode"},
+        {"id":"dm","type":"DotMatrix","cols":4,"rows":4,"input_type":"row",
+         "ports":{"Row0":"q_row0","Row1":"q_row1","Row2":"q_row2","Row3":"q_row3"}}
+      ]
+    }
+  ]
+}

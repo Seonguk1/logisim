@@ -1,0 +1,34 @@
+{
+  "name": "comparator_2bit",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["a1", "a0", "b1", "b0"],
+        "out": ["GT", "EQ", "LT"]
+      },
+      "components": [
+        {"id": "e1",  "type": "XNOR", "in": ["a1", "b1"],          "out": "e1"},
+        {"id": "e0",  "type": "XNOR", "in": ["a0", "b0"],          "out": "e0"},
+
+        {"id": "na1", "type": "NOT", "in": "a1",                   "out": "na1"},
+        {"id": "na0", "type": "NOT", "in": "a0",                   "out": "na0"},
+        {"id": "nb1", "type": "NOT", "in": "b1",                   "out": "nb1"},
+        {"id": "nb0", "type": "NOT", "in": "b0",                   "out": "nb0"},
+
+        {"id": "eq",  "type": "AND", "in": ["e1", "e0"],           "out": "EQ"},
+
+        {"id": "gt1", "type": "AND", "in": ["a1", "nb1"],          "out": "gt_t1"},
+        {"id": "gt2", "type": "AND", "inputs": 3,
+                                     "in": ["e1", "a0", "nb0"],    "out": "gt_t2"},
+        {"id": "gt",  "type": "OR",  "in": ["gt_t1", "gt_t2"],     "out": "GT"},
+
+        {"id": "lt1", "type": "AND", "in": ["na1", "b1"],          "out": "lt_t1"},
+        {"id": "lt2", "type": "AND", "inputs": 3,
+                                     "in": ["e1", "na0", "b0"],    "out": "lt_t2"},
+        {"id": "lt",  "type": "OR",  "in": ["lt_t1", "lt_t2"],     "out": "LT"}
+      ]
+    }
+  ]
+}

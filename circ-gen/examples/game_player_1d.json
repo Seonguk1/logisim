@@ -1,0 +1,41 @@
+{
+  "name": "game_player_1d",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["rst"],
+        "out": ["pos"],
+        "widths": {"rst":1, "pos":3}
+      },
+      "components": [
+        {"id":"btnL", "type":"Button", "label":"LEFT",  "ports":{"Out":"left"}},
+        {"id":"btnR", "type":"Button", "label":"RIGHT", "ports":{"Out":"right"}},
+
+        {"id":"or",  "type":"OR",  "inputs":2, "in":["left","right"], "out":"tick"},
+
+        {"id":"cnt", "type":"Counter", "width":3,
+         "ports":{
+           "Clk":"tick", "Reset":"rst", "UpDown":"right", "Q":"pos"
+         }},
+
+        {"id":"dec", "type":"Decoder", "select_bits":3,
+         "ports":{
+           "Sel":"pos",
+           "Out0":"p0","Out1":"p1","Out2":"p2","Out3":"p3",
+           "Out4":"p4","Out5":"p5","Out6":"p6","Out7":"p7"
+         }},
+
+        {"id":"l0","type":"LED","ports":{"In":"p0"}},
+        {"id":"l1","type":"LED","ports":{"In":"p1"}},
+        {"id":"l2","type":"LED","ports":{"In":"p2"}},
+        {"id":"l3","type":"LED","ports":{"In":"p3"}},
+        {"id":"l4","type":"LED","ports":{"In":"p4"}},
+        {"id":"l5","type":"LED","ports":{"In":"p5"}},
+        {"id":"l6","type":"LED","ports":{"In":"p6"}},
+        {"id":"l7","type":"LED","ports":{"In":"p7"}}
+      ]
+    }
+  ]
+}

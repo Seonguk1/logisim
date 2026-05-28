@@ -1,0 +1,397 @@
+{
+  "_comment": "B2: cell_row_60 SUBCIRCUIT — bundles 60 LUT cells with internal torus column wrap. Grid_60_v2 instantiates 60 of these instead of 3600 raw cells. 60x grid-level component reduction.",
+  "name": "cell_row_60_lib",
+  "imports": [
+    "./cell_lut.json"
+  ],
+  "circuits": [
+    {
+      "name": "cell_row_60",
+      "io": {
+        "in": [
+          "n_row",
+          "s_row",
+          "clk",
+          "rst",
+          "load_en",
+          "load_val"
+        ],
+        "out": [
+          "q_row"
+        ],
+        "widths": {
+          "n_row": 60,
+          "s_row": 60,
+          "load_val": 60,
+          "q_row": 60
+        }
+      },
+      "components": [
+        {
+          "_comment": "Decompose 60-bit row signals into per-column lines. bit i = col (59-i). (consistent with row_pack convention)"
+        },
+        {
+          "id": "sp_n",
+          "type": "Splitter",
+          "width": 60,
+          "ports": {
+            "Combined": "n_row",
+            "0": "n_col_59",
+            "1": "n_col_58",
+            "2": "n_col_57",
+            "3": "n_col_56",
+            "4": "n_col_55",
+            "5": "n_col_54",
+            "6": "n_col_53",
+            "7": "n_col_52",
+            "8": "n_col_51",
+            "9": "n_col_50",
+            "10": "n_col_49",
+            "11": "n_col_48",
+            "12": "n_col_47",
+            "13": "n_col_46",
+            "14": "n_col_45",
+            "15": "n_col_44",
+            "16": "n_col_43",
+            "17": "n_col_42",
+            "18": "n_col_41",
+            "19": "n_col_40",
+            "20": "n_col_39",
+            "21": "n_col_38",
+            "22": "n_col_37",
+            "23": "n_col_36",
+            "24": "n_col_35",
+            "25": "n_col_34",
+            "26": "n_col_33",
+            "27": "n_col_32",
+            "28": "n_col_31",
+            "29": "n_col_30",
+            "30": "n_col_29",
+            "31": "n_col_28",
+            "32": "n_col_27",
+            "33": "n_col_26",
+            "34": "n_col_25",
+            "35": "n_col_24",
+            "36": "n_col_23",
+            "37": "n_col_22",
+            "38": "n_col_21",
+            "39": "n_col_20",
+            "40": "n_col_19",
+            "41": "n_col_18",
+            "42": "n_col_17",
+            "43": "n_col_16",
+            "44": "n_col_15",
+            "45": "n_col_14",
+            "46": "n_col_13",
+            "47": "n_col_12",
+            "48": "n_col_11",
+            "49": "n_col_10",
+            "50": "n_col_9",
+            "51": "n_col_8",
+            "52": "n_col_7",
+            "53": "n_col_6",
+            "54": "n_col_5",
+            "55": "n_col_4",
+            "56": "n_col_3",
+            "57": "n_col_2",
+            "58": "n_col_1",
+            "59": "n_col_0"
+          }
+        },
+        {
+          "id": "sp_s",
+          "type": "Splitter",
+          "width": 60,
+          "ports": {
+            "Combined": "s_row",
+            "0": "s_col_59",
+            "1": "s_col_58",
+            "2": "s_col_57",
+            "3": "s_col_56",
+            "4": "s_col_55",
+            "5": "s_col_54",
+            "6": "s_col_53",
+            "7": "s_col_52",
+            "8": "s_col_51",
+            "9": "s_col_50",
+            "10": "s_col_49",
+            "11": "s_col_48",
+            "12": "s_col_47",
+            "13": "s_col_46",
+            "14": "s_col_45",
+            "15": "s_col_44",
+            "16": "s_col_43",
+            "17": "s_col_42",
+            "18": "s_col_41",
+            "19": "s_col_40",
+            "20": "s_col_39",
+            "21": "s_col_38",
+            "22": "s_col_37",
+            "23": "s_col_36",
+            "24": "s_col_35",
+            "25": "s_col_34",
+            "26": "s_col_33",
+            "27": "s_col_32",
+            "28": "s_col_31",
+            "29": "s_col_30",
+            "30": "s_col_29",
+            "31": "s_col_28",
+            "32": "s_col_27",
+            "33": "s_col_26",
+            "34": "s_col_25",
+            "35": "s_col_24",
+            "36": "s_col_23",
+            "37": "s_col_22",
+            "38": "s_col_21",
+            "39": "s_col_20",
+            "40": "s_col_19",
+            "41": "s_col_18",
+            "42": "s_col_17",
+            "43": "s_col_16",
+            "44": "s_col_15",
+            "45": "s_col_14",
+            "46": "s_col_13",
+            "47": "s_col_12",
+            "48": "s_col_11",
+            "49": "s_col_10",
+            "50": "s_col_9",
+            "51": "s_col_8",
+            "52": "s_col_7",
+            "53": "s_col_6",
+            "54": "s_col_5",
+            "55": "s_col_4",
+            "56": "s_col_3",
+            "57": "s_col_2",
+            "58": "s_col_1",
+            "59": "s_col_0"
+          }
+        },
+        {
+          "id": "sp_lv",
+          "type": "Splitter",
+          "width": 60,
+          "ports": {
+            "Combined": "load_val",
+            "0": "lv_col_59",
+            "1": "lv_col_58",
+            "2": "lv_col_57",
+            "3": "lv_col_56",
+            "4": "lv_col_55",
+            "5": "lv_col_54",
+            "6": "lv_col_53",
+            "7": "lv_col_52",
+            "8": "lv_col_51",
+            "9": "lv_col_50",
+            "10": "lv_col_49",
+            "11": "lv_col_48",
+            "12": "lv_col_47",
+            "13": "lv_col_46",
+            "14": "lv_col_45",
+            "15": "lv_col_44",
+            "16": "lv_col_43",
+            "17": "lv_col_42",
+            "18": "lv_col_41",
+            "19": "lv_col_40",
+            "20": "lv_col_39",
+            "21": "lv_col_38",
+            "22": "lv_col_37",
+            "23": "lv_col_36",
+            "24": "lv_col_35",
+            "25": "lv_col_34",
+            "26": "lv_col_33",
+            "27": "lv_col_32",
+            "28": "lv_col_31",
+            "29": "lv_col_30",
+            "30": "lv_col_29",
+            "31": "lv_col_28",
+            "32": "lv_col_27",
+            "33": "lv_col_26",
+            "34": "lv_col_25",
+            "35": "lv_col_24",
+            "36": "lv_col_23",
+            "37": "lv_col_22",
+            "38": "lv_col_21",
+            "39": "lv_col_20",
+            "40": "lv_col_19",
+            "41": "lv_col_18",
+            "42": "lv_col_17",
+            "43": "lv_col_16",
+            "44": "lv_col_15",
+            "45": "lv_col_14",
+            "46": "lv_col_13",
+            "47": "lv_col_12",
+            "48": "lv_col_11",
+            "49": "lv_col_10",
+            "50": "lv_col_9",
+            "51": "lv_col_8",
+            "52": "lv_col_7",
+            "53": "lv_col_6",
+            "54": "lv_col_5",
+            "55": "lv_col_4",
+            "56": "lv_col_3",
+            "57": "lv_col_2",
+            "58": "lv_col_1",
+            "59": "lv_col_0"
+          }
+        },
+        {
+          "_comment": "Torus column wrap via BUFFER aliases. cell at col 0 reads col -1 = col 59; cell at col 59 reads col 60 = col 0."
+        },
+        {
+          "id": "buf_n_west",
+          "type": "BUFFER",
+          "in": [
+            "n_col_59"
+          ],
+          "out": "n_col_-1"
+        },
+        {
+          "id": "buf_n_east",
+          "type": "BUFFER",
+          "in": [
+            "n_col_0"
+          ],
+          "out": "n_col_60"
+        },
+        {
+          "id": "buf_s_west",
+          "type": "BUFFER",
+          "in": [
+            "s_col_59"
+          ],
+          "out": "s_col_-1"
+        },
+        {
+          "id": "buf_s_east",
+          "type": "BUFFER",
+          "in": [
+            "s_col_0"
+          ],
+          "out": "s_col_60"
+        },
+        {
+          "id": "buf_q_west",
+          "type": "BUFFER",
+          "in": [
+            "q_int_59"
+          ],
+          "out": "q_int_-1"
+        },
+        {
+          "id": "buf_q_east",
+          "type": "BUFFER",
+          "in": [
+            "q_int_0"
+          ],
+          "out": "q_int_60"
+        },
+        {
+          "_comment": "60 LUT cells. n_w/n_e use q_int_* feedback (self row); n_n*/n_s* use external rows."
+        },
+        {
+          "foreach": {
+            "c": [
+              0,
+              60
+            ]
+          },
+          "template": {
+            "id": "cell_{c}",
+            "type": "SUBCIRCUIT",
+            "of": "cell",
+            "layout": {
+              "x": "{c}",
+              "y": "0"
+            },
+            "ports": {
+              "n_nw": "n_col_{c-1}",
+              "n_n": "n_col_{c}",
+              "n_ne": "n_col_{c+1}",
+              "n_w": "q_int_{c-1}",
+              "n_e": "q_int_{c+1}",
+              "n_sw": "s_col_{c-1}",
+              "n_s": "s_col_{c}",
+              "n_se": "s_col_{c+1}",
+              "clk": "clk",
+              "rst": "rst",
+              "load": "load_en",
+              "load_val": "lv_col_{c}",
+              "q": "q_int_{c}"
+            }
+          }
+        },
+        {
+          "_comment": "Pack 60 q_int into single q_row output."
+        },
+        {
+          "id": "sp_out",
+          "type": "Splitter",
+          "width": 60,
+          "ports": {
+            "Combined": "q_row",
+            "0": "q_int_59",
+            "1": "q_int_58",
+            "2": "q_int_57",
+            "3": "q_int_56",
+            "4": "q_int_55",
+            "5": "q_int_54",
+            "6": "q_int_53",
+            "7": "q_int_52",
+            "8": "q_int_51",
+            "9": "q_int_50",
+            "10": "q_int_49",
+            "11": "q_int_48",
+            "12": "q_int_47",
+            "13": "q_int_46",
+            "14": "q_int_45",
+            "15": "q_int_44",
+            "16": "q_int_43",
+            "17": "q_int_42",
+            "18": "q_int_41",
+            "19": "q_int_40",
+            "20": "q_int_39",
+            "21": "q_int_38",
+            "22": "q_int_37",
+            "23": "q_int_36",
+            "24": "q_int_35",
+            "25": "q_int_34",
+            "26": "q_int_33",
+            "27": "q_int_32",
+            "28": "q_int_31",
+            "29": "q_int_30",
+            "30": "q_int_29",
+            "31": "q_int_28",
+            "32": "q_int_27",
+            "33": "q_int_26",
+            "34": "q_int_25",
+            "35": "q_int_24",
+            "36": "q_int_23",
+            "37": "q_int_22",
+            "38": "q_int_21",
+            "39": "q_int_20",
+            "40": "q_int_19",
+            "41": "q_int_18",
+            "42": "q_int_17",
+            "43": "q_int_16",
+            "44": "q_int_15",
+            "45": "q_int_14",
+            "46": "q_int_13",
+            "47": "q_int_12",
+            "48": "q_int_11",
+            "49": "q_int_10",
+            "50": "q_int_9",
+            "51": "q_int_8",
+            "52": "q_int_7",
+            "53": "q_int_6",
+            "54": "q_int_5",
+            "55": "q_int_4",
+            "56": "q_int_3",
+            "57": "q_int_2",
+            "58": "q_int_1",
+            "59": "q_int_0"
+          }
+        }
+      ]
+    }
+  ]
+}

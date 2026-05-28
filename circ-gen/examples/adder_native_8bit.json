@@ -1,0 +1,21 @@
+{
+  "name": "adder_native_8bit",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["a", "b", "cin"],
+        "out": ["s", "cout"],
+        "widths": {"a": 8, "b": 8, "cin": 1, "s": 8, "cout": 1}
+      },
+      "components": [
+        {"id":"add", "type":"Adder", "width":8,
+         "ports":{
+           "A":"a", "B":"b", "Cin":"cin",
+           "S":"s", "Cout":"cout"
+         }}
+      ]
+    }
+  ]
+}

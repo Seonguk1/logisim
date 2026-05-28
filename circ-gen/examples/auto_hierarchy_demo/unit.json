@@ -1,0 +1,13 @@
+{
+  "main": "unit",
+  "circuits": [
+    {
+      "name": "unit",
+      "io": {"in": ["a", "clk"], "out": ["y"]},
+      "components": [
+        {"id": "dff1", "type": "DFF",
+         "ports": {"D": "a", "Clk": "clk", "Q": "y"}}
+      ]
+    }
+  ]
+}

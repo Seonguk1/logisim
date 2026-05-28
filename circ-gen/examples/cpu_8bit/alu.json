@@ -1,0 +1,49 @@
+{
+  "_comment": "8-bit ALU. 8 functions selected by op (3-bit). Output S (8-bit) + Z (zero flag). Two Adders (ADD via A+B+0, SUB via A+~B+1) plus AND/OR/XOR/NOT/MOV_B, fanned into an 8:1 Mux.",
+  "circuits": [
+    {
+      "name": "alu",
+      "io": {
+        "in":  ["A", "B", "op"],
+        "out": ["S", "Z"],
+        "widths": {"A":8, "B":8, "op":3, "S":8}
+      },
+      "components": [
+        {"id":"low",   "type":"Constant","value":0,           "ports":{"Out":"low"}},
+        {"id":"hi",    "type":"Constant","value":1,           "ports":{"Out":"hi"}},
+        {"id":"zero8", "type":"Constant","value":0,"width":8, "ports":{"Out":"zero8"}},
+
+        {"_comment": "--- ADD: A + B + 0 ---"},
+        {"id":"add_op", "type":"Adder","width":8,
+         "ports":{"A":"A","B":"B","Cin":"low","S":"add_s","Cout":"_nc_add_c"}},
+
+        {"_comment": "--- SUB: A + ~B + 1 = A - B ---"},
+        {"id":"inv_b",  "type":"NOT","width":8,"in":["B"],"out":"inv_b"},
+        {"id":"sub_op", "type":"Adder","width":8,
+         "ports":{"A":"A","B":"inv_b","Cin":"hi","S":"sub_s","Cout":"_nc_sub_c"}},
+
+        {"_comment": "--- Bitwise logic ---"},
+        {"id":"and_op", "type":"AND","inputs":2,"width":8,"in":["A","B"],"out":"and_s"},
+        {"id":"or_op",  "type":"OR", "inputs":2,"width":8,"in":["A","B"],"out":"or_s"},
+        {"id":"xor_op", "type":"XOR","inputs":2,"width":8,"in":["A","B"],"out":"xor_s"},
+        {"id":"not_op", "type":"NOT","width":8,"in":["A"],"out":"not_a_s"},
+
+        {"_comment": "--- Function-select mux: op (3-bit) chooses one of 8 results. op=110 (6) passes B (MOV_B) used by LOAD/LOADI. op=111 unused -> zero8. ---"},
+        {"id":"mux_s", "type":"Multiplexer","select_bits":3,"width":8,
+         "ports":{"Sel":"op",
+                  "In0":"add_s","In1":"sub_s","In2":"and_s","In3":"or_s",
+                  "In4":"xor_s","In5":"not_a_s","In6":"B","In7":"zero8",
+                  "Out":"S"}},
+
+        {"_comment": "--- Zero flag: Z = 1 iff S == 0 (OR-reduce all 8 bits, then NOT) ---"},
+        {"id":"sp_s", "type":"Splitter","width":8,
+         "ports":{"Combined":"S",
+                  "0":"s0","1":"s1","2":"s2","3":"s3",
+                  "4":"s4","5":"s5","6":"s6","7":"s7"}},
+        {"id":"or_s8","type":"OR","inputs":8,
+         "in":["s0","s1","s2","s3","s4","s5","s6","s7"],"out":"s_nonzero"},
+        {"id":"z_not","type":"NOT","in":["s_nonzero"],"out":"Z"}
+      ]
+    }
+  ]
+}

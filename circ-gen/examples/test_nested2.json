@@ -1,0 +1,29 @@
+{
+  "name": "test_nested2",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "obstacle_motion",
+      "io": {
+        "in":  ["tick", "start", "en"],
+        "out": ["obs_x"],
+        "widths": {"tick":1, "start":1, "en":1, "obs_x":3}
+      },
+      "components": [
+        {"id":"low", "type":"Constant", "value":0, "ports":{"Out":"low"}},
+        {"id":"cnt", "type":"Counter", "width":3, "label":"OBS_X",
+         "ports":{"Clk":"tick", "Reset":"start", "En":"en", "UpDown":"low", "Q":"obs_x"}}
+      ]
+    },
+    {
+      "name": "main",
+      "components": [
+        {"id":"btn", "type":"Button", "label":"S", "ports":{"Out":"s_net"}},
+        {"id":"clk", "type":"Clock", "ports":{"Out":"t_net"}},
+        {"id":"vcc", "type":"Constant", "value":1, "ports":{"Out":"e_net"}},
+        {"id":"o", "type":"SUBCIRCUIT", "of":"obstacle_motion",
+         "ports":{"tick":"t_net", "start":"s_net", "en":"e_net", "obs_x":"ox_net"}}
+      ]
+    }
+  ]
+}

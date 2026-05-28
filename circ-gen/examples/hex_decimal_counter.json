@@ -1,0 +1,22 @@
+{
+  "name": "hex_decimal_counter",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+        {"id":"clk", "type":"Clock", "ports":{"Out":"tick"}},
+        {"id":"btn", "type":"Button", "label":"RST", "ports":{"Out":"rst"}},
+        {"id":"low", "type":"Constant", "value":0, "ports":{"Out":"low"}},
+        {"id":"hi",  "type":"Constant", "value":1, "ports":{"Out":"hi"}},
+
+        {"id":"cnt", "type":"Counter", "width":4, "label":"BCD",
+         "attrs":{"max":"9"},
+         "ports":{"Clk":"tick", "Reset":"rst", "En":"hi", "UpDown":"hi", "Q":"digit"}},
+
+        {"id":"disp", "type":"HexDigit",
+         "ports":{"Hex":"digit", "DecPoint":"low"}}
+      ]
+    }
+  ]
+}

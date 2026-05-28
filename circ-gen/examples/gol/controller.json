@@ -1,0 +1,54 @@
+{
+  "_comment": "Full controller (M6). Adds PAUSE/STEP/SPEED on top of the M5 load FSM. clk_cell routing: LOADING → raw tick (fast 16-cycle sweep). IDLE+PAUSE off → divided tick (speed-selected). IDLE+PAUSE on+STEP edge → 1-tick pulse (advance one generation).",
+  "name": "controller_lib",
+  "imports": ["./lib/edge_det.json","./lib/clock_div.json"],
+  "circuits": [
+    {
+      "name": "controller",
+      "io": {
+        "in":  ["tick","btn_rst","btn_pause","btn_step","sw_speed","sw_pat"],
+        "out": ["clk_cell","rst","load_en","load_row_addr","pat_out"],
+        "widths": {"sw_speed":3, "sw_pat":3, "load_row_addr":4, "pat_out":3}
+      },
+      "components": [
+        {"id":"lowc","type":"Constant","value":0,"width":1,"ports":{"Out":"low"}},
+        {"id":"hic","type":"Constant","value":1,"width":1,"ports":{"Out":"hi"}},
+        {"id":"zero4","type":"Constant","value":0,"width":4,"ports":{"Out":"zero4"}},
+
+        {"_comment":"Load FSM: row counter + load_en DFF (same as M5)"},
+        {"id":"not_rst","type":"NOT","in":["btn_rst"],"out":"not_btn_rst"},
+        {"id":"and_en","type":"AND","in":["load_en","not_btn_rst"],"out":"counter_en"},
+
+        {"id":"row_cnt","type":"Counter","width":4,"label":"RowCnt",
+         "ports":{"Clk":"tick","Reset":"btn_rst","En":"counter_en","UpDown":"hi",
+                  "Load":"low","D":"zero4","Q":"load_row_addr","Carry":"carry_pulse"}},
+
+        {"id":"not_carry","type":"NOT","in":["carry_pulse"],"out":"not_carry"},
+        {"id":"and_keep","type":"AND","in":["load_en","not_carry"],"out":"keep_load_en"},
+        {"id":"or_d","type":"OR","in":["btn_rst","keep_load_en"],"out":"d_load_en"},
+        {"id":"ff_load_en","type":"DFF","label":"LoadEn",
+         "ports":{"D":"d_load_en","Clk":"tick","Reset":"low","Q":"load_en","Qn":"_unused_qn_le"}},
+
+        {"_comment":"Clock divider: produces speed-controlled tick. Reset on btn_rst so each run starts from a clean divider phase."},
+        {"id":"div","type":"SUBCIRCUIT","of":"clock_div",
+         "ports":{"tick":"tick","rst":"btn_rst","speed":"sw_speed","slow":"divided_tick"}},
+
+        {"_comment":"Edge detector for STEP button. RST clears its DFF to keep edge detection deterministic across runs."},
+        {"id":"step_ed","type":"SUBCIRCUIT","of":"edge_det",
+         "ports":{"sig":"btn_step","clk":"tick","rst":"btn_rst","pulse":"step_pulse"}},
+
+        {"_comment":"evolution_clk: pause=0 → divided tick (auto run), pause=1 → step pulse (manual advance)"},
+        {"id":"mux_evo","type":"Multiplexer","select_bits":1,"width":1,
+         "ports":{"Sel":"btn_pause","In0":"divided_tick","In1":"step_pulse","Out":"evolution_clk"}},
+
+        {"_comment":"clk_cell: load_en=1 → raw tick (fast load sweep), load_en=0 → evolution_clk"},
+        {"id":"mux_clk","type":"Multiplexer","select_bits":1,"width":1,
+         "ports":{"Sel":"load_en","In0":"evolution_clk","In1":"tick","Out":"clk_cell"}},
+
+        {"_comment":"Output passthroughs"},
+        {"id":"rst_buf","type":"BUFFER","in":["btn_rst"],"out":"rst"},
+        {"id":"pat_buf","type":"BUFFER","width":3,"in":["sw_pat"],"out":"pat_out"}
+      ]
+    }
+  ]
+}

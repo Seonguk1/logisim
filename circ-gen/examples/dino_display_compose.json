@@ -1,0 +1,65 @@
+{
+  "name": "dino_display_compose",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["jumping", "hit"],
+        "out": ["obs_x", "running"],
+        "widths": {"jumping": 1, "hit": 1, "obs_x": 3, "running": 1}
+      },
+      "components": [
+        {"id":"btnS", "type":"Button", "label":"START", "ports":{"Out":"start"}},
+
+        {"id":"clk",  "type":"Clock", "ports":{"Out":"tick"}},
+        {"id":"gnd1", "type":"Constant", "value":0, "ports":{"Out":"low"}},
+
+        {"id":"nh",      "type":"NOT", "in":["hit"], "out":"not_hit"},
+        {"id":"and_kr",  "type":"AND", "inputs":2, "in":["running","not_hit"], "out":"keep_run"},
+        {"id":"or_d",    "type":"OR",  "inputs":2, "in":["start","keep_run"],  "out":"d_run"},
+        {"id":"dff_run", "type":"DFF",
+         "ports":{"D":"d_run", "Clk":"tick", "Reset":"low", "Q":"running"}},
+
+        {"id":"cnt", "type":"Counter", "width":3, "label":"ObsCnt",
+         "ports":{"Clk":"tick", "Reset":"start", "En":"keep_run", "UpDown":"low", "Q":"obs_x"}},
+
+        {"id":"invox", "type":"NOT", "width":3, "in":["obs_x"], "out":"nox"},
+        {"id":"dec_o", "type":"Decoder", "select_bits":3,
+         "ports":{"Sel":"nox",
+           "Out0":"ox0","Out1":"ox1","Out2":"ox2","Out3":"ox3",
+           "Out4":"ox4","Out5":"ox5","Out6":"ox6","Out7":"ox7"}},
+        {"id":"sp_o", "type":"Splitter", "width":8,
+         "ports":{"Combined":"obs_mask",
+           "0":"ox0","1":"ox1","2":"ox2","3":"ox3",
+           "4":"ox4","5":"ox5","6":"ox6","7":"ox7"}},
+
+        {"id":"dx",    "type":"Constant", "value":1, "width":3, "ports":{"Out":"dino_x"}},
+        {"id":"invdx", "type":"NOT", "width":3, "in":["dino_x"], "out":"ndx"},
+        {"id":"dec_d", "type":"Decoder", "select_bits":3,
+         "ports":{"Sel":"ndx",
+           "Out0":"dx0","Out1":"dx1","Out2":"dx2","Out3":"dx3",
+           "Out4":"dx4","Out5":"dx5","Out6":"dx6","Out7":"dx7"}},
+        {"id":"sp_d", "type":"Splitter", "width":8,
+         "ports":{"Combined":"dino_mask",
+           "0":"dx0","1":"dx1","2":"dx2","3":"dx3",
+           "4":"dx4","5":"dx5","6":"dx6","7":"dx7"}},
+
+        {"id":"z8", "type":"Constant", "value":0, "width":8, "ports":{"Out":"zero8"}},
+        {"id":"mux_r5",  "type":"Multiplexer", "select_bits":1, "width":8,
+         "ports":{"Sel":"jumping", "In0":"zero8", "In1":"dino_mask", "Out":"row5_in"}},
+        {"id":"mux_r7d", "type":"Multiplexer", "select_bits":1, "width":8,
+         "ports":{"Sel":"jumping", "In0":"dino_mask", "In1":"zero8", "Out":"row7_dino"}},
+
+        {"id":"or_r7", "type":"OR", "inputs":2, "width":8,
+         "in":["obs_mask","row7_dino"], "out":"row7_in"},
+
+        {"id":"m", "type":"DotMatrix", "cols":8, "rows":8, "input_type":"row",
+         "ports":{
+           "Row0":"zero8", "Row1":"zero8", "Row2":"zero8", "Row3":"zero8",
+           "Row4":"zero8", "Row5":"row5_in", "Row6":"zero8", "Row7":"row7_in"
+         }}
+      ]
+    }
+  ]
+}

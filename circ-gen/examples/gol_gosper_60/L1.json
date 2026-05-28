@@ -1,0 +1,66 @@
+{
+  "main": "L1",
+  "imports": ["cell.json"],
+  "circuits": [
+    {
+      "name": "L1",
+      "io": {
+        "in": [
+          "nw", "n0", "n1", "ne",
+          "w0", "e0",
+          "w1", "e1",
+          "sw", "s0", "s1", "se",
+          "clk", "rst", "load",
+          "lv_00", "lv_01", "lv_10", "lv_11"
+        ],
+        "out": ["q_00", "q_01", "q_10", "q_11"]
+      },
+      "components": [
+        {
+          "id": "c_00", "type": "SUBCIRCUIT", "of": "cell",
+          "layout": {"x": 0, "y": 0},
+          "ports": {
+            "n_nw": "nw", "n_n": "n0", "n_ne": "n1",
+            "n_w": "w0",                "n_e": "q_01",
+            "n_sw": "w1", "n_s": "q_10", "n_se": "q_11",
+            "clk": "clk", "rst": "rst", "load": "load", "load_val": "lv_00",
+            "q": "q_00"
+          }
+        },
+        {
+          "id": "c_01", "type": "SUBCIRCUIT", "of": "cell",
+          "layout": {"x": 1, "y": 0},
+          "ports": {
+            "n_nw": "n0", "n_n": "n1", "n_ne": "ne",
+            "n_w": "q_00",              "n_e": "e0",
+            "n_sw": "q_10", "n_s": "q_11", "n_se": "e1",
+            "clk": "clk", "rst": "rst", "load": "load", "load_val": "lv_01",
+            "q": "q_01"
+          }
+        },
+        {
+          "id": "c_10", "type": "SUBCIRCUIT", "of": "cell",
+          "layout": {"x": 0, "y": 1},
+          "ports": {
+            "n_nw": "w0", "n_n": "q_00", "n_ne": "q_01",
+            "n_w": "w1",                  "n_e": "q_11",
+            "n_sw": "sw", "n_s": "s0", "n_se": "s1",
+            "clk": "clk", "rst": "rst", "load": "load", "load_val": "lv_10",
+            "q": "q_10"
+          }
+        },
+        {
+          "id": "c_11", "type": "SUBCIRCUIT", "of": "cell",
+          "layout": {"x": 1, "y": 1},
+          "ports": {
+            "n_nw": "q_00", "n_n": "q_01", "n_ne": "e0",
+            "n_w": "q_10",                  "n_e": "e1",
+            "n_sw": "s0", "n_s": "s1", "n_se": "se",
+            "clk": "clk", "rst": "rst", "load": "load", "load_val": "lv_11",
+            "q": "q_11"
+          }
+        }
+      ]
+    }
+  ]
+}

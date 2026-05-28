@@ -1,0 +1,53 @@
+{
+  "name": "test_nested8",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "big",
+      "io": {
+        "in": ["p","q","r"], "out": ["s"],
+        "widths": {"p":1,"q":1,"r":1,"s":3}
+      },
+      "components": [
+        {"id":"low", "type":"Constant", "value":0, "ports":{"Out":"low"}},
+        {"id":"cnt", "type":"Counter", "width":3, "label":"C",
+         "ports":{"Clk":"p", "Reset":"q", "En":"r", "UpDown":"low", "Q":"s"}}
+      ]
+    },
+    {
+      "name": "simple",
+      "io": {
+        "in": ["p"], "out": ["q"],
+        "widths": {"p":1, "q":1}
+      },
+      "components": [
+        {"id":"n", "type":"NOT", "in":["p"], "out":"q"}
+      ]
+    },
+    {
+      "name": "wrap",
+      "io": {
+        "in":  ["p","q","r","u"],
+        "out": ["s","v"],
+        "widths": {"p":1,"q":1,"r":1,"u":1,"s":1,"v":1}
+      },
+      "components": [
+        {"id":"a","type":"SUBCIRCUIT","of":"big",
+         "ports":{"p":"p","q":"q","r":"r","s":"s"}},
+        {"id":"b","type":"SUBCIRCUIT","of":"simple",
+         "ports":{"p":"u","q":"v"}}
+      ]
+    },
+    {
+      "name": "main",
+      "components": [
+        {"id":"btnP", "type":"Button", "label":"P", "ports":{"Out":"p"}},
+        {"id":"btnQ", "type":"Button", "label":"Q", "ports":{"Out":"q"}},
+        {"id":"btnR", "type":"Button", "label":"R", "ports":{"Out":"r"}},
+        {"id":"btnU", "type":"Button", "label":"U", "ports":{"Out":"u"}},
+        {"id":"w", "type":"SUBCIRCUIT", "of":"wrap",
+         "ports":{"p":"p","q":"q","r":"r","u":"u","s":"sn","v":"vn"}}
+      ]
+    }
+  ]
+}

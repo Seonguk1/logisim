@@ -1,0 +1,205 @@
+{
+  "_comment": "row_group_8: Level 1 of 3-level [8,3,5] hierarchy. 8 cellrow_120 + per-row gating.",
+  "name": "row_group_8_lib",
+  "imports": [
+    "./cell_row_120_v4.json"
+  ],
+  "circuits": [
+    {
+      "name": "row_group_8",
+      "io": {
+        "in": [
+          "clk_cell",
+          "not_load_en",
+          "rst",
+          "load_en",
+          "load_val_hi",
+          "load_val_lo",
+          "row_sel_bus",
+          "n_row_top_hi",
+          "n_row_top_lo",
+          "s_row_bot_hi",
+          "s_row_bot_lo"
+        ],
+        "out": [
+          "q_row_0_hi",
+          "q_row_0_lo",
+          "q_row_1_hi",
+          "q_row_1_lo",
+          "q_row_2_hi",
+          "q_row_2_lo",
+          "q_row_3_hi",
+          "q_row_3_lo",
+          "q_row_4_hi",
+          "q_row_4_lo",
+          "q_row_5_hi",
+          "q_row_5_lo",
+          "q_row_6_hi",
+          "q_row_6_lo",
+          "q_row_7_hi",
+          "q_row_7_lo"
+        ],
+        "widths": {
+          "load_val_hi": 60,
+          "load_val_lo": 60,
+          "row_sel_bus": 8,
+          "n_row_top_hi": 60,
+          "n_row_top_lo": 60,
+          "s_row_bot_hi": 60,
+          "s_row_bot_lo": 60,
+          "q_row_0_hi": 60,
+          "q_row_0_lo": 60,
+          "q_row_1_hi": 60,
+          "q_row_1_lo": 60,
+          "q_row_2_hi": 60,
+          "q_row_2_lo": 60,
+          "q_row_3_hi": 60,
+          "q_row_3_lo": 60,
+          "q_row_4_hi": 60,
+          "q_row_4_lo": 60,
+          "q_row_5_hi": 60,
+          "q_row_5_lo": 60,
+          "q_row_6_hi": 60,
+          "q_row_6_lo": 60,
+          "q_row_7_hi": 60,
+          "q_row_7_lo": 60
+        }
+      },
+      "components": [
+        {
+          "id": "sp_row_sel",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "row_sel_bus",
+            "0": "row_sel_0",
+            "1": "row_sel_1",
+            "2": "row_sel_2",
+            "3": "row_sel_3",
+            "4": "row_sel_4",
+            "5": "row_sel_5",
+            "6": "row_sel_6",
+            "7": "row_sel_7"
+          }
+        },
+        {
+          "id": "buf_n_top_hi",
+          "type": "BUFFER",
+          "width": 60,
+          "in": [
+            "n_row_top_hi"
+          ],
+          "out": "q_row_-1_hi"
+        },
+        {
+          "id": "buf_n_top_lo",
+          "type": "BUFFER",
+          "width": 60,
+          "in": [
+            "n_row_top_lo"
+          ],
+          "out": "q_row_-1_lo"
+        },
+        {
+          "id": "buf_s_bot_hi",
+          "type": "BUFFER",
+          "width": 60,
+          "in": [
+            "s_row_bot_hi"
+          ],
+          "out": "q_row_8_hi"
+        },
+        {
+          "id": "buf_s_bot_lo",
+          "type": "BUFFER",
+          "width": 60,
+          "in": [
+            "s_row_bot_lo"
+          ],
+          "out": "q_row_8_lo"
+        },
+        {
+          "foreach": {
+            "r": [
+              0,
+              8
+            ]
+          },
+          "template": {
+            "id": "and_load_{r}",
+            "type": "AND",
+            "auto_layout": "2d",
+            "in": [
+              "load_en",
+              "row_sel_{r}"
+            ],
+            "out": "load_en_r{r}"
+          }
+        },
+        {
+          "foreach": {
+            "r": [
+              0,
+              8
+            ]
+          },
+          "template": {
+            "id": "or_clken_{r}",
+            "type": "OR",
+            "auto_layout": "2d",
+            "in": [
+              "not_load_en",
+              "row_sel_{r}"
+            ],
+            "out": "clk_enable_r{r}"
+          }
+        },
+        {
+          "foreach": {
+            "r": [
+              0,
+              8
+            ]
+          },
+          "template": {
+            "id": "and_clk_{r}",
+            "type": "AND",
+            "auto_layout": "2d",
+            "in": [
+              "clk_cell",
+              "clk_enable_r{r}"
+            ],
+            "out": "clk_row_local_{r}"
+          }
+        },
+        {
+          "foreach": {
+            "r": [
+              0,
+              8
+            ]
+          },
+          "template": {
+            "id": "cellrow_{r}",
+            "type": "SUBCIRCUIT",
+            "of": "cell_row_120",
+            "auto_layout": "2d",
+            "ports": {
+              "n_row_hi": "q_row_{r-1}_hi",
+              "n_row_lo": "q_row_{r-1}_lo",
+              "s_row_hi": "q_row_{r+1}_hi",
+              "s_row_lo": "q_row_{r+1}_lo",
+              "clk": "clk_row_local_{r}",
+              "rst": "rst",
+              "load_en": "load_en_r{r}",
+              "load_val_hi": "load_val_hi",
+              "load_val_lo": "load_val_lo",
+              "q_row_hi": "q_row_{r}_hi",
+              "q_row_lo": "q_row_{r}_lo"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

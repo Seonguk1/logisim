@@ -1,0 +1,21 @@
+{
+  "name": "mux_4to1",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["a", "b", "c", "d", "sel"],
+        "out": ["y"],
+        "widths": {"a": 4, "b": 4, "c": 4, "d": 4, "sel": 2, "y": 4}
+      },
+      "components": [
+        {"id":"m", "type":"Multiplexer", "select_bits":2, "width":4,
+         "ports":{
+           "In0":"a", "In1":"b", "In2":"c", "In3":"d",
+           "Sel":"sel", "Out":"y"
+         }}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "_comment": "20-row write-through register bank (10-bit). 3 control paths: write (lockdown), clear (line full), shift (cascade down). Each reg's D goes through (clear|shift_out) -> zero10 mux then through shift_in -> row_above mux. En = OR of all four control bits.",
+  "circuits": [
+    {
+      "name": "board",
+      "io": {
+        "in":  ["tick", "rst", "write_y", "write_mask", "write_en",
+                "clear_mask", "shift_in_mask", "shift_out_mask"],
+        "out": ["row0","row1","row2","row3","row4","row5","row6","row7","row8","row9",
+                "row10","row11","row12","row13","row14","row15","row16","row17","row18","row19"],
+        "widths": {
+          "write_y": 5, "write_mask": 10,
+          "clear_mask": 20, "shift_in_mask": 20, "shift_out_mask": 20,
+          "row0":10,"row1":10,"row2":10,"row3":10,"row4":10,
+          "row5":10,"row6":10,"row7":10,"row8":10,"row9":10,
+          "row10":10,"row11":10,"row12":10,"row13":10,"row14":10,
+          "row15":10,"row16":10,"row17":10,"row18":10,"row19":10
+        }
+      },
+      "components": [
+        {"id":"zero10", "type":"Constant","value":0,"width":10,"ports":{"Out":"zero10"}},
+
+        {"id":"dec", "type":"Decoder", "select_bits":5,
+         "ports":{
+           "Sel": "write_y",
+           "foreach": {"i": [0, 20]},
+           "template": {"Out{i}": "sy{i}"},
+           "Out20":"nc20","Out21":"nc21","Out22":"nc22","Out23":"nc23",
+           "Out24":"nc24","Out25":"nc25","Out26":"nc26","Out27":"nc27",
+           "Out28":"nc28","Out29":"nc29","Out30":"nc30","Out31":"nc31"
+         }},
+
+        {"id":"sp_clear", "type":"Splitter","width":20,
+         "ports":{
+           "Combined":"clear_mask",
+           "foreach": {"i": [0, 20]},
+           "template": {"{i}": "c{i}"}
+         }},
+        {"id":"sp_si", "type":"Splitter","width":20,
+         "ports":{
+           "Combined":"shift_in_mask",
+           "foreach": {"i": [0, 20]},
+           "template": {"{i}": "si{i}"}
+         }},
+        {"id":"sp_so", "type":"Splitter","width":20,
+         "ports":{
+           "Combined":"shift_out_mask",
+           "foreach": {"i": [0, 20]},
+           "template": {"{i}": "so{i}"}
+         }},
+
+        {"_comment": "--- Per-row data path: write mask OR'd in, then (clear|shift_out) zeros, then shift_in pulls from row above ---"},
+        {"foreach": {"i": [0, 20]}, "template": [
+          {"id":"enw{i}", "type":"AND", "inputs":2,
+           "in":["sy{i}","write_en"], "out":"enw{i}"},
+          {"id":"or{i}",  "type":"OR",  "inputs":2, "width":10,
+           "in":["row{i}","write_mask"], "out":"or{i}"},
+          {"id":"zt{i}",  "type":"OR",  "inputs":2,
+           "in":["c{i}","so{i}"], "out":"zt{i}"},
+          {"id":"mx_z{i}", "type":"Multiplexer","select_bits":1,"width":10,
+           "ports":{"Sel":"zt{i}","In0":"or{i}","In1":"zero10","Out":"d_pre{i}"}},
+          {"id":"en{i}",  "type":"OR",  "inputs":4,
+           "in":["enw{i}","c{i}","si{i}","so{i}"], "out":"e{i}"}
+        ]},
+
+        {"_comment": "--- Shift-in mux: row 0's above is zero10, rows 1..19 pull row_{i-1} ---"},
+        {"id":"mx_s0", "type":"Multiplexer","select_bits":1,"width":10,
+         "ports":{"Sel":"si0","In0":"d_pre0","In1":"zero10","Out":"d0"}},
+        {"foreach": {"i": [1, 20]}, "template":
+          {"id":"mx_s{i}", "type":"Multiplexer","select_bits":1,"width":10,
+           "ports":{"Sel":"si{i}","In0":"d_pre{i}","In1":"row{i-1}","Out":"d{i}"}}
+        },
+
+        {"foreach": {"i": [0, 20]}, "template":
+          {"id":"reg{i}", "type":"Register", "width":10, "label":"R{i}",
+           "ports":{"D":"d{i}", "Clk":"tick", "Reset":"rst",
+                    "En":"e{i}", "Q":"row{i}"}}
+        }
+      ]
+    }
+  ]
+}
