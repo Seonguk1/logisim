@@ -1,0 +1,69 @@
+{
+  "name": "video_cv_demo_color_256x256",
+  "main": "main",
+  "imports": [
+    "./rgb_to_gray_kernel.json",
+    "./scan_controller.json",
+    "./mode_select.json"
+  ],
+  "_comment": "컬러 통합 CV 데모 (24비트 RGB888). 단일 Video + RAM 워킹 버퍼 + 4 Button 트리거 원샷 스캔, video_cv_demo_256x256과 같은 아키텍처지만 grayscale 4비트가 아닌 컬러 24비트. INIT=원본 RGB 통과, GRAY=G 채널 추출+R/G/B 복제(MVP 근사), THR/BLUR은 임시 스텁(In0=pix_orig 재사용, Stage B에서 per-channel로 정식화). 사용법: img2mem.py --color rgb888로 .mem 만들고 ROM에 Load Image → RST → INIT → GRAY로 회색화 → 다시 INIT으로 원본 복원. mode_select/scan_controller는 grayscale 데모 그대로 재사용 — width 무관.",
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+        {"id":"clk","type":"Clock","ports":{"Out":"tick"}},
+        {"id":"one","type":"Constant","value":1,"width":1,"ports":{"Out":"high"}},
+        {"id":"rstb","type":"Button","label":"RST","ports":{"Out":"rst"}},
+
+        {"id":"btn_init","type":"Button","label":"INIT","ports":{"Out":"b_init"}},
+        {"id":"btn_thr","type":"Button","label":"THRESHOLD","ports":{"Out":"b_thr"}},
+        {"id":"btn_blur","type":"Button","label":"BLUR","ports":{"Out":"b_blur"}},
+        {"id":"btn_gray","type":"Button","label":"GRAY","ports":{"Out":"b_gray"}},
+
+        {"id":"ms","type":"SUBCIRCUIT","of":"mode_select",
+         "ports":{"tick":"tick","rst":"rst",
+                  "btn0":"b_init","btn1":"b_thr","btn2":"b_blur","btn3":"b_gray",
+                  "in_scan":"in_scan",
+                  "mode":"mode","any_btn":"any_btn"}},
+
+        {"id":"sc","type":"SUBCIRCUIT","of":"scan_controller",
+         "ports":{"tick":"tick","rst":"rst",
+                  "any_btn":"any_btn","carry":"cnt_carry",
+                  "in_scan":"in_scan"}},
+
+        {"id":"cnt","type":"Counter","width":16,"label":"AddrCnt",
+         "ports":{"Clk":"tick","Q":"addr","Reset":"rst",
+                  "En":"in_scan","UpDown":"high","Carry":"cnt_carry"}},
+        {"id":"sp_addr","type":"Splitter","width":16,
+         "ports":{"Combined":"addr","0":"vx","1":"vy"}},
+
+        {"id":"rom","type":"ROM","addr_bits":16,"data_bits":24,
+         "ports":{"A":"addr","D":"pix_orig"}},
+
+        {"id":"ram","type":"RAM","addr_bits":16,"data_bits":24,
+         "attrs":{"asyncread":"true"},
+         "ports":{"A":"addr","Din":"pix_out","Dout":"pix_current",
+                  "W":"in_scan","Clk":"tick"}},
+
+        {"id":"gray","type":"SUBCIRCUIT","of":"rgb_to_gray_kernel",
+         "ports":{"pix":"pix_current","out":"pix_gray"}},
+
+        {"id":"mode_mux","type":"Multiplexer","select_bits":2,"width":24,
+         "ports":{"Sel":"mode",
+                  "In0":"pix_orig","In1":"pix_orig",
+                  "In2":"pix_orig","In3":"pix_gray",
+                  "Out":"pix_out"}},
+
+        {"id":"vid","type":"Video","cols":256,"rows":256,
+         "attrs":{"color":"888 RGB (24 bit)"},
+         "ports":{"RST":"rst","CLK":"tick","WE":"in_scan",
+                  "X":"vx","Y":"vy","DATA":"pix_out"}},
+
+        {"id":"sp_mode","type":"Splitter","width":2,
+         "ports":{"Combined":"mode","0":"mode_bit0","1":"mode_bit1"}},
+        {"id":"rgb","type":"RgbLed","label":"MODE",
+         "ports":{"Red":"mode_bit0","Green":"mode_bit1","Blue":"any_btn"}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "rgb_to_gray_kernel",
+  "main": "rgb_to_gray_kernel",
+  "_comment": "RGB888 → grayscale 커널 (MVP G-only 근사). Logisim RGB888 비트 배치 bits[23:16]=R, [15:8]=G, [7:0]=B. 입력 splitter로 R/G/B 8비트씩 분리 → G 채널만 골라 출력 splitter의 3개 부포트에 모두 연결 → out = {G,G,G} = 0xGGGGGG. 컴포넌트 2개로 끝 (Splitter×2). 정식 가중합 0.299R+0.587G+0.114B은 Stage B에서 Multiplier 도입과 함께. RgbToGrayKernelTest 8 케이스.",
+  "circuits": [
+    {
+      "name": "rgb_to_gray_kernel",
+      "io": {
+        "in":  ["pix"],
+        "out": ["out"],
+        "widths": {"pix": 24, "out": 24}
+      },
+      "components": [
+        {"id":"sp_in","type":"Splitter","width":24,
+         "ports":{"Combined":"pix","0":"b","1":"g","2":"r"}},
+        {"id":"sp_out","type":"Splitter","width":24,
+         "ports":{"Combined":"out","0":"g","1":"g","2":"g"}}
+      ]
+    }
+  ]
+}
