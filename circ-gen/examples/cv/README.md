@@ -28,6 +28,12 @@ CV 연산의 핵심 로직 + 시연 컨트롤. 작은 입력으로 단위 테스
 | [`scan_controller.json`](scan_controller.json) | `any_btn` + `carry` → `in_scan`(1) | SRFlipFlop 1개 — 버튼 누름으로 set, Counter.Carry로 reset. 1회 풀스캔 (65536틱) 자동 종료. | [ScanControllerTest](../../src/main/java/circgen/ScanControllerTest.java) 5단계 |
 | [`mode_select.json`](mode_select.json) | `btn0..btn3`(4) + `in_scan` → `mode`(2) + `any_btn`(1) | PriorityEncoder로 버튼 → 인덱스 인코딩 + any_btn 검출. Register는 `En=any_btn AND NOT in_scan`으로 스캔 중 잠금. | [ModeSelectTest](../../src/main/java/circgen/ModeSelectTest.java) 5단계 |
 
+### Stage C 분류기 컴포넌트
+| 파일 | I/O | 역할 | 테스트 |
+|---|---|---|---|
+| [`argmin_4.json`](argmin_4.json) | `v0..v3`(10×4) → `idx`(2) | 4-입력 argmin. MinMax 트리로 final_min → Comparator EQ 4개로 매치 마스크(4bit) → BitFinder(low1)로 인덱스 추출. tie 시 가장 낮은 인덱스. | [Argmin4Test](../../src/main/java/circgen/Argmin4Test.java) 13/13 |
+| [`classifier_8x8.json`](classifier_8x8.json) | `tick/rst/run` → `class_idx`(2) | **Stage C 본진** — 8×8 4비트 이미지 vs 4 템플릿 SAD 누산기 + argmin. 64틱 스캔으로 4 SAD 동시 산출 → 최소 인덱스 = 클래스. image_rom에 template 0 embed → 테스트 시 class 0 기대. | [Classifier8x8Test](../../src/main/java/circgen/Classifier8x8Test.java) 통합 |
+
 설계 배경(왜 SRFlipFlop 1개 / PriorityEncoder 하나로 끝났는가)은 [`../../docs/cv-hardware-plan.md`](../../docs/cv-hardware-plan.md) §7-ter.
 
 ## 256×256 파이프라인 (시각 검증용)
@@ -41,8 +47,23 @@ CV 연산의 핵심 로직 + 시연 컨트롤. 작은 입력으로 단위 테스
 | [`video_blur_256x256.json`](video_blur_256x256.json) | (없음) | A2 — `line_buffer_3x3` + `box_blur_kernel`로 부드러운 블러. Row stride 정확 W=256. |
 | [`video_cv_demo_256x256.json`](video_cv_demo_256x256.json) | `T`(4-bit) 외부 핀 + 4 Button(INIT/THR/BLUR/**SOBEL**) + RST | **그레이스케일 통합 데모 (Stage A 완성)** — 단일 Video + RAM 워킹 버퍼 + 버튼 트리거 원샷 스캔. 4비트 grayscale, A1 임계 + A2 블러 + A3 Sobel 엣지 모두 동작. RgbLed로 현재 mode 시각 표시. plan.md §7-ter 참조. |
 | [`video_cv_demo_color_256x256.json`](video_cv_demo_color_256x256.json) | `T`(8-bit) 외부 핀 + 4 Button(INIT/THR/BLUR/GRAY) + RST | **컬러 통합 데모 (Stage B per-channel)** — 24비트 RGB888, INIT=원본 통과, **THR=R/G/B 각 채널 임계처리** (8색 컬러 이진화 효과), **BLUR=R/G/B 각 채널 3×3 박스 블러** (24비트 line_buffer 한 개 → tap별 채널 분리), GRAY=정식 luminance(0.299R+0.587G+0.114B). |
+| [`classifier_8x8_demo.json`](classifier_8x8_demo.json) | Clock + Button(RST/RUN) | **Stage C 데모** — 4-class 8×8 분류기 wrapper. RUN 누르면 64틱 후 HexDigit이 클래스 숫자(0/1/2/3) 표시. 0=원, 1=네모, 2=세모, 3=X. img_rom 우클릭 → Load Image로 임의 8×8 이미지 입력. |
 
 > **추가 회로**: `video_display.json` — A0의 작은 크기 버전(원시 검증용, 데모는 256×256 사용).
+
+### Stage C 템플릿 패턴 (4-class)
+각 8×8, 4비트 grayscale, `0=검정`, `15=흰색`. 패턴은 [`classifier_8x8.json`](classifier_8x8.json)의 ROM `contents`에 embed.
+```
+Class 0 (원)        Class 1 (네모)      Class 2 (세모)      Class 3 (X)
+. . F F F F . .    F F F F F F F F    . . . . . . . .    F . . . . . . F
+. F F F F F F .    F . . . . . . F    . . . F F . . .    . F . . . . F .
+F F . . . . F F    F . . . . . . F    . . F F F F . .    . . F . . F . .
+F F . . . . F F    F . . . . . . F    . . F F F F . .    . . . F F . . .
+F F . . . . F F    F . . . . . . F    . F F F F F F .    . . . F F . . .
+F F . . . . F F    F . . . . . . F    . F F F F F F .    . . F . . F . .
+. F F F F F F .    F . . . . . . F    F F F F F F F F    . F . . . . F .
+. . F F F F . .    F F F F F F F F    . . . . . . . .    F . . . . . . F
+```
 
 ## 도구 (회로 외)
 
