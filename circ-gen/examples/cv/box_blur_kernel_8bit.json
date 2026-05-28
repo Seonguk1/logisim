@@ -1,0 +1,56 @@
+{
+  "name": "box_blur_kernel_8bit",
+  "main": "box_blur_kernel_8bit",
+  "_comment": "Stage B per-channel 박스 블러 — 4-bit box_blur_kernel을 8-bit 채널 폭으로 확장. 9 픽셀 (0..255) → 12-bit 누적 (max 2295) → Shifter >>3 (max 286) → BitSelector로 low 8비트 + 상위 4비트 sat check → 255 saturate. RGB 컬러 데모에서 R/G/B 각 채널에 3 인스턴스화. BitExtender 9개 + Adder 체인 8개 — 직접 자릿수 확장 회로 만들지 않음.",
+  "circuits": [
+    {
+      "name": "box_blur_kernel_8bit",
+      "io": {
+        "in":  ["p0","p1","p2","p3","p4","p5","p6","p7","p8"],
+        "out": ["pblur"],
+        "widths": {
+          "p0":8,"p1":8,"p2":8,"p3":8,"p4":8,
+          "p5":8,"p6":8,"p7":8,"p8":8,"pblur":8
+        }
+      },
+      "components": [
+        {"id":"k_zero1","type":"Constant","value":0,  "width":1,"ports":{"Out":"zero1"}},
+        {"id":"k_sh3",  "type":"Constant","value":3,  "width":4,"ports":{"Out":"sh3"}},
+        {"id":"k_sel0", "type":"Constant","value":0,  "width":1,"ports":{"Out":"sel_low"}},
+        {"id":"k_sel2", "type":"Constant","value":2,  "width":2,"ports":{"Out":"sel_high"}},
+        {"id":"k_z4",   "type":"Constant","value":0,  "width":4,"ports":{"Out":"zero4"}},
+        {"id":"k_255",  "type":"Constant","value":255,"width":8,"ports":{"Out":"full8"}},
+
+        {"foreach":{"i":[0,9]},"template":[
+          {"id":"ext{i}","type":"BitExtender",
+           "attrs":{"in_width":"8","out_width":"12","type":"zero"},
+           "ports":{"In":"p{i}","Out":"p_12_{i}"}}
+        ]},
+
+        {"id":"a0","type":"Adder","width":12,
+         "ports":{"A":"p_12_0","B":"p_12_1","Cin":"zero1","S":"acc1","Cout":"_co0"}},
+
+        {"foreach":{"i":[1,8]},"template":[
+          {"id":"a{i}","type":"Adder","width":12,
+           "ports":{"A":"acc{i}","B":"p_12_{i+1}","Cin":"zero1",
+                    "S":"acc{i+1}","Cout":"_co{i}"}}
+        ]},
+
+        {"id":"shr","type":"Shifter","width":12,"attrs":{"shift":"lr"},
+         "ports":{"In":"acc8","Sh":"sh3","Out":"sum_shifted"}},
+
+        {"id":"sel_lo","type":"BitSelector","width":12,"attrs":{"group":"8"},
+         "ports":{"In":"sum_shifted","Sel":"sel_low","Out":"result_low8"}},
+
+        {"id":"sel_hi","type":"BitSelector","width":12,"attrs":{"group":"4"},
+         "ports":{"In":"sum_shifted","Sel":"sel_high","Out":"sat_check4"}},
+
+        {"id":"cmp_sat","type":"Comparator","width":4,"attrs":{"mode":"unsigned"},
+         "ports":{"A":"sat_check4","B":"zero4","GT":"sat","EQ":"_eq","LT":"_lt"}},
+
+        {"id":"mux","type":"Multiplexer","select_bits":1,"width":8,
+         "ports":{"Sel":"sat","In0":"result_low8","In1":"full8","Out":"pblur"}}
+      ]
+    }
+  ]
+}

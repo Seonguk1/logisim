@@ -1,0 +1,75 @@
+{
+  "name": "sobel_kernel",
+  "main": "sobel_kernel",
+  "_comment": "A3 Sobel 엣지 검출 커널. 3×3 윈도우(p0..p8, row-major) → 4-bit 엣지 강도. Gx=(우측 컬럼)-(좌측 컬럼), Gy=(하단 행)-(상단 행), out=(|Gx|+|Gy|)>>3. |·|은 MinMax+Subtractor로(Max-Min) 부호 없이. 가중치 2는 Adder 체인에서 같은 값 한 번 더 더해서 구현(p5+p5=2*p5). 4-bit 입력 기준 최대 sum=120, >>3=15 정확 — 클램프 불필요. 중심 픽셀 p4는 Sobel 공식에 없어서 BitExtender 생략. line_buffer_3x3과 함께 사용해 raster scan 파이프라인 구성. SobelKernelTest 10 케이스로 균일/엣지/대각/단일픽셀/중심 무관성 검증.",
+  "circuits": [
+    {
+      "name": "sobel_kernel",
+      "io": {
+        "in":  ["p0","p1","p2","p3","p4","p5","p6","p7","p8"],
+        "out": ["out"],
+        "widths": {
+          "p0":4,"p1":4,"p2":4,"p3":4,"p4":4,"p5":4,"p6":4,"p7":4,"p8":4,
+          "out":4
+        }
+      },
+      "components": [
+        {"id":"low","type":"Constant","value":0,"width":1,"ports":{"Out":"low"}},
+        {"id":"sh3c","type":"Constant","value":3,"width":3,"ports":{"Out":"sh3"}},
+        {"id":"sel0c","type":"Constant","value":0,"width":1,"ports":{"Out":"sel0"}},
+
+        {"id":"ext0","type":"BitExtender","attrs":{"in_width":"4","out_width":"7","type":"zero"},
+         "ports":{"In":"p0","Out":"p0e"}},
+        {"id":"ext1","type":"BitExtender","attrs":{"in_width":"4","out_width":"7","type":"zero"},
+         "ports":{"In":"p1","Out":"p1e"}},
+        {"id":"ext2","type":"BitExtender","attrs":{"in_width":"4","out_width":"7","type":"zero"},
+         "ports":{"In":"p2","Out":"p2e"}},
+        {"id":"ext3","type":"BitExtender","attrs":{"in_width":"4","out_width":"7","type":"zero"},
+         "ports":{"In":"p3","Out":"p3e"}},
+        {"id":"ext5","type":"BitExtender","attrs":{"in_width":"4","out_width":"7","type":"zero"},
+         "ports":{"In":"p5","Out":"p5e"}},
+        {"id":"ext6","type":"BitExtender","attrs":{"in_width":"4","out_width":"7","type":"zero"},
+         "ports":{"In":"p6","Out":"p6e"}},
+        {"id":"ext7","type":"BitExtender","attrs":{"in_width":"4","out_width":"7","type":"zero"},
+         "ports":{"In":"p7","Out":"p7e"}},
+        {"id":"ext8","type":"BitExtender","attrs":{"in_width":"4","out_width":"7","type":"zero"},
+         "ports":{"In":"p8","Out":"p8e"}},
+
+        {"id":"a_s1","type":"Adder","width":7,"ports":{"A":"p2e","B":"p5e","S":"a_s1","Cin":"low"}},
+        {"id":"a_s2","type":"Adder","width":7,"ports":{"A":"a_s1","B":"p5e","S":"a_s2","Cin":"low"}},
+        {"id":"a_s3","type":"Adder","width":7,"ports":{"A":"a_s2","B":"p8e","S":"colA","Cin":"low"}},
+
+        {"id":"b_s1","type":"Adder","width":7,"ports":{"A":"p0e","B":"p3e","S":"b_s1","Cin":"low"}},
+        {"id":"b_s2","type":"Adder","width":7,"ports":{"A":"b_s1","B":"p3e","S":"b_s2","Cin":"low"}},
+        {"id":"b_s3","type":"Adder","width":7,"ports":{"A":"b_s2","B":"p6e","S":"colB","Cin":"low"}},
+
+        {"id":"c_s1","type":"Adder","width":7,"ports":{"A":"p0e","B":"p1e","S":"c_s1","Cin":"low"}},
+        {"id":"c_s2","type":"Adder","width":7,"ports":{"A":"c_s1","B":"p1e","S":"c_s2","Cin":"low"}},
+        {"id":"c_s3","type":"Adder","width":7,"ports":{"A":"c_s2","B":"p2e","S":"rowC","Cin":"low"}},
+
+        {"id":"d_s1","type":"Adder","width":7,"ports":{"A":"p6e","B":"p7e","S":"d_s1","Cin":"low"}},
+        {"id":"d_s2","type":"Adder","width":7,"ports":{"A":"d_s1","B":"p7e","S":"d_s2","Cin":"low"}},
+        {"id":"d_s3","type":"Adder","width":7,"ports":{"A":"d_s2","B":"p8e","S":"rowD","Cin":"low"}},
+
+        {"id":"mm_x","type":"MinMax","width":7,
+         "ports":{"A":"colA","B":"colB","Min":"x_min","Max":"x_max"}},
+        {"id":"sub_x","type":"Subtractor","width":7,
+         "ports":{"A":"x_max","B":"x_min","Out":"abs_gx","Bin":"low"}},
+
+        {"id":"mm_y","type":"MinMax","width":7,
+         "ports":{"A":"rowC","B":"rowD","Min":"y_min","Max":"y_max"}},
+        {"id":"sub_y","type":"Subtractor","width":7,
+         "ports":{"A":"y_max","B":"y_min","Out":"abs_gy","Bin":"low"}},
+
+        {"id":"sum_add","type":"Adder","width":7,
+         "ports":{"A":"abs_gx","B":"abs_gy","S":"sum_raw","Cin":"low"}},
+
+        {"id":"shr","type":"Shifter","width":7,"attrs":{"shift":"lr"},
+         "ports":{"In":"sum_raw","Sh":"sh3","Out":"sum_shifted"}},
+
+        {"id":"sel_out","type":"BitSelector","width":7,"attrs":{"group":"4"},
+         "ports":{"In":"sum_shifted","Sel":"sel0","Out":"out"}}
+      ]
+    }
+  ]
+}

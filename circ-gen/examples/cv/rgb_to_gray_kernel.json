@@ -1,7 +1,7 @@
 {
   "name": "rgb_to_gray_kernel",
   "main": "rgb_to_gray_kernel",
-  "_comment": "RGB888 → grayscale 커널 (MVP G-only 근사). Logisim RGB888 비트 배치 bits[23:16]=R, [15:8]=G, [7:0]=B. 입력 splitter로 R/G/B 8비트씩 분리 → G 채널만 골라 출력 splitter의 3개 부포트에 모두 연결 → out = {G,G,G} = 0xGGGGGG. 컴포넌트 2개로 끝 (Splitter×2). 정식 가중합 0.299R+0.587G+0.114B은 Stage B에서 Multiplier 도입과 함께. RgbToGrayKernelTest 8 케이스.",
+  "_comment": "RGB888 → grayscale (정식 ITU-R BT.601 근사 luminance). gray = (77*R + 150*G + 29*B) >> 8 — 정수 가중치 0.299/0.587/0.114를 256 스케일. 합=256 정확이라 R=G=B=255 → 255 (손실 없음). G-only MVP 근사에서 정식으로 교체. Multiplier 3개로 채널별 가중, Splitter로 16비트 product 결합, Adder 2개로 누적, Shifter로 >>8, BitSelector로 low byte 추출 → 3 채널 복제. 직접 곱셈 회로 만들지 않음(Multiplier 부품 그대로 사용). RgbToGrayKernelTest 8 케이스 (검정/흰색/순색/회색 identity/임의값).",
   "circuits": [
     {
       "name": "rgb_to_gray_kernel",
@@ -11,10 +11,44 @@
         "widths": {"pix": 24, "out": 24}
       },
       "components": [
+        {"id":"wR","type":"Constant","value":77,"width":8,"ports":{"Out":"w_r"}},
+        {"id":"wG","type":"Constant","value":150,"width":8,"ports":{"Out":"w_g"}},
+        {"id":"wB","type":"Constant","value":29,"width":8,"ports":{"Out":"w_b"}},
+        {"id":"sh8","type":"Constant","value":8,"width":4,"ports":{"Out":"sh8c"}},
+        {"id":"sel0","type":"Constant","value":0,"width":1,"ports":{"Out":"sel0c"}},
+        {"id":"cin_lo","type":"Constant","value":0,"width":8,"ports":{"Out":"cin_lo"}},
+        {"id":"low1","type":"Constant","value":0,"width":1,"ports":{"Out":"low1"}},
+
         {"id":"sp_in","type":"Splitter","width":24,
          "ports":{"Combined":"pix","0":"b","1":"g","2":"r"}},
+
+        {"id":"mul_r","type":"Multiplier","width":8,
+         "ports":{"A":"r","B":"w_r","Out":"pr_lo","Cout":"pr_hi","Cin":"cin_lo"}},
+        {"id":"mul_g","type":"Multiplier","width":8,
+         "ports":{"A":"g","B":"w_g","Out":"pg_lo","Cout":"pg_hi","Cin":"cin_lo"}},
+        {"id":"mul_b","type":"Multiplier","width":8,
+         "ports":{"A":"b","B":"w_b","Out":"pb_lo","Cout":"pb_hi","Cin":"cin_lo"}},
+
+        {"id":"sp_pr","type":"Splitter","width":16,
+         "ports":{"Combined":"prod_r","0":"pr_lo","1":"pr_hi"}},
+        {"id":"sp_pg","type":"Splitter","width":16,
+         "ports":{"Combined":"prod_g","0":"pg_lo","1":"pg_hi"}},
+        {"id":"sp_pb","type":"Splitter","width":16,
+         "ports":{"Combined":"prod_b","0":"pb_lo","1":"pb_hi"}},
+
+        {"id":"add_rg","type":"Adder","width":16,
+         "ports":{"A":"prod_r","B":"prod_g","S":"sum_rg","Cin":"low1"}},
+        {"id":"add_tot","type":"Adder","width":16,
+         "ports":{"A":"sum_rg","B":"prod_b","S":"total","Cin":"low1"}},
+
+        {"id":"shr","type":"Shifter","width":16,"attrs":{"shift":"lr"},
+         "ports":{"In":"total","Sh":"sh8c","Out":"total_shifted"}},
+
+        {"id":"sel_gray","type":"BitSelector","width":16,"attrs":{"group":"8"},
+         "ports":{"In":"total_shifted","Sel":"sel0c","Out":"gray"}},
+
         {"id":"sp_out","type":"Splitter","width":24,
-         "ports":{"Combined":"out","0":"g","1":"g","2":"g"}}
+         "ports":{"Combined":"out","0":"gray","1":"gray","2":"gray"}}
       ]
     }
   ]

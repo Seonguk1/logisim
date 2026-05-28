@@ -16,7 +16,11 @@ CV 연산의 핵심 로직 + 시연 컨트롤. 작은 입력으로 단위 테스
 | [`threshold_kernel.json`](threshold_kernel.json) | `pix`(4) + `T`(4) → `out`(4) | `pix > T ? 15 : 0` 이진화 (unsigned Comparator + MUX) | [ThresholdKernelTest](../../src/main/java/circgen/ThresholdKernelTest.java) 16/16 |
 | [`box_blur_kernel.json`](box_blur_kernel.json) | `p0..p8`(4×9) → `pblur`(4) | 3×3 박스 블러 (9픽셀 합 → /8 + saturation) | [BlurKernelTest](../../src/main/java/circgen/BlurKernelTest.java) 10/10 |
 | [`line_buffer_3x3.json`](line_buffer_3x3.json) | `pix`(4) + clock + `en` → `t0..t8`(4×9) | 3×3 슬라이딩 윈도우 라인버퍼 (`ShiftRegister(64)`×8 + Register×7 = 15 컴포넌트). 모든 3×3 이웃 연산에서 재사용. | [ShiftRegisterTest](../../src/main/java/circgen/ShiftRegisterTest.java) |
-| [`rgb_to_gray_kernel.json`](rgb_to_gray_kernel.json) | `pix`(24) → `out`(24) | RGB888 → grayscale (MVP G-only 근사: G 채널을 R/G/B에 복제 → `0xGGGGGG`). Splitter 2개로 끝. 정식 luminance 가중합은 Stage B. | [RgbToGrayKernelTest](../../src/main/java/circgen/RgbToGrayKernelTest.java) 8/8 |
+| [`rgb_to_gray_kernel.json`](rgb_to_gray_kernel.json) | `pix`(24) → `out`(24) | RGB888 → grayscale (정식 ITU-R BT.601 luminance: `(77R+150G+29B)>>8`, 256 스케일 고정소수점). 3 Multiplier + Adder + Shifter + BitSelector. | [RgbToGrayKernelTest](../../src/main/java/circgen/RgbToGrayKernelTest.java) 8/8 |
+| [`sobel_kernel.json`](sobel_kernel.json) | `p0..p8`(4×9) → `out`(4) | 3×3 Sobel 엣지 검출. \|Gx\|+\|Gy\|, MinMax+Subtractor로 부호 없는 \|·\|, 자연 saturate. 중심 픽셀 무관. | [SobelKernelTest](../../src/main/java/circgen/SobelKernelTest.java) 10/10 |
+| [`threshold_kernel_8bit.json`](threshold_kernel_8bit.json) | `pix`(8) + `T`(8) → `out`(8) | 8비트 폭 임계처리 — Stage B per-channel용. RGB 각 채널에 인스턴스화. | [ThresholdKernel8bitTest](../../src/main/java/circgen/ThresholdKernel8bitTest.java) 13/13 |
+| [`box_blur_kernel_8bit.json`](box_blur_kernel_8bit.json) | `p0..p8`(8×9) → `pblur`(8) | 8비트 폭 박스 블러 (12비트 누적, BitSelector로 sat check). | [BlurKernel8bitTest](../../src/main/java/circgen/BlurKernel8bitTest.java) 10/10 |
+| [`line_buffer_3x3_24bit.json`](line_buffer_3x3_24bit.json) | `pix`(24) + clock + `en` → `t0..t8`(24×9) | RGB888 24비트 슬라이딩 윈도우. 한 인스턴스로 R/G/B 세 채널 윈도우 동시 공급. | (구조 — ShiftRegisterTest로 검증된 패턴 재사용) |
 
 ### 시연 컨트롤 (버튼 트리거 원샷 스캔)
 | 파일 | I/O | 역할 | 테스트 |
@@ -35,8 +39,8 @@ CV 연산의 핵심 로직 + 시연 컨트롤. 작은 입력으로 단위 테스
 | [`video_display_256x256.json`](video_display_256x256.json) | (없음) | A0 — 원본 이미지를 Video에 그대로. `.mem` Load Image로 임의 이미지 입력. |
 | [`video_threshold_256x256.json`](video_threshold_256x256.json) | `T`(4-bit) | A1 — `threshold_kernel` 적용. T 우클릭 다이얼로 실루엣 변화. |
 | [`video_blur_256x256.json`](video_blur_256x256.json) | (없음) | A2 — `line_buffer_3x3` + `box_blur_kernel`로 부드러운 블러. Row stride 정확 W=256. |
-| [`video_cv_demo_256x256.json`](video_cv_demo_256x256.json) | `T`(4-bit) 외부 핀 + 4 Button(INIT/THR/BLUR/SPARE) + RST | **그레이스케일 통합 데모** — 단일 Video + RAM 워킹 버퍼 + 버튼 트리거 원샷 스캔. 4비트 grayscale, THR/BLUR 풀 동작. RgbLed로 현재 mode 시각 표시. plan.md §7-ter 참조. |
-| [`video_cv_demo_color_256x256.json`](video_cv_demo_color_256x256.json) | 4 Button(INIT/THR/BLUR/GRAY) + RST | **컬러 통합 데모** — 24비트 RGB888, 같은 원샷 스캔 아키텍처. INIT=원본 컬러 통과, GRAY=RGB→grayscale (G-only MVP), THR/BLUR은 임시 INIT 동작(Stage B에서 per-channel 정식화). |
+| [`video_cv_demo_256x256.json`](video_cv_demo_256x256.json) | `T`(4-bit) 외부 핀 + 4 Button(INIT/THR/BLUR/**SOBEL**) + RST | **그레이스케일 통합 데모 (Stage A 완성)** — 단일 Video + RAM 워킹 버퍼 + 버튼 트리거 원샷 스캔. 4비트 grayscale, A1 임계 + A2 블러 + A3 Sobel 엣지 모두 동작. RgbLed로 현재 mode 시각 표시. plan.md §7-ter 참조. |
+| [`video_cv_demo_color_256x256.json`](video_cv_demo_color_256x256.json) | `T`(8-bit) 외부 핀 + 4 Button(INIT/THR/BLUR/GRAY) + RST | **컬러 통합 데모 (Stage B per-channel)** — 24비트 RGB888, INIT=원본 통과, **THR=R/G/B 각 채널 임계처리** (8색 컬러 이진화 효과), **BLUR=R/G/B 각 채널 3×3 박스 블러** (24비트 line_buffer 한 개 → tap별 채널 분리), GRAY=정식 luminance(0.299R+0.587G+0.114B). |
 
 > **추가 회로**: `video_display.json` — A0의 작은 크기 버전(원시 검증용, 데모는 256×256 사용).
 

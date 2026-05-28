@@ -3,13 +3,20 @@
   "main": "main",
   "imports": [
     "./rgb_to_gray_kernel.json",
+    "./threshold_kernel_8bit.json",
+    "./box_blur_kernel_8bit.json",
+    "./line_buffer_3x3_24bit.json",
     "./scan_controller.json",
     "./mode_select.json"
   ],
-  "_comment": "컬러 통합 CV 데모 (24비트 RGB888). 단일 Video + RAM 워킹 버퍼 + 4 Button 트리거 원샷 스캔, video_cv_demo_256x256과 같은 아키텍처지만 grayscale 4비트가 아닌 컬러 24비트. INIT=원본 RGB 통과, GRAY=G 채널 추출+R/G/B 복제(MVP 근사), THR/BLUR은 임시 스텁(In0=pix_orig 재사용, Stage B에서 per-channel로 정식화). 사용법: img2mem.py --color rgb888로 .mem 만들고 ROM에 Load Image → RST → INIT → GRAY로 회색화 → 다시 INIT으로 원본 복원. mode_select/scan_controller는 grayscale 데모 그대로 재사용 — width 무관.",
+  "_comment": "컬러 통합 CV 데모 (24비트 RGB888 + Stage B per-channel). INIT=원본 컬러 통과, THR=R/G/B 각 채널 임계처리 (shared 8-bit T 핀, 채널별 동일 임계), BLUR=R/G/B 각 채널 3×3 박스 블러 (24-bit line_buffer 한 개로 세 채널 윈도우 동시 공급 → tap별 Splitter로 채널 분리 → 채널별 box_blur_kernel_8bit 3 인스턴스), GRAY=정식 luminance (0.299R+0.587G+0.114B). RAM 워킹 버퍼 + 모드 MUX 라이브 누적 변환 패턴 그대로. 시연: RST → INIT → BLUR(부드러워짐) → THR(이진 컬러 8색) 등. T 핀 우클릭으로 0..255 다이얼.",
   "circuits": [
     {
       "name": "main",
+      "io": {
+        "in":  ["T"],
+        "widths": {"T": 8}
+      },
       "components": [
         {"id":"clk","type":"Clock","ports":{"Out":"tick"}},
         {"id":"one","type":"Constant","value":1,"width":1,"ports":{"Out":"high"}},
@@ -48,10 +55,51 @@
         {"id":"gray","type":"SUBCIRCUIT","of":"rgb_to_gray_kernel",
          "ports":{"pix":"pix_current","out":"pix_gray"}},
 
+        {"id":"sp_in_thr","type":"Splitter","width":24,
+         "ports":{"Combined":"pix_current","0":"cur_b","1":"cur_g","2":"cur_r"}},
+        {"id":"thr_r","type":"SUBCIRCUIT","of":"threshold_kernel_8bit",
+         "ports":{"pix":"cur_r","T":"T","out":"thr_r_out"}},
+        {"id":"thr_g","type":"SUBCIRCUIT","of":"threshold_kernel_8bit",
+         "ports":{"pix":"cur_g","T":"T","out":"thr_g_out"}},
+        {"id":"thr_b","type":"SUBCIRCUIT","of":"threshold_kernel_8bit",
+         "ports":{"pix":"cur_b","T":"T","out":"thr_b_out"}},
+        {"id":"sp_out_thr","type":"Splitter","width":24,
+         "ports":{"Combined":"pix_thr_color","0":"thr_b_out","1":"thr_g_out","2":"thr_r_out"}},
+
+        {"id":"lb24","type":"SUBCIRCUIT","of":"line_buffer_3x3_24bit",
+         "ports":{"pix":"pix_current","tick":"tick","rst":"rst","en":"in_scan",
+                  "t0":"tap0","t1":"tap1","t2":"tap2",
+                  "t3":"tap3","t4":"tap4","t5":"tap5",
+                  "t6":"tap6","t7":"tap7","t8":"tap8"}},
+
+        {"foreach":{"i":[0,9]},"template":[
+          {"id":"sp_tap{i}","type":"Splitter","width":24,
+           "ports":{"Combined":"tap{i}",
+                    "0":"tap{i}_b","1":"tap{i}_g","2":"tap{i}_r"}}
+        ]},
+
+        {"id":"blur_r","type":"SUBCIRCUIT","of":"box_blur_kernel_8bit",
+         "ports":{"p0":"tap8_r","p1":"tap7_r","p2":"tap6_r",
+                  "p3":"tap5_r","p4":"tap4_r","p5":"tap3_r",
+                  "p6":"tap2_r","p7":"tap1_r","p8":"tap0_r",
+                  "pblur":"blur_r_out"}},
+        {"id":"blur_g","type":"SUBCIRCUIT","of":"box_blur_kernel_8bit",
+         "ports":{"p0":"tap8_g","p1":"tap7_g","p2":"tap6_g",
+                  "p3":"tap5_g","p4":"tap4_g","p5":"tap3_g",
+                  "p6":"tap2_g","p7":"tap1_g","p8":"tap0_g",
+                  "pblur":"blur_g_out"}},
+        {"id":"blur_b","type":"SUBCIRCUIT","of":"box_blur_kernel_8bit",
+         "ports":{"p0":"tap8_b","p1":"tap7_b","p2":"tap6_b",
+                  "p3":"tap5_b","p4":"tap4_b","p5":"tap3_b",
+                  "p6":"tap2_b","p7":"tap1_b","p8":"tap0_b",
+                  "pblur":"blur_b_out"}},
+        {"id":"sp_out_blur","type":"Splitter","width":24,
+         "ports":{"Combined":"pix_blur_color","0":"blur_b_out","1":"blur_g_out","2":"blur_r_out"}},
+
         {"id":"mode_mux","type":"Multiplexer","select_bits":2,"width":24,
          "ports":{"Sel":"mode",
-                  "In0":"pix_orig","In1":"pix_orig",
-                  "In2":"pix_orig","In3":"pix_gray",
+                  "In0":"pix_orig","In1":"pix_thr_color",
+                  "In2":"pix_blur_color","In3":"pix_gray",
                   "Out":"pix_out"}},
 
         {"id":"vid","type":"Video","cols":256,"rows":256,

@@ -1,0 +1,23 @@
+{
+  "name": "threshold_kernel_8bit",
+  "main": "threshold_kernel_8bit",
+  "_comment": "Stage B per-channel 임계처리 — 4-bit threshold_kernel을 8-bit 폭으로 확장. out = (pix > T) ? 255 : 0. Comparator unsigned + MUX, 동일 구조. RGB 컬러 데모에서 R/G/B 각 채널에 3 인스턴스화.",
+  "circuits": [
+    {
+      "name": "threshold_kernel_8bit",
+      "io": {
+        "in": ["pix", "T"], "out": ["out"],
+        "widths": {"pix": 8, "T": 8, "out": 8}
+      },
+      "components": [
+        {"id": "cmp", "type": "Comparator", "width": 8,
+         "attrs": {"mode": "unsigned"},
+         "ports": {"A": "pix", "B": "T", "GT": "gt", "EQ": "_eq", "LT": "_lt"}},
+        {"id": "k0",   "type": "Constant", "value": 0,   "width": 8, "ports": {"Out": "zero8"}},
+        {"id": "k255", "type": "Constant", "value": 255, "width": 8, "ports": {"Out": "fullbright8"}},
+        {"id": "mux", "type": "Multiplexer", "select_bits": 1, "width": 8,
+         "ports": {"Sel": "gt", "In0": "zero8", "In1": "fullbright8", "Out": "out"}}
+      ]
+    }
+  ]
+}
