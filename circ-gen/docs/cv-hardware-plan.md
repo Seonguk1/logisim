@@ -177,6 +177,6 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 
 1. [x] **Video를 circ-gen에 추가** — FactoryRegistry + PortSpec(6포트 고정, Wirer는 기존 경로 재사용) + AttrsBuilder(cols/rows→해상도, attrs.color→bpp). 테스트 `examples/video_smoke.json`(빌드 통과). 해상도/핀폭 자동 계산 확인.
 2. [x] **A0 회로** `examples/video_gradient.json`: 8×8 그라데이션 ROM → Counter 래스터 스캔 → Video. Logisim GUI에서 그라데이션 표시 시각 검증 완료.
-3. [ ] **이미지 변환 스크립트 v1**: 실제 PNG → grayscale → ROM contents(JSON). (A0는 손으로 짠 그라데이션이라 아직 미작성)
+3. [x] **이미지 변환 스크립트 v1** `examples/cv/img2mem.py` — PNG → grayscale → Logisim `v2.0 raw` 메모리 파일(.mem). 회로는 [`examples/cv/video_display.json`](../examples/cv/video_display.json)(ROM 비어있음) 하나로 고정, .mem만 Load Image로 갈아끼우면 임의 입력 가능. 순수 함수(quantize/pixels_to_mem)는 PIL 없이 단위 테스트로 검증(`test_img2mem.py`).
 4. [ ] A1 점 연산(밝기 반전/임계) + 첫 Python 레퍼런스 검증.
 5. [ ] (병행) SimulateMain 확장 설계 — 멀티비트 + 틱루프.
