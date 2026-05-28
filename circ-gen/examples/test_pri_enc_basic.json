@@ -1,0 +1,22 @@
+{
+  "name": "pri_enc_basic",
+  "main": "main",
+  "_comment": "PriorityEncoder MVP. select=2 → 4 input. EnIn 활성 시 가장 높은 인덱스의 TRUE → Out=index(2비트), GS=1. 모두 0이면 OUT=unknown,GS=0,EnOut=1. EnIn=0이면 OUT=0(DISABLED_ZERO).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["EnIn", "In0", "In1", "In2", "In3"],
+        "out": ["OUT", "GS", "EnOut"],
+        "widths": {"OUT": 2}
+      },
+      "components": [
+        {"id": "pe", "type": "PriorityEncoder", "select_bits": 2,
+         "ports": {
+           "In0":"In0", "In1":"In1", "In2":"In2", "In3":"In3",
+           "EnIn":"EnIn", "Out":"OUT", "EnOut":"EnOut", "GS":"GS"
+         }}
+      ]
+    }
+  ]
+}

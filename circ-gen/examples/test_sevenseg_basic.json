@@ -1,0 +1,17 @@
+{
+  "name": "sevenseg_basic",
+  "main": "main",
+  "_comment": "SevenSegment MVP 테스트. 8개 1비트 입력 (A..G + DP). 출력 없는 디스플레이 부품이라 wiring + propagate 통과만 검증. DP는 builder가 강제로 활성 (8포트 고정).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["A","B","C","D","E","F","G","DP"]
+      },
+      "components": [
+        {"id": "ss", "type": "SevenSegment",
+         "ports": {"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","DP":"DP"}}
+      ]
+    }
+  ]
+}

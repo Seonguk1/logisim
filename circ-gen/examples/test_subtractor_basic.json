@@ -1,0 +1,19 @@
+{
+  "name": "subtractor_basic",
+  "main": "main",
+  "_comment": "Subtractor MVP 테스트. 4-bit. A-B-Bin → Out(low4), Bout(1bit borrow). Bin/Bout은 Adder처럼 1비트.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["A", "B", "BIN"],
+        "out": ["OUT", "BOUT"],
+        "widths": {"A": 4, "B": 4, "BIN": 1, "OUT": 4, "BOUT": 1}
+      },
+      "components": [
+        {"id": "s", "type": "Subtractor", "width": 4,
+         "ports": {"A": "A", "B": "B", "Bin": "BIN", "Out": "OUT", "Bout": "BOUT"}}
+      ]
+    }
+  ]
+}

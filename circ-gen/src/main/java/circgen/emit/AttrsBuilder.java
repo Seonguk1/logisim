@@ -83,7 +83,7 @@ public final class AttrsBuilder {
     if ("Multiplexer".equals(type)) {
       return buildMultiplexerAttrs(nc, r);
     }
-    if ("DotMatrix".equals(type)) {
+    if ("DotMatrix".equals(type) || "LedBar".equals(type)) {
       return buildDotMatrixAttrs(nc, r);
     }
     if ("Video".equals(type)) {
@@ -92,8 +92,29 @@ public final class AttrsBuilder {
     if ("ShiftRegister".equals(type)) {
       return buildShiftRegisterAttrs(nc, r);
     }
+    if ("SevenSegment".equals(type)) {
+      return buildSevenSegmentAttrs(nc, r);
+    }
+    if ("BitAdder".equals(type)) {
+      return buildBitAdderAttrs(nc, r);
+    }
+    if ("PriorityEncoder".equals(type)) {
+      return buildPriorityEncoderAttrs(nc, r);
+    }
+    if ("Demultiplexer".equals(type)) {
+      return buildDemultiplexerAttrs(nc, r);
+    }
+    if ("PLA".equals(type)) {
+      return buildPlaAttrs(nc, r);
+    }
+    if ("DipSwitch".equals(type)) {
+      return buildDipSwitchAttrs(nc, r);
+    }
     if ("ROM".equals(type) || "RAM".equals(type)) {
       return buildMemoryAttrs(nc, r);
+    }
+    if ("DualRAM".equals(type)) {
+      return buildDualRamAttrs(nc, r);
     }
     if (PortSpec.isKnown(type)) {
       return buildByPortSpec(nc, r);
@@ -176,7 +197,9 @@ public final class AttrsBuilder {
   }
 
   private static AttrsAndFactory buildDotMatrixAttrs(Netlist.Component nc, FactoryRegistry r) {
-    ComponentFactory factory = r.get("DotMatrix");
+    // DotMatrix와 LedBar는 동일 DotMatrixBase 상속 — attribute set 동일(matrixrows/cols/inputtype).
+    // type별 factory만 다름. LedBar는 select 모드 없지만 그건 attribute level에서 Logisim이 거부.
+    ComponentFactory factory = r.get(nc.type());
     AttributeSet attrs = factory.createAttributeSet();
     int cols = nc.colsOrDefault();
     int rows = nc.rowsOrDefault();
@@ -223,6 +246,140 @@ public final class AttrsBuilder {
     applyExtraAttrs(attrs, nc);
     // parallel=false 는 사용자 attrs 적용 뒤에 다시 강제 (override 차단).
     setAttrByName(attrs, "parallel", "false");
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * SevenSegment: 디스플레이 부품. ATTR_DP=true 강제 → 항상 8포트 (A..G + DP).
+   * Logisim 기본도 true이지만 사용자가 attrs로 false로 바꾸지 못하게 마지막에 다시 강제 —
+   * PortSpec(8포트)와 인스턴스 실제 포트 수 불일치 방지.
+   */
+  private static AttrsAndFactory buildSevenSegmentAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("SevenSegment");
+    AttributeSet attrs = factory.createAttributeSet();
+    if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    applyExtraAttrs(attrs, nc);
+    // decimalPoint=true 는 사용자 attrs 적용 뒤 강제 (override 차단, 8포트 보장).
+    setAttrByName(attrs, "decimalPoint", "true");
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * BitAdder: 동적 포트 부품. 입력 N개 각각 W비트 → 출력 = popcount (set-bit 총합, 폭은
+   * ceil(log2(N*W+1))). 입력 개수는 JSON {@code "inputs": N} 필드 (게이트와 공유),
+   * 입력 폭은 {@code "width": W}. NUM_INPUTS attr 이름은 Logisim에서 "inputs".
+   */
+  private static AttrsAndFactory buildBitAdderAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("BitAdder");
+    AttributeSet attrs = factory.createAttributeSet();
+    attrs.setValue(StdAttr.WIDTH, BitWidth.create(nc.widthOrDefault()));
+    int inputs = nc.inputs() != null ? nc.inputs() : 1;
+    setAttrByName(attrs, "inputs", String.valueOf(inputs));
+    if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    applyExtraAttrs(attrs, nc);
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * PriorityEncoder: 동적 포트. select_bits=s → 입력 n=2^s개 (1비트 각) + 부가 포트 4개
+   * (OUT s비트, EnIn/EnOut/GS 1비트). select_bits는 Decoder/Mux와 공유하는 JSON 필드.
+   * ATTR_DISABLED 기본 DISABLED_ZERO 유지 — disabled 시 OUT이 0으로 정해져 검증 가능.
+   */
+  private static AttrsAndFactory buildPriorityEncoderAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("PriorityEncoder");
+    AttributeSet attrs = factory.createAttributeSet();
+    int sb = nc.selectBitsOrDefault();
+    if (hasAttribute(attrs, PlexersLibrary.ATTR_SELECT)) {
+      attrs.setValue(PlexersLibrary.ATTR_SELECT, BitWidth.create(sb));
+    }
+    if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    applyExtraAttrs(attrs, nc);
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * Demultiplexer: 1 입력 → 2^select 출력 중 하나로 라우팅 (Mux 반대 방향).
+   * select_bits=s → n=2^s outputs + Sel(s비트) + In(W비트). ATTR_ENABLE은 Decoder/Mux와
+   * 동일하게 false로 강제 (En 포트 추가 차단으로 정적 포트 매핑 유지). DISABLED_ZERO
+   * 기본 유지 — 선택 안 된 출력은 0.
+   */
+  private static AttrsAndFactory buildDemultiplexerAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("Demultiplexer");
+    AttributeSet attrs = factory.createAttributeSet();
+    int sb = nc.selectBitsOrDefault();
+    if (hasAttribute(attrs, PlexersLibrary.ATTR_SELECT)) {
+      attrs.setValue(PlexersLibrary.ATTR_SELECT, BitWidth.create(sb));
+    }
+    if (hasAttribute(attrs, StdAttr.WIDTH)) {
+      attrs.setValue(StdAttr.WIDTH, BitWidth.create(nc.widthOrDefault()));
+    }
+    if (hasAttribute(attrs, PlexersLibrary.ATTR_ENABLE)) {
+      attrs.setValue(PlexersLibrary.ATTR_ENABLE, Boolean.FALSE);
+    }
+    if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    applyExtraAttrs(attrs, nc);
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * PLA: 임의 진리표 부품. attrs.table 적용 시 PlaTable이 in_size/out_size 자동 도출 →
+   * widthIn/widthOut을 덮어씀(Pla.java:161-167). 따라서 table을 *먼저* 적용 후
+   * 나머지 attrs(in_width/out_width 명시 override 포함) 적용 — 순서 강제.
+   *
+   * <p>table 포맷: PlaTable compact (한 줄 "INBITS OUTBITS", MSB가 첫 char, '#' 주석).
+   * JSON 예: {@code "table":"00 11\n01 10\n10 01\n11 00"}.
+   */
+  private static AttrsAndFactory buildPlaAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("PLA");
+    AttributeSet attrs = factory.createAttributeSet();
+    if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    // 1. table 먼저 — in/out size 자동 도출
+    Map<String, Object> userAttrs = nc.attrs();
+    if (userAttrs != null && userAttrs.containsKey("table")) {
+      Object t = userAttrs.get("table");
+      if (t != null) setAttrByName(attrs, "table", t.toString());
+    }
+    // 2. 나머지 attrs (in_width/out_width 명시 override 포함)
+    if (userAttrs != null) {
+      for (Map.Entry<String, Object> entry : userAttrs.entrySet()) {
+        if ("table".equals(entry.getKey())) continue;
+        Object raw = entry.getValue();
+        if (raw != null) setAttrByName(attrs, entry.getKey(), raw.toString());
+      }
+    }
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * DipSwitch: N비트 토글 스위치. ATTR_SIZE(BitWidth 1..32)에 따라 N개 1비트 OUTPUT 포트
+   * 생성. JSON {@code "width": N} 필드를 ATTR_SIZE에 매핑 (둘 다 BitWidth 타입).
+   */
+  private static AttrsAndFactory buildDipSwitchAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("DipSwitch");
+    AttributeSet attrs = factory.createAttributeSet();
+    setAttrByName(attrs, "size", String.valueOf(nc.widthOrDefault()));
+    if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    applyExtraAttrs(attrs, nc);
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * DualRAM: 듀얼포트 RAM. ADDR_ATTR/DATA_ATTR은 RAM과 동일. LINE_ATTR=SINGLE 강제로
+   * port 수 최소(addr×2 + din×2 + dout×2 + we×2 + clk×2 = 10). 별도 attribute는 JSON
+   * {@code attrs}로 (예: clearpin=true → A_Clr/B_Clr 활성).
+   */
+  private static AttrsAndFactory buildDualRamAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("DualRAM");
+    AttributeSet attrs = factory.createAttributeSet();
+    int addrBits = nc.addrBitsOrDefault();
+    int dataBits = nc.dataBitsOrDefault();
+    attrs.setValue(Mem.ADDR_ATTR, BitWidth.create(addrBits));
+    attrs.setValue(Mem.DATA_ATTR, BitWidth.create(dataBits));
+    if (hasAttribute(attrs, Mem.LINE_ATTR)) {
+      attrs.setValue(Mem.LINE_ATTR, Mem.SINGLE);
+    }
+    if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    applyExtraAttrs(attrs, nc);
     return new AttrsAndFactory(attrs, factory);
   }
 

@@ -110,6 +110,107 @@ circ-gen의 입력 JSON 포맷 레퍼런스. 모든 type과 필드를 표 형식
 
 ---
 
+## 부품 카탈로그 (SSOT)
+
+전체 50개 `type`의 단일 출처. 자세한 port·attr 예시는 아래 [부품 종류](#부품-종류) 카테고리별 섹션 참조.
+
+**"코드" 컬럼** — F=`FactoryRegistry.java`, P=`PortSpec.java`, W=`Wirer.java` 함수명.
+정적 부품(P 행 존재) = `bind` + `PortSpec.put` 두 줄로 추가. 동적 부품(P 없음) = `Wirer.wireXxx` + `AttrsBuilder.buildXxxAttrs` + `ComponentValidator.validateXxx` 분기 필요.
+
+### 기본 게이트 (9, 전부 동적: `inputs` 가변)
+
+| `type` | Logisim 이름 | 주요 port | code |
+|---|---|---|---|
+| `AND`, `OR`, `NAND`, `NOR`, `XOR`, `XNOR` | "AND Gate" 등 | `in:[a,b,…]`, `out` | [F:38-44](../src/main/java/circgen/emit/FactoryRegistry.java#L38-L44) |
+| `NOT`, `BUFFER` | "NOT Gate", "Buffer" | `in:[a]`, `out` | [F:40,45](../src/main/java/circgen/emit/FactoryRegistry.java#L40) |
+| `PLA` | "PLA" | `In` (in_width), `Out` (out_width) + `attrs.table` | [F:37](../src/main/java/circgen/emit/FactoryRegistry.java#L37), [P:68](../src/main/java/circgen/emit/PortSpec.java#L68) |
+
+### 시퀀셜·플립플롭 (8)
+
+| `type` | Logisim 이름 | 정적·동적 | 주요 port | code |
+|---|---|---|---|---|
+| `DFF` | "D Flip-Flop" | 정적 | `D, Clk, Q, Qn, Reset, Preset` | [F:47](../src/main/java/circgen/emit/FactoryRegistry.java#L47), [P:61](../src/main/java/circgen/emit/PortSpec.java#L61) |
+| `TFlipFlop` | "T Flip-Flop" | 정적 | `T, Clk, Q, Qn, Reset, Preset` | [F:48](../src/main/java/circgen/emit/FactoryRegistry.java#L48), [P:73](../src/main/java/circgen/emit/PortSpec.java#L73) |
+| `JKFlipFlop` | "J-K Flip-Flop" | 정적 | `J, K, Clk, Q, Qn, Reset, Preset` (Clk=idx2, DFF와 다름) | [F:49](../src/main/java/circgen/emit/FactoryRegistry.java#L49), [P:79](../src/main/java/circgen/emit/PortSpec.java#L79) |
+| `SRFlipFlop` | "S-R Flip-Flop" | 정적 | `S, R, Clk, Q, Qn, Reset, Preset` | [F:50](../src/main/java/circgen/emit/FactoryRegistry.java#L50), [P:84](../src/main/java/circgen/emit/PortSpec.java#L84) |
+| `Register` | "Register" | 정적 | `Q, D, Clk, Reset, En` | [F:52](../src/main/java/circgen/emit/FactoryRegistry.java#L52), [P:94](../src/main/java/circgen/emit/PortSpec.java#L94) |
+| `Counter` | "Counter" | 정적 | `Q, D, Clk, Reset, Load, UpDown, En, Carry` | [F:53](../src/main/java/circgen/emit/FactoryRegistry.java#L53), [P:120](../src/main/java/circgen/emit/PortSpec.java#L120) |
+| `ShiftRegister` | "Shift Register" | 정적 (serial only, length attr) | `IN, SH, CK, CLR, OUT` | [F:54](../src/main/java/circgen/emit/FactoryRegistry.java#L54), [P:243](../src/main/java/circgen/emit/PortSpec.java#L243) |
+| `Random` | "Random" | 정적 (LFSR PRNG) | `Q, Clk, En, Reset` + `attrs.seed` | [F:51](../src/main/java/circgen/emit/FactoryRegistry.java#L51), [P:90](../src/main/java/circgen/emit/PortSpec.java#L90) |
+
+### 메모리 (3, 전부 동적: `addr_bits`/`data_bits`)
+
+| `type` | Logisim 이름 | 주요 port | code |
+|---|---|---|---|
+| `ROM` | "ROM" | `A`, `D` (+ `contents` 배열) | [F:55](../src/main/java/circgen/emit/FactoryRegistry.java#L55), `W:wireMemory` |
+| `RAM` | "RAM" | `A, Din, Dout, W, Clk` (sync write, separate Din/Dout 고정) | [F:56](../src/main/java/circgen/emit/FactoryRegistry.java#L56), `W:wireMemory` |
+| `DualRAM` | "DualRAM" | A포트 `AddrA, DinA, DoutA, WA, ClkA` × B포트 (총 10) | [F:57](../src/main/java/circgen/emit/FactoryRegistry.java#L57), `W:wireDualRam` |
+
+### 산술 (12)
+
+| `type` | Logisim 이름 | 정적·동적 | 주요 port | code |
+|---|---|---|---|---|
+| `Adder` | "Adder" | 정적 | `A, B, S, Cin, Cout` | [F:76](../src/main/java/circgen/emit/FactoryRegistry.java#L76), [P:230](../src/main/java/circgen/emit/PortSpec.java#L230) |
+| `Subtractor` | "Subtractor" | 정적 | `A, B, Out, Bin, Bout` | [F:80](../src/main/java/circgen/emit/FactoryRegistry.java#L80), [P:220](../src/main/java/circgen/emit/PortSpec.java#L220) |
+| `Multiplier` | "Multiplier" | 정적 | `A, B, Out, Cin, Cout` (기본 unsigned) | [F:79](../src/main/java/circgen/emit/FactoryRegistry.java#L79), [P:139](../src/main/java/circgen/emit/PortSpec.java#L139) |
+| `Divider` | "Divider" | 정적 | `A, B, Out, Upper, Rem` (기본 unsigned) | [F:84](../src/main/java/circgen/emit/FactoryRegistry.java#L84), [P:161](../src/main/java/circgen/emit/PortSpec.java#L161) |
+| `Negator` | "Negator" | 정적 | `In, Out` (signed 2's complement) | [F:86](../src/main/java/circgen/emit/FactoryRegistry.java#L86), [P:187](../src/main/java/circgen/emit/PortSpec.java#L187) |
+| `Absolute` | "Absolute" | 정적 | `In, Out, Overflow` | [F:81](../src/main/java/circgen/emit/FactoryRegistry.java#L81), [P:211](../src/main/java/circgen/emit/PortSpec.java#L211) |
+| `MinMax` | "MinMax" | 정적 | `A, B, Min, Max` (기본 unsigned) | [F:82](../src/main/java/circgen/emit/FactoryRegistry.java#L82), [P:205](../src/main/java/circgen/emit/PortSpec.java#L205) |
+| `SquareRoot` | "SquareRoot" | 정적 | `In, Out, Upper, Rem` | [F:83](../src/main/java/circgen/emit/FactoryRegistry.java#L83), [P:194](../src/main/java/circgen/emit/PortSpec.java#L194) |
+| `Comparator` | "Comparator" | 정적 (기본 signed) | `A, B, GT, EQ, LT` | [F:77](../src/main/java/circgen/emit/FactoryRegistry.java#L77), [P:125](../src/main/java/circgen/emit/PortSpec.java#L125) |
+| `Shifter` | "Shifter" | 정적 | `In, Sh, Out` (`attrs.shift`=ll/lr/ar/rl/rr) | [F:78](../src/main/java/circgen/emit/FactoryRegistry.java#L78), [P:132](../src/main/java/circgen/emit/PortSpec.java#L132) |
+| `BitAdder` | "BitAdder" | 동적 (multi-input popcount) | `In0..In{n-1}`, `Out` | [F:85](../src/main/java/circgen/emit/FactoryRegistry.java#L85), `W:wireBitAdder` |
+| `BitFinder` | "BitFinder" | 정적 (CLZ/CTZ) | `Present, Index, In` + `attrs.type`=low1/high1/low0/high0 | [F:87](../src/main/java/circgen/emit/FactoryRegistry.java#L87), [P:181](../src/main/java/circgen/emit/PortSpec.java#L181) |
+
+### 플렉서 (5)
+
+| `type` | Logisim 이름 | 정적·동적 | 주요 port | code |
+|---|---|---|---|---|
+| `Multiplexer` | "Multiplexer" | 동적 (`select_bits` → In count) | `Sel, In0..In{2^sb-1}, Out` | [F:63](../src/main/java/circgen/emit/FactoryRegistry.java#L63), `W:wireMultiplexer` |
+| `Demultiplexer` | "Demultiplexer" | 동적 | `Sel, In, Out0..Out{2^sb-1}` | [F:66](../src/main/java/circgen/emit/FactoryRegistry.java#L66), `W:wireDemultiplexer` |
+| `Decoder` | "Decoder" | 동적 | `Sel, Out0..Out{2^sb-1}` (1-hot) | [F:62](../src/main/java/circgen/emit/FactoryRegistry.java#L62), `W:wireDecoder` |
+| `PriorityEncoder` | "Priority Encoder" | 동적 | `In0..In{2^sb-1}, EnIn, Out, EnOut, GS` | [F:65](../src/main/java/circgen/emit/FactoryRegistry.java#L65), `W:wirePriorityEncoder` |
+| `BitSelector` | "BitSelector" | 정적 (data width 가변) | `Out, In, Sel` + `attrs.group` | [F:64](../src/main/java/circgen/emit/FactoryRegistry.java#L64), [P:174](../src/main/java/circgen/emit/PortSpec.java#L174) |
+
+### 배선 (4)
+
+| `type` | Logisim 이름 | 정적·동적 | 주요 port | code |
+|---|---|---|---|---|
+| `Clock` | "Clock" | 정적 | `Out` | [F:58](../src/main/java/circgen/emit/FactoryRegistry.java#L58), [P:98](../src/main/java/circgen/emit/PortSpec.java#L98) |
+| `Constant` | "Constant" | 정적 | `Out` + `value`, `width` | [F:59](../src/main/java/circgen/emit/FactoryRegistry.java#L59), [P:102](../src/main/java/circgen/emit/PortSpec.java#L102) |
+| `Splitter` | "Splitter" | 동적 (port count = width+1) | `Combined`, `"0".."{width-1}"` | [F:60](../src/main/java/circgen/emit/FactoryRegistry.java#L60), `W:wireSplitter` |
+| `BitExtender` | "Bit Extender" | 정적 | `Out, In` + `attrs.in_width/out_width/type` | [F:61](../src/main/java/circgen/emit/FactoryRegistry.java#L61), [P:154](../src/main/java/circgen/emit/PortSpec.java#L154) |
+
+### I/O (9)
+
+| `type` | Logisim 이름 | 정적·동적 | 주요 port | code |
+|---|---|---|---|---|
+| `Button` | "Button" | 정적 | `Out` (모멘터리) | [F:68](../src/main/java/circgen/emit/FactoryRegistry.java#L68), [P:116](../src/main/java/circgen/emit/PortSpec.java#L116) |
+| `LED` | "LED" | 정적 | `In` | [F:67](../src/main/java/circgen/emit/FactoryRegistry.java#L67), [P:106](../src/main/java/circgen/emit/PortSpec.java#L106) |
+| `RgbLed` | "RGBLED" | 정적 | `Red, Green, Blue` (3비트 컬러) | [F:73](../src/main/java/circgen/emit/FactoryRegistry.java#L73), [P:249](../src/main/java/circgen/emit/PortSpec.java#L249) |
+| `HexDigit` | "Hex Digit Display" | 정적 | `Hex` (4비트), `DecPoint` | [F:70](../src/main/java/circgen/emit/FactoryRegistry.java#L70), [P:112](../src/main/java/circgen/emit/PortSpec.java#L112) |
+| `SevenSegment` | "7-Segment Display" | 정적 | `A, B, C, D, E, F, G, DP` (각 1비트) | [F:72](../src/main/java/circgen/emit/FactoryRegistry.java#L72), [P:256](../src/main/java/circgen/emit/PortSpec.java#L256) |
+| `DotMatrix` | "DotMatrix" | 동적 (`cols`, `rows`, `input_type`) | row/column/select 모드별 상이 | [F:69](../src/main/java/circgen/emit/FactoryRegistry.java#L69), `W:wireDotMatrix` |
+| `LedBar` | "LedBar" | 동적 (`input_type` top-level field) | DotMatrix 패턴 재사용 | [F:74](../src/main/java/circgen/emit/FactoryRegistry.java#L74), `W:wireDotMatrix` |
+| `DipSwitch` | "DipSwitch" | 동적 (`width`개 output) | `Out0..Out{width-1}` | [F:75](../src/main/java/circgen/emit/FactoryRegistry.java#L75), `W:wireDipSwitch` |
+| `Video` | "RGB Video" | 정적 port count, 동적 widths | `RST, CLK, WE, X, Y, DATA` (전부 input) | [F:71](../src/main/java/circgen/emit/FactoryRegistry.java#L71), [P:263](../src/main/java/circgen/emit/PortSpec.java#L263) |
+
+### 구조 (1)
+
+| `type` | 정적·동적 | 주요 필드 | code |
+|---|---|---|---|
+| `SUBCIRCUIT` | 동적 (참조 회로 io에 의존) | `of`, `ports`: { io 라벨: net } | `W:wireSubcircuit` |
+
+### 자동 생성 (사용자가 직접 type으로 쓸 일 없음)
+
+| `type` | 용도 |
+|---|---|
+| `PIN_IN`, `PIN_OUT` | `io.in`/`io.out` 라벨에서 자동 생성 |
+| (Tunnel) | 모든 net 연결의 backbone — circ-gen이 직접 생성, 사용자 노출 없음 |
+
+---
+
 ## 부품 종류
 
 ### 기본 게이트

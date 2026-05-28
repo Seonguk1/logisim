@@ -1,0 +1,20 @@
+{
+  "name": "pla_basic",
+  "main": "main",
+  "_comment": "PLA MVP. 2-bit 입력 → 2-bit 출력, 인버터 진리표. PlaTable compact 포맷: 'INBITS OUTBITS' 줄, MSB가 첫 char. table attr 적용 시 in/out size 자동 도출.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN"],
+        "out": ["OUT"],
+        "widths": {"IN": 2, "OUT": 2}
+      },
+      "components": [
+        {"id": "pla", "type": "PLA",
+         "attrs": {"table": "00 11\n01 10\n10 01\n11 00"},
+         "ports": {"In": "IN", "Out": "OUT"}}
+      ]
+    }
+  ]
+}

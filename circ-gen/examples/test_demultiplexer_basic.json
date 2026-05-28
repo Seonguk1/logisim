@@ -1,0 +1,22 @@
+{
+  "name": "demultiplexer_basic",
+  "main": "main",
+  "_comment": "Demultiplexer MVP. select=2 → 4 output. In(4-bit data)을 Sel(2-bit)이 지정한 Out{i}로만 전달, 나머지는 0(DISABLED_ZERO). ATTR_ENABLE은 builder가 false 강제(Mux 패턴).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN", "SEL"],
+        "out": ["O0", "O1", "O2", "O3"],
+        "widths": {"IN": 4, "SEL": 2, "O0": 4, "O1": 4, "O2": 4, "O3": 4}
+      },
+      "components": [
+        {"id": "dmx", "type": "Demultiplexer", "width": 4, "select_bits": 2,
+         "ports": {
+           "Sel": "SEL", "In": "IN",
+           "Out0": "O0", "Out1": "O1", "Out2": "O2", "Out3": "O3"
+         }}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "rgbled_basic",
+  "main": "main",
+  "_comment": "RgbLed MVP. 3개 1비트 입력 (Red/Green/Blue). 출력 없는 디스플레이라 wiring + propagate 통과만 검증. SevenSegment 패턴.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["R", "G", "B"]
+      },
+      "components": [
+        {"id": "led", "type": "RgbLed",
+         "ports": {"Red":"R", "Green":"G", "Blue":"B"}}
+      ]
+    }
+  ]
+}

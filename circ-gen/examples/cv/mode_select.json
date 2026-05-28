@@ -1,0 +1,27 @@
+{
+  "name": "mode_select",
+  "main": "mode_select",
+  "_comment": "버튼 4개 → mode(2비트) 인코딩 + 래치. PriorityEncoder가 'any_btn 검출 + 인덱스 인코딩' 동시 처리 (직접 OR + 비트 인코딩 짜지 않음). in_scan=1 동안 capture_en=0으로 모드 잠금 → 스캔 중 새 버튼 무시. select_bits=2(4슬롯)로 시작, 향후 select_bits=3(8슬롯)으로 확장 가능. EnOut은 미사용 — _nc_enout로 명시.",
+  "circuits": [
+    {
+      "name": "mode_select",
+      "io": {
+        "in":  ["tick", "rst", "btn0", "btn1", "btn2", "btn3", "in_scan"],
+        "out": ["mode", "any_btn"],
+        "widths": {"mode": 2}
+      },
+      "components": [
+        {"id":"vcc","type":"Constant","value":1,"width":1,"ports":{"Out":"high"}},
+        {"id":"penc","type":"PriorityEncoder","select_bits":2,
+         "ports":{
+           "In0":"btn0","In1":"btn1","In2":"btn2","In3":"btn3",
+           "EnIn":"high","Out":"mode_btn","GS":"any_btn","EnOut":"_nc_enout"
+         }},
+        {"id":"n_scan","type":"NOT","in":["in_scan"],"out":"not_scan"},
+        {"id":"and_en","type":"AND","in":["any_btn","not_scan"],"out":"capture_en"},
+        {"id":"mode_reg","type":"Register","width":2,
+         "ports":{"D":"mode_btn","Clk":"tick","Reset":"rst","En":"capture_en","Q":"mode"}}
+      ]
+    }
+  ]
+}

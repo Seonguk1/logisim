@@ -44,8 +44,14 @@ public final class ComponentValidator {
         || "Decoder".equals(type)
         || "Multiplexer".equals(type)
         || "DotMatrix".equals(type)
+        || "LedBar".equals(type)
         || "ROM".equals(type)
         || "RAM".equals(type)
+        || "DualRAM".equals(type)
+        || "BitAdder".equals(type)
+        || "DipSwitch".equals(type)
+        || "PriorityEncoder".equals(type)
+        || "Demultiplexer".equals(type)
         || PortSpec.isKnown(type);
   }
 
@@ -89,7 +95,7 @@ public final class ComponentValidator {
       validatePinIn(comp, tag, netDriver);
     } else if ("PIN_OUT".equals(type)) {
       validatePinOut(comp, tag, netConsumers);
-    } else if ("DotMatrix".equals(type)) {
+    } else if ("DotMatrix".equals(type) || "LedBar".equals(type)) {
       validateDotMatrix(comp, tag, netConsumers);
     } else if ("Multiplexer".equals(type)) {
       validateMultiplexer(comp, tag, netDriver, netConsumers);
@@ -97,6 +103,16 @@ public final class ComponentValidator {
       validateDecoder(comp, tag, netDriver, netConsumers);
     } else if ("ROM".equals(type) || "RAM".equals(type)) {
       validateMemory(comp, tag, netDriver, netConsumers);
+    } else if ("DualRAM".equals(type)) {
+      validateDualRam(comp, tag, netDriver, netConsumers);
+    } else if ("BitAdder".equals(type)) {
+      validateBitAdder(comp, tag, netDriver, netConsumers);
+    } else if ("DipSwitch".equals(type)) {
+      validateDipSwitch(comp, tag, netDriver);
+    } else if ("PriorityEncoder".equals(type)) {
+      validatePriorityEncoder(comp, tag, netDriver, netConsumers);
+    } else if ("Demultiplexer".equals(type)) {
+      validateDemultiplexer(comp, tag, netDriver, netConsumers);
     } else if ("Splitter".equals(type)) {
       validateSplitter(comp, tag, netDriver, netConsumers);
     } else if ("SUBCIRCUIT".equals(type)) {
@@ -303,6 +319,181 @@ public final class ComponentValidator {
         continue;
       }
       if (drivers.contains(portName)) {
+        drive(net, tag + ".port[" + portName + "]", netDriver);
+      } else {
+        if (net != null && !net.isBlank()) netConsumers.add(net);
+      }
+    }
+  }
+
+  /**
+   * BitAdder (popcount): {@code inputs} 필드로 입력 개수 N 결정. 필수 포트: Out + In0..In{N-1}.
+   * 모든 입력은 consumer, Out은 driver. Multiplexer의 In0..In{2^s-1} 검증과 동일 패턴.
+   */
+  private void validateBitAdder(Netlist.Component comp, String tag,
+                                Map<String, String> netDriver, Set<String> netConsumers) {
+    if (comp.ports() == null) { errors.add(tag + ": missing 'ports' map"); return; }
+    int inputs = comp.inputs() != null ? comp.inputs() : 1;
+    if (inputs < 1 || inputs > 64) {
+      errors.add(tag + ": BitAdder 'inputs' must be 1..64 (got " + inputs + ")");
+    }
+    if (!comp.ports().containsKey("Out")) {
+      errors.add(tag + ": BitAdder requires 'Out' port");
+    }
+    for (int i = 0; i < inputs; i++) {
+      if (!comp.ports().containsKey("In" + i)) {
+        errors.add(tag + ": BitAdder missing port 'In" + i + "' (need " + inputs + " inputs)");
+      }
+    }
+    for (Map.Entry<String, String> entry : comp.ports().entrySet()) {
+      String portName = entry.getKey();
+      String net = entry.getValue();
+      if ("Out".equals(portName)) {
+        drive(net, tag + ".port[Out]", netDriver);
+      } else if (portName.startsWith("In")) {
+        if (net != null && !net.isBlank()) netConsumers.add(net);
+      } else {
+        errors.add(tag + ": unknown BitAdder port '" + portName + "'");
+      }
+    }
+  }
+
+  /**
+   * PriorityEncoder: select_bits=s → n=2^s 입력. 필수 포트: In0..In{n-1} + Out + EnIn + EnOut + GS.
+   * Out/EnOut/GS는 driver, In0..In(n-1)/EnIn은 consumer. Multiplexer 검증과 동일 패턴.
+   */
+  private void validatePriorityEncoder(Netlist.Component comp, String tag,
+                                       Map<String, String> netDriver, Set<String> netConsumers) {
+    if (comp.ports() == null) { errors.add(tag + ": missing 'ports' map"); return; }
+    int sb = comp.selectBitsOrDefault();
+    if (sb < 1 || sb > 5) {
+      errors.add(tag + ": PriorityEncoder 'select_bits' must be 1..5 (got " + sb + ")");
+    }
+    int n = 1 << sb;
+    for (String req : new String[]{"Out", "EnIn", "EnOut", "GS"}) {
+      if (!comp.ports().containsKey(req)) {
+        errors.add(tag + ": PriorityEncoder requires '" + req + "' port");
+      }
+    }
+    for (int i = 0; i < n; i++) {
+      if (!comp.ports().containsKey("In" + i)) {
+        errors.add(tag + ": PriorityEncoder missing port 'In" + i + "' (need " + n + " inputs)");
+      }
+    }
+    for (Map.Entry<String, String> entry : comp.ports().entrySet()) {
+      String portName = entry.getKey();
+      String net = entry.getValue();
+      switch (portName) {
+        case "Out", "EnOut", "GS" -> drive(net, tag + ".port[" + portName + "]", netDriver);
+        case "EnIn" -> { if (net != null && !net.isBlank()) netConsumers.add(net); }
+        default -> {
+          if (portName.startsWith("In")) {
+            if (net != null && !net.isBlank()) netConsumers.add(net);
+          } else {
+            errors.add(tag + ": unknown PriorityEncoder port '" + portName + "'");
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Demultiplexer: select_bits=s → n=2^s outputs. 필수 포트: Sel + In + Out0..Out(n-1).
+   * Out{i}는 driver, Sel/In은 consumer. Decoder/Multiplexer 검증과 동일 패턴.
+   */
+  private void validateDemultiplexer(Netlist.Component comp, String tag,
+                                     Map<String, String> netDriver, Set<String> netConsumers) {
+    if (comp.ports() == null) { errors.add(tag + ": missing 'ports' map"); return; }
+    int sb = comp.selectBitsOrDefault();
+    if (sb < 1 || sb > 5) {
+      errors.add(tag + ": Demultiplexer 'select_bits' must be 1..5 (got " + sb + ")");
+    }
+    int outputs = 1 << sb;
+    if (!comp.ports().containsKey("Sel")) {
+      errors.add(tag + ": Demultiplexer requires 'Sel' port");
+    }
+    if (!comp.ports().containsKey("In")) {
+      errors.add(tag + ": Demultiplexer requires 'In' port");
+    }
+    for (int i = 0; i < outputs; i++) {
+      if (!comp.ports().containsKey("Out" + i)) {
+        errors.add(tag + ": Demultiplexer missing port 'Out" + i + "' (need " + outputs + " outputs)");
+      }
+    }
+    for (Map.Entry<String, String> entry : comp.ports().entrySet()) {
+      String portName = entry.getKey();
+      String net = entry.getValue();
+      if ("Sel".equals(portName) || "In".equals(portName)) {
+        if (net != null && !net.isBlank()) netConsumers.add(net);
+      } else if (portName.startsWith("Out")) {
+        drive(net, tag + ".port[" + portName + "]", netDriver);
+      } else {
+        errors.add(tag + ": unknown Demultiplexer port '" + portName + "'");
+      }
+    }
+  }
+
+  /**
+   * DipSwitch: ATTR_SIZE(=width)=N → 필수 포트 Out0..Out{N-1}, 전부 driver, 입력 없음.
+   */
+  private void validateDipSwitch(Netlist.Component comp, String tag,
+                                 Map<String, String> netDriver) {
+    if (comp.ports() == null) { errors.add(tag + ": missing 'ports' map"); return; }
+    int n = comp.widthOrDefault();
+    if (n < 1 || n > 32) {
+      errors.add(tag + ": DipSwitch 'width' (size) must be 1..32 (got " + n + ")");
+    }
+    for (int i = 0; i < n; i++) {
+      if (!comp.ports().containsKey("Out" + i)) {
+        errors.add(tag + ": DipSwitch missing port 'Out" + i + "' (need " + n + " outputs)");
+      }
+    }
+    for (Map.Entry<String, String> entry : comp.ports().entrySet()) {
+      String portName = entry.getKey();
+      String net = entry.getValue();
+      if (portName.startsWith("Out")) {
+        drive(net, tag + ".port[" + portName + "]", netDriver);
+      } else {
+        errors.add(tag + ": unknown DipSwitch port '" + portName + "'");
+      }
+    }
+  }
+
+  private static final Set<String> DUALRAM_ALLOWED = Set.of(
+      "AddrA", "AddrB", "DinA", "DinB", "DoutA", "DoutB",
+      "WA", "WB", "ClkA", "ClkB", "OEA", "OEB", "Clr");
+  private static final Set<String> DUALRAM_REQUIRED = Set.of(
+      "AddrA", "AddrB", "DinA", "DinB", "DoutA", "DoutB", "WA", "WB", "ClkA", "ClkB");
+  private static final Set<String> DUALRAM_DRIVERS = Set.of("DoutA", "DoutB");
+
+  /**
+   * DualRAM: addr_bits/data_bits 검증 + 양 포트 필수 핀 확인. DoutA/DoutB만 driver,
+   * 나머지는 consumer. OEA/OEB/Clr은 옵션(attribute 조합 안 맞으면 Wirer에서 IllegalState).
+   */
+  private void validateDualRam(Netlist.Component comp, String tag,
+                               Map<String, String> netDriver, Set<String> netConsumers) {
+    int addrBits = comp.addrBitsOrDefault();
+    int dataBits = comp.dataBitsOrDefault();
+    if (addrBits < 2 || addrBits > 24) {
+      errors.add(tag + ": addr_bits must be 2..24 (got " + addrBits + ")");
+    }
+    if (dataBits < 1 || dataBits > 64) {
+      errors.add(tag + ": data_bits must be 1..64 (got " + dataBits + ")");
+    }
+    if (comp.ports() == null) { errors.add(tag + ": missing 'ports' map"); return; }
+    for (String req : DUALRAM_REQUIRED) {
+      if (!comp.ports().containsKey(req)) {
+        errors.add(tag + ": DualRAM missing required port '" + req + "'");
+      }
+    }
+    for (Map.Entry<String, String> entry : comp.ports().entrySet()) {
+      String portName = entry.getKey();
+      String net = entry.getValue();
+      if (!DUALRAM_ALLOWED.contains(portName)) {
+        errors.add(tag + ": unknown DualRAM port '" + portName + "' (allowed: " + DUALRAM_ALLOWED + ")");
+        continue;
+      }
+      if (DUALRAM_DRIVERS.contains(portName)) {
         drive(net, tag + ".port[" + portName + "]", netDriver);
       } else {
         if (net != null && !net.isBlank()) netConsumers.add(net);

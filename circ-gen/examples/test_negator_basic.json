@@ -1,0 +1,19 @@
+{
+  "name": "negator_basic",
+  "main": "main",
+  "_comment": "Negator MVP 테스트. 4-bit two's complement 부호 반전. minNeg(-8 = 0b1000) 입력 시 -(-8)=8 표현 불가 → bits 0b1000 그대로 유지(오버플로우).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN"],
+        "out": ["OUT"],
+        "widths": {"IN": 4, "OUT": 4}
+      },
+      "components": [
+        {"id": "n", "type": "Negator", "width": 4,
+         "ports": {"In": "IN", "Out": "OUT"}}
+      ]
+    }
+  ]
+}

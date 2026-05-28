@@ -171,6 +171,74 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 - **256×256 파이프라인**은 그 커널을 호출 (라인버퍼+스캔+Video). 시각 검증.
 - 마지막에 폭 키울 때 커널은 손 안 댐 — 파이프라인 폭만.
 
+## 7-ter. 시연 패턴 — 단일 Video + RAM + 버튼 트리거 원샷 스캔 (라이브 누적 변환)
+
+**임팩트의 핵심**: 오토틱은 켜져 있지만 **버튼을 누른 순간에만 1회 풀스캔이 일어나고, 끝나면 화면이 동결**된다. 다시 버튼을 누르면 *그 화면 위에* 다음 변환이 누적되어 그려진다. 사용자가 "지금 회로가 일하고 있다"를 픽셀 채워지는 0.3초 동안 직접 본다.
+
+```
+btn_init  ─┐
+btn_thr   ─┤→ mode_select (PriorityEncoder + 게이팅 Register)
+btn_blur  ─┤      ├→ mode (2-bit, in_scan=1 동안 잠금)
+btn_spare ─┘      └→ any_btn ─┐
+                              ↓
+              scan_controller (SRFlipFlop)
+                S = any_btn,  R = Counter.Carry
+                └→ in_scan
+                       │
+                       ├──→ Counter.En, RAM.W, Video.WE, line_buffer.en  (전부 게이팅)
+                       │
+ROM(원본) ─┐         ↓                                      ┌─ pix_orig ─┐
+           │   Counter ─→ addr ─→ RAM(워킹) ──── pix_cur ───┼─ threshold ┤
+           └────────────────────→            ▲              ├─ box_blur  ├→ mode_mux ─┬→ Video.DATA
+                                            Din               (line_buffer)   ↑ Sel    └→ RAM.Din (피드백)
+                                             │                                 │
+                                             └──────────────── pix_out ────────┘   ← 누적의 핵심
+                                                                                      mode (latched)
+```
+
+### 핵심 설계 결정 (Logisim 내장 부품 최대 활용)
+
+1. **`SRFlipFlop`로 1줄 `in_scan` 래치** — D-FF + 피드백 게이트 회로를 직접 짜지 않음. `S=any_btn` 으로 set, `R=Counter.Carry` 로 reset. 하나의 컴포넌트로 "버튼 누름 → 스캔 진행 → Counter 한 바퀴 돌면 자동 종료" 전체 의도 표현. ([scan_controller.json](../examples/cv/scan_controller.json), 1 컴포넌트)
+2. **`PriorityEncoder`로 버튼 → mode 인코딩 + `any_btn` 검출 동시에** — `OR`(3-input)과 비트 인코딩을 따로 만들지 않음. 입력 N개 → `Out`=인덱스, `GS`=any_btn. 버튼 추가는 `select_bits` 증가만으로 확장 (현재 `select_bits=2` 4슬롯 → 향후 3로 8슬롯). ([mode_select.json](../examples/cv/mode_select.json))
+3. **mode 잠금**: `mode_select` 내부 Register의 `En = any_btn AND NOT in_scan` — 스캔 진행 중 사용자가 다른 버튼을 눌러도 모드 변경 무시 (현재 변환 일관성 유지). 스캔 종료 후 누른 버튼이 다음 모드.
+4. **`Video.WE / RAM.W / Counter.En / line_buffer.en` 모두 `in_scan` 게이팅** — 스캔 끝나는 순간 모든 쓰기/시프트 동결. 다음 버튼까지 비디오 정지.
+5. **`RAM.Din = pix_out` 피드백 루프** — 모든 모드에서 변환된 픽셀이 RAM에 다시 써짐. INIT(=mode_mux.In0=pix_orig)을 누르면 ROM이 RAM에 덮어씌워지고, THR/BLUR을 누르면 RAM의 현재 값에 변환이 누적. **체이닝은 회로 구조의 자연 결과**.
+6. **`RgbLed`로 현재 mode 시각 인디케이터** — `Red=mode[0], Green=mode[1], Blue=any_btn`. INIT=off, THR=red, BLUR=green, spare=yellow + 버튼 누름 동안 파란 플래시. 사용자가 "지금 어느 모드?" 즉시 인지.
+
+### 인터랙션 시나리오 (사용자가 명시한 흐름)
+
+```
+[오토틱 ON]
+RST 1회 → [ROM에 .mem 로드] → INIT 누름 → 0.3초 픽셀 채워짐 → 원본 표시 (동결)
+                              → THR 누름 → 그 위에 임계화 (동결) → BLUR 누름 → 그 위에 블러 (동결)
+                              → BLUR 누름 → 더 부드럽게 (동결) → ... 누적
+                              → INIT 누름 → 원본 복원 (RAM ← ROM)
+                              → [ROM에 다른 .mem 로드] → INIT 누름 → 새 이미지 표시
+```
+
+### 테스트 인프라
+
+- [`ScanControllerTest`](../src/main/java/circgen/ScanControllerTest.java): 리셋/버튼 펄스/hold/carry 종료/재트리거 5단계 의도 고정.
+- [`ModeSelectTest`](../src/main/java/circgen/ModeSelectTest.java): 리셋/4 버튼 래치/조합 any_btn/스캔 잠금/우선순위 5단계 의도 고정.
+- 둘 다 작은 SUBCIRCUIT 단위 → `SimulateMain` 클럭 펄스 패턴. 통합 회로 변경 시 회로 깨지면 이 테스트가 먼저 잡음.
+
+### 적용 회로 / 컴포넌트 수
+
+[`examples/cv/video_cv_demo_256x256.json`](../examples/cv/video_cv_demo_256x256.json) — `.circ` ~65K. SUBCIRCUIT 5개(threshold/blur/line_buffer/scan_controller/mode_select) 임포트, 본 회로 ~20 컴포넌트. Stage A 통합 시연용.
+
+### 확장 (Stage B/C 재사용)
+
+- **버튼 추가**: PriorityEncoder `select_bits` 증가 + Button 추가 + mode_mux 입력 추가 + 변환 SUBCIRCUIT 추가. 컨트롤러 로직(scan_controller, mode_select)은 손 안 댐.
+- **A3 Sobel 추가** = btn_sobel + sobel_kernel SUBCIRCUIT + mode_mux In3(spare 자리) 교체. line_buffer는 그대로 재사용.
+- **B 컬러** = data_bits 확장 + 변환 SUBCIRCUIT만 폭 늘림.
+- **C 분류기** = 별도 분기 (Video 대신 SevenSegment 출력)이지만 트리거 패턴(원샷 스캔 + Counter.Carry 종료)은 동일하게 적용 가능.
+
+### 제약 / 백로그
+
+- 버튼이 momentary라 사용자가 길게 누르면 그 동안 `any_btn=1` 유지 → SRFF는 이미 set 상태라 무영향. mode_select의 Register는 `En=any_btn AND NOT in_scan` 이라 스캔 시작 후엔 `in_scan=1` 으로 잠겨 추가 캡처 안 됨. 안전.
+- 동시 두 버튼 누름 → PriorityEncoder가 높은 인덱스 우선. 데모에서 의도적 동시 누름은 비범위.
+- 콜드 부팅 시 Counter Q = UNKNOWN → 시뮬 시작 직후 RST 1회 필요 ([CLAUDE.md](../CLAUDE.md) Trap #2 그대로).
+
 ---
 
 ## 8. 비범위 (Out of scope)
@@ -189,6 +257,6 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 3. [x] **이미지 변환 스크립트 v1** `examples/cv/img2mem.py` — PNG → grayscale → Logisim `v2.0 raw` 메모리 파일(.mem). 회로는 [`examples/cv/video_display.json`](../examples/cv/video_display.json)(ROM 비어있음) 하나로 고정, .mem만 Load Image로 갈아끼우면 임의 입력 가능. 순수 함수(quantize/pixels_to_mem)는 PIL 없이 단위 테스트로 검증(`test_img2mem.py`).
 4. [x] **A1 임계처리 완료** — `examples/cv/threshold_kernel.json`(Comparator unsigned + MUX) + `video_threshold_256x256.json` 파이프라인. `ThresholdKernelTest` 16/16 (unsigned 케이스 포함) 통과. dog.jpg + T 다이얼 시각 검증: T=3 디테일 보존, T=9 클린 실루엣, T=14 하이라이트만 — 교과서적 거동. T가 외부 Pin이라 라이브 시연 가능.
 5. [x] **SimulateMain 멀티비트 핀 확장 완료** — `setPin`이 핀 `StdAttr.WIDTH`로 폭 인식, `Value.createKnown` 사용. `MultibitPinTest` 16/16 (4비트 0..15 루프백) 통과. 1비트 회귀 깨끗(SimulateTest 8/8). A1 단위 테스트의 전제 인프라.
-6. [x] **A2 박스 블러 완료** — `box_blur_kernel`(9픽셀 → 합 → /8 + sat clamp) SUBCIRCUIT + `video_blur_256x256.json` 파이프라인(515단 Register 체인을 foreach로). `BlurKernelTest` 10/10. dog.jpg에 부드러운 블러 시각 검증. **circ-gen ShiftRegister 추가는 결과적으로 불필요했음** — Register chain + foreach로 같은 효과.
+6. [x] **A2 박스 블러 완료** — `box_blur_kernel`(9픽셀 → 합 → /8 + sat clamp) + `line_buffer_3x3` SUBCIRCUIT(Logisim `ShiftRegister(64)` ×8 + Register ×7 = 15 컴포넌트, ≈34× 감축 vs 515 inline Register) + `video_blur_256x256` 파이프라인(약 27 컴포넌트, 전체 .circ 3258→298 ≈11× 감축, 470K→48K ≈10×). `BlurKernelTest` 10/10. dog.jpg에 부드러운 블러 시각 검증. Row stride 정확 W=256 (이전 1픽셀 가짜 offset도 해소). **메타 교훈**: Logisim 표준 부품(특히 `ShiftRegister`) 먼저 점검하는 원칙을 [`CLAUDE.md`](../CLAUDE.md) §0 워크플로우에 박음. A3 Sobel 이후도 같은 line_buffer 재사용 가능.
 7. [x] **Placer 디폴트 = threshold 기반 auto-2D 격자** — 같은 (type, of) 그룹 멤버 ≥16이면 명시 `auto_layout:"2d"` 없이도 자동 격자 배치. 515 Register 체인이 일렬 → 23×23 격자로 압축돼 GUI 부하 해소. `LayoutDefaultTest`가 임계값 양쪽 동작 핀. ([`Placer.java`](../src/main/java/circgen/layout/Placer.java) `AUTO_2D_THRESHOLD`)
 8. [ ] A3 Sobel — Multiplier·Absolute·MinMax 추가 + gradient magnitude.

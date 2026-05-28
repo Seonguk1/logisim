@@ -436,6 +436,7 @@ WARNING: circuit 'game_core': net 'sifted_r1' is driven by ... but has no consum
 
 ## 더 보기
 
-- [`netlist-schema.md`](netlist-schema.md) — 모든 type / 필드의 reference 표
+- [`netlist-schema.md`](netlist-schema.md) — 모든 type / 필드의 reference 표 + 부품 카탈로그 (SSOT)
 - [`../examples/`](../examples/) — 검증된 예제 회로
-- [`../README.md`](../README.md) — 도구 자체에 대한 overview
+- [`../CLAUDE.md`](../CLAUDE.md) — 작업 시작점 라우터 + 빌드 명령 + 트랩
+- [`../../README.md`](../../README.md) — 레포 전체 overview (사람용)

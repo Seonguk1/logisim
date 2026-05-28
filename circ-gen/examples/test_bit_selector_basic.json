@@ -1,0 +1,20 @@
+{
+  "name": "bit_selector_basic",
+  "main": "main",
+  "_comment": "BitSelector MVP 테스트. data=8bit, group=1 → Sel(3비트)로 8개 비트 중 1개 추출. Out=data[Sel*group..Sel*group+group-1]. 단일비트 추출 케이스 8개 (각 sel 위치).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["DATA", "SEL"],
+        "out": ["OUT"],
+        "widths": {"DATA": 8, "SEL": 3, "OUT": 1}
+      },
+      "components": [
+        {"id": "bs", "type": "BitSelector", "width": 8,
+         "attrs": {"group": "1"},
+         "ports": {"In": "DATA", "Sel": "SEL", "Out": "OUT"}}
+      ]
+    }
+  ]
+}

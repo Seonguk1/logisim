@@ -1,0 +1,20 @@
+{
+  "name": "dipswitch_basic",
+  "main": "main",
+  "_comment": "DipSwitch MVP. 8-bit (ATTR_SIZE=8) → 8개 1비트 OUTPUT. 헤드리스 시뮬에선 클릭 없이 default 값 — wiring + propagate 통과만 검증.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "out": ["O0","O1","O2","O3","O4","O5","O6","O7"]
+      },
+      "components": [
+        {"id": "dip", "type": "DipSwitch", "width": 8,
+         "ports": {
+           "Out0":"O0","Out1":"O1","Out2":"O2","Out3":"O3",
+           "Out4":"O4","Out5":"O5","Out6":"O6","Out7":"O7"
+         }}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "sqrt_basic",
+  "main": "main",
+  "_comment": "SquareRoot MVP 테스트. 4-bit. num=(UPPER<<4)|IN → OUT=floor(sqrt), REM=num-OUT^2. REM이 4비트라 큰 num은 오버플로우 — UPPER<=2 케이스만.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN", "UPPER"],
+        "out": ["OUT", "REM"],
+        "widths": {"IN": 4, "UPPER": 4, "OUT": 4, "REM": 4}
+      },
+      "components": [
+        {"id": "sq", "type": "SquareRoot", "width": 4,
+         "ports": {"In": "IN", "Upper": "UPPER", "Out": "OUT", "Rem": "REM"}}
+      ]
+    }
+  ]
+}

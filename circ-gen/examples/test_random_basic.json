@@ -1,0 +1,20 @@
+{
+  "name": "random_basic",
+  "main": "main",
+  "_comment": "Random MVP. 8-bit LFSR PRNG, seed=1 (결정론). NXT 활성 시 clock 상승엣지마다 step. Reset → seed 값 복원. Counter/Register와 동일하게 출력 Q.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["CLK", "EN", "RST"],
+        "out": ["Q"],
+        "widths": {"Q": 8}
+      },
+      "components": [
+        {"id": "r", "type": "Random", "width": 8,
+         "attrs": {"seed": "1"},
+         "ports": {"Q":"Q", "Clk":"CLK", "En":"EN", "Reset":"RST"}}
+      ]
+    }
+  ]
+}

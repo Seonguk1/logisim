@@ -1,0 +1,19 @@
+{
+  "name": "minmax_basic",
+  "main": "main",
+  "_comment": "MinMax MVP 테스트. 4-bit unsigned. (A, B) → MIN(=min), MAX(=max). 대칭/동등 케이스 포함.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["A", "B"],
+        "out": ["MIN", "MAX"],
+        "widths": {"A": 4, "B": 4, "MIN": 4, "MAX": 4}
+      },
+      "components": [
+        {"id": "mm", "type": "MinMax", "width": 4,
+         "ports": {"A": "A", "B": "B", "Min": "MIN", "Max": "MAX"}}
+      ]
+    }
+  ]
+}

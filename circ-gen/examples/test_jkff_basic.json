@@ -1,0 +1,18 @@
+{
+  "name": "jkff_basic",
+  "main": "main",
+  "_comment": "JK Flip-Flop MVP. JK 진리표 — 00:hold, 01:reset, 10:set, 11:toggle. 7포트 정적 (J/K/Clk/Q/Qn/Reset/Preset), 전부 1비트.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["J", "K", "CLK", "RST"],
+        "out": ["Q", "QN"]
+      },
+      "components": [
+        {"id": "f", "type": "JKFlipFlop",
+         "ports": {"J":"J", "K":"K", "Clk":"CLK", "Q":"Q", "Qn":"QN", "Reset":"RST"}}
+      ]
+    }
+  ]
+}

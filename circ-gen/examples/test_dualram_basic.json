@@ -1,0 +1,22 @@
+{
+  "name": "dualram_basic",
+  "main": "main",
+  "_comment": "DualRAM MVP. addr_bits=4, data_bits=8 (default: separated bus, sync, line-enables). 포트 A/B 각각 Addr/Din/Dout/W/Clk = 총 10개. wiring + propagate 통과만 검증(RAM은 GUI 시뮬 필요).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["AddrA","DinA","WA","ClkA","AddrB","DinB","WB","ClkB"],
+        "out": ["DoutA","DoutB"],
+        "widths": {"AddrA":4,"AddrB":4,"DinA":8,"DinB":8,"DoutA":8,"DoutB":8}
+      },
+      "components": [
+        {"id": "ram", "type": "DualRAM", "addr_bits": 4, "data_bits": 8,
+         "ports": {
+           "AddrA":"AddrA","DinA":"DinA","DoutA":"DoutA","WA":"WA","ClkA":"ClkA",
+           "AddrB":"AddrB","DinB":"DinB","DoutB":"DoutB","WB":"WB","ClkB":"ClkB"
+         }}
+      ]
+    }
+  ]
+}

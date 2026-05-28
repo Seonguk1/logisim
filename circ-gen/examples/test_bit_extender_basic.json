@@ -1,0 +1,23 @@
+{
+  "name": "bit_extender_basic",
+  "main": "main",
+  "_comment": "BitExtender MVP 테스트. 4-bit IN → 8-bit OUT 두 종류 동시(zero/sign extend). type='input' (3포트 동적) 은 MVP 비범위. in_width/out_width는 attrs로.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN"],
+        "out": ["OUT_Z", "OUT_S"],
+        "widths": {"IN": 4, "OUT_Z": 8, "OUT_S": 8}
+      },
+      "components": [
+        {"id": "ezero", "type": "BitExtender",
+         "attrs": {"in_width": "4", "out_width": "8", "type": "zero"},
+         "ports": {"In": "IN", "Out": "OUT_Z"}},
+        {"id": "esign", "type": "BitExtender",
+         "attrs": {"in_width": "4", "out_width": "8", "type": "sign"},
+         "ports": {"In": "IN", "Out": "OUT_S"}}
+      ]
+    }
+  ]
+}

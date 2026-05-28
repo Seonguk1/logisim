@@ -1,0 +1,19 @@
+{
+  "name": "absolute_basic",
+  "main": "main",
+  "_comment": "Absolute MVP 테스트. 4-bit signed → |val|. OVERFLOW(1bit)는 minNeg(-8) 입력 시 1 (양수 4-bit로 8 표현 불가).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN"],
+        "out": ["OUT", "OV"],
+        "widths": {"IN": 4, "OUT": 4, "OV": 1}
+      },
+      "components": [
+        {"id": "a", "type": "Absolute", "width": 4,
+         "ports": {"In": "IN", "Out": "OUT", "Overflow": "OV"}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ledbar_basic",
+  "main": "main",
+  "_comment": "LedBar MVP. 8-bit row mode (one-wire) → Row0 핀 1개로 8개 LED. DotMatrix와 동일 attribute set (matrixrows/matrixcols/inputtype). 출력 없는 디스플레이.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["DATA"],
+        "widths": {"DATA": 8}
+      },
+      "components": [
+        {"id": "bar", "type": "LedBar", "cols": 8, "rows": 1,
+         "input_type": "row",
+         "ports": {"Row0": "DATA"}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "tff_basic",
+  "main": "main",
+  "_comment": "T Flip-Flop MVP. T=0 → 유지, T=1 → 토글 (rising edge). 6포트 정적 (T/Clk/Q/Qn/Reset/Preset), 전부 1비트.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["T", "CLK", "RST"],
+        "out": ["Q", "QN"]
+      },
+      "components": [
+        {"id": "f", "type": "TFlipFlop",
+         "ports": {"T":"T", "Clk":"CLK", "Q":"Q", "Qn":"QN", "Reset":"RST"}}
+      ]
+    }
+  ]
+}

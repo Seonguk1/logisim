@@ -1,0 +1,23 @@
+{
+  "name": "bit_adder_basic",
+  "main": "main",
+  "_comment": "BitAdder MVP 테스트. 9개 1비트 입력 → popcount(set-bit 수). 최대 9 → 출력 4비트. C단계 template matching의 popcount 직접 활용 케이스.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["B0","B1","B2","B3","B4","B5","B6","B7","B8"],
+        "out": ["CNT"],
+        "widths": {"CNT": 4}
+      },
+      "components": [
+        {"id": "pc", "type": "BitAdder", "width": 1, "inputs": 9,
+         "ports": {
+           "In0":"B0","In1":"B1","In2":"B2","In3":"B3","In4":"B4",
+           "In5":"B5","In6":"B6","In7":"B7","In8":"B8",
+           "Out":"CNT"
+         }}
+      ]
+    }
+  ]
+}

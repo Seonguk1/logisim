@@ -34,6 +34,7 @@ public final class FactoryRegistry {
     Library plexers = new PlexersLibrary();
     Library arith   = new ArithmeticLibrary();
 
+    bind("PLA",    "PLA",       gates);
     bind("AND",    "AND Gate",  gates);
     bind("OR",     "OR Gate",   gates);
     bind("NOT",    "NOT Gate",  gates);
@@ -44,25 +45,46 @@ public final class FactoryRegistry {
     bind("BUFFER", "Buffer",    gates);
 
     bind("DFF",           "D Flip-Flop",    memory);
+    bind("TFlipFlop",     "T Flip-Flop",    memory);
+    bind("JKFlipFlop",    "J-K Flip-Flop",  memory);
+    bind("SRFlipFlop",    "S-R Flip-Flop",  memory);
+    bind("Random",        "Random",         memory);
     bind("Register",      "Register",       memory);
     bind("Counter",       "Counter",        memory);
     bind("ShiftRegister", "Shift Register", memory);
     bind("ROM",           "ROM",            memory);
     bind("RAM",           "RAM",            memory);
-    bind("Clock",    "Clock",       wiring);
-    bind("Constant", "Constant",    wiring);
-    bind("Splitter", "Splitter",    wiring);
+    bind("DualRAM",       "DualRAM",        memory);
+    bind("Clock",       "Clock",        wiring);
+    bind("Constant",    "Constant",     wiring);
+    bind("Splitter",    "Splitter",     wiring);
+    bind("BitExtender", "Bit Extender", wiring);
     bind("Decoder",     "Decoder",     plexers);
     bind("Multiplexer", "Multiplexer", plexers);
+    bind("BitSelector",     "BitSelector",      plexers);
+    bind("PriorityEncoder", "Priority Encoder", plexers);
+    bind("Demultiplexer",   "Demultiplexer",    plexers);
     bind("LED",       "LED",        io);
     bind("Button",    "Button",     io);
     bind("DotMatrix", "DotMatrix",  io);
     bind("HexDigit",  "Hex Digit Display", io);
-    bind("Video",     "RGB Video",  io);
+    bind("Video",        "RGB Video",         io);
+    bind("SevenSegment", "7-Segment Display", io);
+    bind("RgbLed",       "RGBLED",            io);
+    bind("LedBar",       "LedBar",            io);
+    bind("DipSwitch",    "DipSwitch",         io);
     bind("Adder",      "Adder",      arith);
     bind("Comparator", "Comparator", arith);
     bind("Shifter",    "Shifter",    arith);
     bind("Multiplier", "Multiplier", arith);
+    bind("Subtractor", "Subtractor", arith);
+    bind("Absolute",   "Absolute",   arith);
+    bind("MinMax",     "MinMax",     arith);
+    bind("SquareRoot", "SquareRoot", arith);
+    bind("Divider",    "Divider",    arith);
+    bind("BitAdder",   "BitAdder",   arith);
+    bind("Negator",    "Negator",    arith);
+    bind("BitFinder",  "BitFinder",  arith);
 
     ComponentFactory pin = lookup(wiring, "Pin");
     byType.put("PIN_IN", pin);

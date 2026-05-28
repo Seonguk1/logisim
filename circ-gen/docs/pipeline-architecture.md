@@ -240,18 +240,17 @@ for f in examples/**/*.json; do java -cp "..." circgen.Main "$f" "/tmp/$(basenam
 
 ## 9. 참고 문서
 
-- [README.md](../README.md) — 사용자 facing 개요
-- [CLAUDE.md](../CLAUDE.md) — 빌드 명령 + 함정 + 워크플로우 (AI 어시스턴트용)
+- [CLAUDE.md](../CLAUDE.md) — 작업 시작점 라우터 + 빌드 명령 + 트랩
+- [netlist-schema.md](netlist-schema.md) — JSON 포맷 + 부품 카탈로그 (SSOT)
 - [authoring-guide.md](authoring-guide.md) — JSON 작성 cookbook
-- [netlist-schema.md](netlist-schema.md) — JSON 포맷 레퍼런스
-- [pipeline-upgrade-plan.md](pipeline-upgrade-plan.md) — Phase 1/2 작업 이력 (작업 계획)
+- [../../README.md](../../README.md) — 레포 전체 overview (사람용)
 
 ---
 
 ## 10. 이 문서의 위치
 
-- **README** = "circ-gen이 뭐고 어떻게 쓰나"
-- **CLAUDE** = "함정 / 워크플로우 / 빌드 명령"
-- **authoring-guide / netlist-schema** = "JSON을 *어떻게* 쓰나"
-- **이 문서** = "JSON이 어떻게 *.circ가 되나* (코드 안에서 무슨 일이 벌어지는가)"
-- **pipeline-upgrade-plan** = "이 코드가 *어떻게 지금 모습이 되었나* (시간순)"
+- **루트 README** = "두 텀프가 뭐고 어떻게 묶였나" (사람 대상)
+- **CLAUDE** = "어디부터 보고 무엇을 조심하나" (에이전트 진입점)
+- **netlist-schema** = "어떤 부품·필드가 있나" (SSOT 카탈로그 + JSON 포맷)
+- **authoring-guide** = "JSON을 어떤 패턴으로 짜나"
+- **이 문서** = "JSON이 어떻게 .circ가 되나 (코드 안에서 무슨 일이)"

@@ -1,0 +1,19 @@
+{
+  "name": "divider_basic",
+  "main": "main",
+  "_comment": "Divider MVP 테스트. 4-bit unsigned. dividend=(UPPER<<4)|IN0, divisor=IN1 → OUT=floor(div), REM=mod. UPPER 활용 시 8-bit 피제수까지 가능.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN0", "IN1", "UPPER"],
+        "out": ["OUT", "REM"],
+        "widths": {"IN0": 4, "IN1": 4, "UPPER": 4, "OUT": 4, "REM": 4}
+      },
+      "components": [
+        {"id": "d", "type": "Divider", "width": 4,
+         "ports": {"A": "IN0", "B": "IN1", "Upper": "UPPER", "Out": "OUT", "Rem": "REM"}}
+      ]
+    }
+  ]
+}

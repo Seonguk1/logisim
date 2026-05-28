@@ -1,0 +1,20 @@
+{
+  "name": "bit_finder_basic",
+  "main": "main",
+  "_comment": "BitFinder MVP. 4-bit input → low1(가장 낮은 1 위치) 찾기. Present(1bit) + Index(2bit, ceil(log2(4-1))) + In(4bit). attrs.type='low1' (lowest set bit).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN"],
+        "out": ["PRES", "IDX"],
+        "widths": {"IN": 4, "IDX": 2}
+      },
+      "components": [
+        {"id": "bf", "type": "BitFinder", "width": 4,
+         "attrs": {"type": "low1"},
+         "ports": {"In":"IN", "Present":"PRES", "Index":"IDX"}}
+      ]
+    }
+  ]
+}

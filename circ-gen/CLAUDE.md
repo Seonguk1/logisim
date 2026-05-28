@@ -1,14 +1,24 @@
 # Working on circ-gen
 
-이 파일은 **AI 어시스턴트(Claude 등)가 이 프로젝트에서 작업할 때 알아야 할 것**을 정리. 사람도 보면 좋음 (큰 회로 작성 시 가이드).
+이 파일은 **AI 에이전트가 circ-gen에서 작업을 시작할 때 보는 문서**. 사람용 overview는 [../README.md](../README.md).
+
+circ-gen 자체는 **JSON으로 Logisim Evolution 회로(.circ)를 자동 생성하는 Java CLI** — Logisim을 라이브러리로 임베드, "어떤 부품을 어떻게 연결할지"만 JSON으로 적으면 좌표·배치·와이어 자동 처리.
 
 ---
 
-## 무엇인가
+## 시작 — 작업 유형별 라우터
 
-circ-gen은 **JSON으로 Logisim Evolution 회로(.circ)를 자동 생성하는 Java CLI**. Logisim Evolution을 라이브러리로 임베드, 사용자는 "어떤 부품을, 어떻게 연결할지"만 JSON으로 적으면 좌표·배치·와이어가 자동으로 처리된다.
+| 하려는 일 | 가는 문서 |
+|---|---|
+| **부품 type 이름·port·attribute 확인** | [docs/netlist-schema.md §부품 카탈로그 (SSOT)](docs/netlist-schema.md#부품-카탈로그-ssot) |
+| **새 부품을 circ-gen에 추가** | [docs/pipeline-architecture.md §6 확장 포인트](docs/pipeline-architecture.md#6-확장-포인트--x를-추가하려면-어디를) |
+| **JSON 회로 작성 (큰 회로 워크플로우)** | [docs/authoring-guide.md](docs/authoring-guide.md) + 이 문서 §회로 작성 워크플로우 |
+| **CV 텀프 진행 상황·다음 할 일** | [docs/cv-hardware-plan.md](docs/cv-hardware-plan.md) |
+| **빌드 명령 / 자주 헷갈리는 트랩 / 디버깅** | 이 문서 (아래) |
+| **circ-gen 코드 흐름 (Parse→Validate→Build)** | [docs/pipeline-architecture.md](docs/pipeline-architecture.md) |
+| **CV 데모 JSON 카탈로그** | [examples/cv/README.md](examples/cv/README.md) |
 
-전체 개요는 [README.md](README.md). 스키마는 [docs/netlist-schema.md](docs/netlist-schema.md). 작성 패턴은 [docs/authoring-guide.md](docs/authoring-guide.md).
+> **문서 단일 책임**: 각 문서는 *하나의 질문*에 답함. 부품 목록은 netlist-schema가 SSOT — 이 문서나 README에 부품 나열 금지(drift).
 
 ---
 
@@ -55,6 +65,41 @@ Windows classpath 구분자 `;`, Unix는 `:`.
 ---
 
 ## 회로 작성 워크플로우 (큰 회로용)
+
+### 0. **Logisim 부품부터 점검** (회로 작성 전 항상)
+
+회로를 짜기 전에 **"이 패턴이 Logisim 표준 부품에 이미 있는가?"** 한 번 확인.
+
+#### 잘못된 분기 vs 올바른 분기
+
+> ❌ **잘못**: "circ-gen에 없네 → 그럼 게이트/Register 조합으로 직접 만들자."
+> ✅ **올바름**: "circ-gen에 없네 → **circ-gen에 추가**해야겠다 (또는 다른 agent에 요청)."
+
+직접 만들면 컴포넌트 수가 폭증해 Logisim GUI 부하가 심해지고 디버깅이 어려워진다. circ-gen에 부품 추가 비용은 정적 포트면 두 줄(`FactoryRegistry` + `PortSpec`), 동적 포트도 ROM/RAM 패턴 그대로. **만들어 쓰는 비용보다 항상 등록이 더 싸다.**
+
+#### Logisim 내장 부품 카탈로그 (CV에 자주 등장)
+
+- N단 Register 체인 → `ShiftRegister`(length 1~64). 길이 더 필요하면 ShiftRegister 체인.
+- 비트 카운트(template match) → `BitAdder` (popcount; multi-input 수치 가산은 아님)
+- 부호/0 확장 → `BitExtender` (Splitter+Constant 대신)
+- 비트필드 추출 → `BitSelector`
+- argmax → `PriorityEncoder` (MUX 트리 대신)
+- 절댓값 / 최소·최대 → `Absolute` / `MinMax`
+- 부호 반전 → `Negator`
+- 차이 → `Subtractor` (Adder + NOT 대신)
+- 나눗셈 → `Divider`
+- 제곱근 → `SquareRoot`
+- 7-세그먼트 표시 → `SevenSegment`/`HexDigit`
+- 임의 진리표 → `PLA` (게이트 더미 대신)
+- 프레임버퍼 출력 → `Video` (DotMatrix 다중 인스턴스 대신)
+
+#### 실측 사례 (2026-05-28)
+
+A2 박스 블러에서 515 inline Register 라인버퍼가 `ShiftRegister(64)` 8개 + Register 7개 = 15 컴포넌트로 압축 → 파이프라인 컴포넌트 3258 → 298, `.circ` 파일 470K → 48K (**≈11× 감축**). 이 한 번의 결정으로 Logisim GUI에서 회로가 사용 가능한 상태가 되었음.
+
+#### 운영 규칙
+
+회로 작성 중 "이 패턴은 직접 짜야겠다"는 생각이 들면 **그 자리에서 멈추고** 위 카탈로그를 확인. 카탈로그에 없는 패턴이면 Logisim 내장 부품 목록 자체를 한 번 더 훑기. 그래도 없을 때만 게이트 조합. 회로 작성용 다른 agent와 분업 중일 때는 발견 즉시 요청하고 작성은 대기.
 
 ### 1. 모듈 분해 (top-down) — JSON 쓰기 전에 끝내기
 종이/메모에 다음을 정리:
@@ -192,18 +237,11 @@ Splitter는 양방향 부품. Validator의 두 패스 처리로 진짜 driver(Co
 
 ---
 
-## 지원 부품 (현재)
+## 지원 부품
 
-**기본 게이트**: `AND`, `OR`, `NAND`, `NOR`, `XOR`, `XNOR`, `NOT`, `BUFFER`  
-**시퀀셜**: `DFF`, `Register`, `Counter`  
-**산술**: `Adder`, `Comparator`, `Shifter`  
-**플렉서**: `Multiplexer`, `Decoder`  
-**메모리**: `ROM`, `RAM`  
-**배선**: `Splitter`, `Constant`, `Clock`  
-**I/O**: `Button`, `LED`, `DotMatrix`, `HexDigit`, `Video` (RGB 프레임버퍼)  
-**구조**: `SUBCIRCUIT`
+전체 50개 type의 단일 출처 → [docs/netlist-schema.md §부품 카탈로그 (SSOT)](docs/netlist-schema.md#부품-카탈로그-ssot). 카테고리·정적/동적·port·attr·코드 앵커 다 포함.
 
-새 부품 추가는 [src/main/java/circgen/emit/FactoryRegistry.java](src/main/java/circgen/emit/FactoryRegistry.java) + [PortSpec.java](src/main/java/circgen/emit/PortSpec.java) 두 곳. 정적 포트면 두 줄이면 끝, 동적 포트(ROM/RAM 같은)면 Emitter에 dedicated wire 함수 + Validator 분기 필요.
+새 부품 추가 절차는 [docs/pipeline-architecture.md §6.1](docs/pipeline-architecture.md#6-1-새-부품-추가-예-xor3) 참조 (정적: 두 줄 / 동적: Wirer·AttrsBuilder·Validator 분기).
 
 ---
 
@@ -213,6 +251,53 @@ Splitter는 양방향 부품. Validator의 두 패스 처리로 진짜 driver(Co
 - 매크로 `foreach`가 `ports` object 안에선 동작 안 함 (object의 동적 key 생성 미지원). 32-port Decoder 같은 경우 여전히 mechanical 작성 필요.
 - Comparator의 signedness가 signed로 고정. unsigned 옵션 attribute 노출 필요.
 - Visualization 도구 없음. 큰 회로 디버깅 시 그래프 출력하면 도움 될 듯.
+
+---
+
+## 문서화 정책 (GitHub 공개 전제)
+
+이 레포는 외부 공개를 전제로 한다. 외부인이 "이거 어떻게 만든 거야?" 물었을 때 답할 수 있어야 한다. **회로/JSON 산출물만으로는 부족**하고, 방법론·설계 결정·재현 절차가 문서로 남아야 한다.
+
+### 대상 구분 (중요)
+
+- **사람 대상**: 루트 `README.md` 단 하나. GitHub 첫 진입점 — 두 텀프의 관계, 단계 진행 상태, 빠른 재현.
+- **AI 에이전트 대상**: 그 외 모든 `.md` (이 문서 + `docs/*` + `examples/*/README.md`). 에이전트가 내부 구조를 빠르게 파악하기 위함이므로 **단일 책임·단일 출처 원칙** 강제.
+
+### 단일 출처 (drift 방지)
+
+같은 사실을 두 곳에 적지 말 것. 특히:
+- **부품 목록** → [docs/netlist-schema.md §부품 카탈로그](docs/netlist-schema.md#부품-카탈로그-ssot) SSOT. 다른 문서는 링크만.
+- **빌드 명령** → 이 문서 §빌드/실행 SSOT.
+- **확장 포인트** → [docs/pipeline-architecture.md §6](docs/pipeline-architecture.md#6-확장-포인트--x를-추가하려면-어디를) SSOT.
+- **CV 단계 상태** → [docs/cv-hardware-plan.md](docs/cv-hardware-plan.md) SSOT (루트 README의 단계 표는 요약만).
+
+### 문서별 책임
+
+- **`CLAUDE.md`** (이 파일): 작업 시작점 = 라우터 + 빌드 명령 + 트랩.
+- **`docs/netlist-schema.md`**: JSON 포맷 + 부품 카탈로그 (SSOT).
+- **`docs/pipeline-architecture.md`**: 코드 구조 + 확장 포인트.
+- **`docs/authoring-guide.md`**: JSON 작성 cookbook (패턴 위주).
+- **`docs/cv-hardware-plan.md`**: CV 텀프 살아있는 계획.
+- **`examples/cv/README.md`**: CV 데모 회로 카탈로그.
+
+### 단계 완료 시 동기 기록
+
+CV 단계(A1, A2, …) 또는 큰 설계 결정(예: "단일 Video + RAM 모드 MUX 패턴", "ShiftRegister 라인버퍼 채택")이 끝나는 순간 `docs/cv-hardware-plan.md`에 다음을 적는다:
+
+- **무엇을** 만들었는가 (회로 파일 경로)
+- **어떻게** 동작하는가 (구조 한 단락)
+- **왜** 그렇게 결정했는가 (대안과 비교, 트레이드오프)
+- **검증 결과** (테스트 통과, GUI 시각 검증 노트, 컴포넌트 수 등 정량 지표)
+
+나중에 떠올리려 하면 휘발됨. **그 자리에서** 적는다.
+
+### 데모 회로 JSON
+
+`examples/cv/video_*.json` 같은 데모 회로는 JSON 최상위 `_comment` 필드에 한 문단 요약(목적·사용법·핀 의미)을 둔다. JSON 스키마에는 영향 없고 파일 자체가 자기설명적이 됨.
+
+### 코드 주석은 여전히 최소
+
+코드 자체의 주석은 일반 원칙대로 최소(WHY가 비자명할 때만). WHAT은 잘 이름 붙인 식별자가 설명. 위 정책은 **외부 진입점 문서**에 대한 것이고 코드 주석을 늘리라는 뜻이 아님.
 
 ---
 
