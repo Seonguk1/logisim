@@ -89,6 +89,9 @@ public final class AttrsBuilder {
     if ("Video".equals(type)) {
       return buildVideoAttrs(nc, r);
     }
+    if ("ShiftRegister".equals(type)) {
+      return buildShiftRegisterAttrs(nc, r);
+    }
     if ("ROM".equals(type) || "RAM".equals(type)) {
       return buildMemoryAttrs(nc, r);
     }
@@ -201,6 +204,25 @@ public final class AttrsBuilder {
     setAttrByName(attrs, "width", String.valueOf(nc.colsOrDefault()));
     setAttrByName(attrs, "height", String.valueOf(nc.rowsOrDefault()));
     applyExtraAttrs(attrs, nc);
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * ShiftRegister: serial-only 모드 강제 (parallel=false). 5포트(IN/SH/CK/CLR/OUT)만
+   * 노출 → {@link PortSpec} 정적 등록 그대로 통함. 길이는 JSON {@code attrs.length="N"}
+   * (1..64, Logisim 강제), 데이터 폭은 {@code width}로 지정.
+   *
+   * <p>parallel-out 모드는 stage 수만큼 출력 포트가 생기는 동적 포트라 MVP 비범위.
+   * 사용자가 {@code attrs.parallel} 을 넘기든 말든 마지막에 강제 셋팅으로 차단.
+   */
+  private static AttrsAndFactory buildShiftRegisterAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("ShiftRegister");
+    AttributeSet attrs = factory.createAttributeSet();
+    attrs.setValue(StdAttr.WIDTH, BitWidth.create(nc.widthOrDefault()));
+    if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    applyExtraAttrs(attrs, nc);
+    // parallel=false 는 사용자 attrs 적용 뒤에 다시 강제 (override 차단).
+    setAttrByName(attrs, "parallel", "false");
     return new AttrsAndFactory(attrs, factory);
   }
 

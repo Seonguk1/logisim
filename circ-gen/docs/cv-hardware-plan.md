@@ -189,5 +189,6 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 3. [x] **이미지 변환 스크립트 v1** `examples/cv/img2mem.py` — PNG → grayscale → Logisim `v2.0 raw` 메모리 파일(.mem). 회로는 [`examples/cv/video_display.json`](../examples/cv/video_display.json)(ROM 비어있음) 하나로 고정, .mem만 Load Image로 갈아끼우면 임의 입력 가능. 순수 함수(quantize/pixels_to_mem)는 PIL 없이 단위 테스트로 검증(`test_img2mem.py`).
 4. [x] **A1 임계처리 완료** — `examples/cv/threshold_kernel.json`(Comparator unsigned + MUX) + `video_threshold_256x256.json` 파이프라인. `ThresholdKernelTest` 16/16 (unsigned 케이스 포함) 통과. dog.jpg + T 다이얼 시각 검증: T=3 디테일 보존, T=9 클린 실루엣, T=14 하이라이트만 — 교과서적 거동. T가 외부 Pin이라 라이브 시연 가능.
 5. [x] **SimulateMain 멀티비트 핀 확장 완료** — `setPin`이 핀 `StdAttr.WIDTH`로 폭 인식, `Value.createKnown` 사용. `MultibitPinTest` 16/16 (4비트 0..15 루프백) 통과. 1비트 회귀 깨끗(SimulateTest 8/8). A1 단위 테스트의 전제 인프라.
-6. [ ] **A2 박스 블러** — 3×3 평균. ShiftRegister 추가 필요(circ-gen). 라인버퍼 정석 패턴 등장.
-7. [ ] A3 Sobel — Multiplier·Absolute·MinMax 추가 + gradient magnitude.
+6. [x] **A2 박스 블러 완료** — `box_blur_kernel`(9픽셀 → 합 → /8 + sat clamp) SUBCIRCUIT + `video_blur_256x256.json` 파이프라인(515단 Register 체인을 foreach로). `BlurKernelTest` 10/10. dog.jpg에 부드러운 블러 시각 검증. **circ-gen ShiftRegister 추가는 결과적으로 불필요했음** — Register chain + foreach로 같은 효과.
+7. [x] **Placer 디폴트 = threshold 기반 auto-2D 격자** — 같은 (type, of) 그룹 멤버 ≥16이면 명시 `auto_layout:"2d"` 없이도 자동 격자 배치. 515 Register 체인이 일렬 → 23×23 격자로 압축돼 GUI 부하 해소. `LayoutDefaultTest`가 임계값 양쪽 동작 핀. ([`Placer.java`](../src/main/java/circgen/layout/Placer.java) `AUTO_2D_THRESHOLD`)
+8. [ ] A3 Sobel — Multiplier·Absolute·MinMax 추가 + gradient magnitude.

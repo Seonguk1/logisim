@@ -104,6 +104,18 @@ public final class PortSpec {
         Map.of("In", 0, "Sh", 1, "Out", 2),
         Set.of("Out")));
 
+    // Multiplier: A/B on west (data width), Out on east (low W bits), Cin on north
+    // (W-bit, NOT 1-bit — added to product), Cout on south (high W bits = overflow).
+    // Default mode = unsigned (Comparator.MODE_ATTR=UNSIGNED). attrs.mode="signed"로 변경 가능.
+    REGISTRY.put("Multiplier", new PortSpec(
+        Map.of("A", 0, "B", 1, "Out", 2, "Cin", 3, "Cout", 4),
+        Set.of("Out", "Cout"),
+        Map.of("A",    Direction.WEST,
+               "B",    Direction.WEST,
+               "Out",  Direction.EAST,
+               "Cin",  Direction.NORTH,
+               "Cout", Direction.SOUTH)));
+
     // Adder: A/B on west edge, S on east, but Cin/Cout poke out N/S of the body.
     REGISTRY.put("Adder", new PortSpec(
         Map.of("A", 0, "B", 1, "S", 2, "Cin", 3, "Cout", 4),
@@ -113,6 +125,14 @@ public final class PortSpec {
                "S",    Direction.EAST,
                "Cin",  Direction.NORTH,
                "Cout", Direction.SOUTH)));
+
+    // ShiftRegister: serial-only (parallel=false 강제, AttrsBuilder가 셋팅).
+    // 5포트 정적 매핑 — IN(데이터 in, width=W), SH(shift en, 1-bit), CK(clk, 1-bit),
+    // CLR(clear, 1-bit), OUT(데이터 out, width=W). Logisim 상수 IN=0, SH=1, CK=2,
+    // CLR=3, OUT=4 그대로 사용 (ShiftRegister.java). 길이는 attrs.length="N" (1..64).
+    REGISTRY.put("ShiftRegister", new PortSpec(
+        Map.of("IN", 0, "SH", 1, "CK", 2, "CLR", 3, "OUT", 4),
+        Set.of("OUT")));
 
     // Video (RGB framebuffer display): all 6 ports are inputs along the body's
     // bottom edge (south). Pin widths are attribute-driven (X/Y = ceil(log2 of

@@ -208,7 +208,8 @@ N을 받아 소인수분해 → threshold 이하 그리디 묶기로 계층 추�
 
 | 키 | 위치 | 효과 | 처리 |
 |---|---|---|---|
-| `"auto_layout":"2d"` | component | (type, of) 그룹별 K=⌈√N⌉ 격자 자동 배치 | `Placer.synthesizeAutoLayout` |
+| `"auto_layout":"2d"` | component | 작은 그룹도 강제 격자화 (디폴트 임계 미만일 때) | `Placer.synthesizeAutoLayout` |
+| **(자동)** 같은 (type, of) 그룹 ≥`AUTO_2D_THRESHOLD`(=16) | component | 명시 없이도 K=⌈√N⌉ 격자 자동 배치 (foreach 대량 생성 GUI 부하 자동 방지) | `Placer.synthesizeAutoLayout` |
 | `"attrs":{"clearpin":"true",...}` | RAM component | OE/Clr 등 확장 포트 활성 | `AttrsBuilder.applyExtraAttrs` |
 | `"group_size":K, "group_name":...` | foreach + template | 자동 SUBCIRCUIT 생성 + outer 분해 | `HierarchyExpander.preprocessCircuit` |
 

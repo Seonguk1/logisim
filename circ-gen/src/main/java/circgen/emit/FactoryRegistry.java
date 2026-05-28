@@ -43,11 +43,12 @@ public final class FactoryRegistry {
     bind("XNOR",   "XNOR Gate", gates);
     bind("BUFFER", "Buffer",    gates);
 
-    bind("DFF",      "D Flip-Flop", memory);
-    bind("Register", "Register",    memory);
-    bind("Counter",  "Counter",     memory);
-    bind("ROM",      "ROM",         memory);
-    bind("RAM",      "RAM",         memory);
+    bind("DFF",           "D Flip-Flop",    memory);
+    bind("Register",      "Register",       memory);
+    bind("Counter",       "Counter",        memory);
+    bind("ShiftRegister", "Shift Register", memory);
+    bind("ROM",           "ROM",            memory);
+    bind("RAM",           "RAM",            memory);
     bind("Clock",    "Clock",       wiring);
     bind("Constant", "Constant",    wiring);
     bind("Splitter", "Splitter",    wiring);
@@ -61,6 +62,7 @@ public final class FactoryRegistry {
     bind("Adder",      "Adder",      arith);
     bind("Comparator", "Comparator", arith);
     bind("Shifter",    "Shifter",    arith);
+    bind("Multiplier", "Multiplier", arith);
 
     ComponentFactory pin = lookup(wiring, "Pin");
     byType.put("PIN_IN", pin);

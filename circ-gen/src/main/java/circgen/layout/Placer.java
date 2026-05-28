@@ -57,6 +57,12 @@ public final class Placer {
    */
   public static final int LAYOUT_SPACING_X = 200;
   public static final int LAYOUT_SPACING_Y = 160;
+  /**
+   * 같은 (type, of) 그룹 멤버 수가 이 값 이상이면 명시적 {@code "auto_layout":"2d"}가
+   * 없어도 자동으로 2D 격자로 배치(GUI 부하 방지). 미만이면 토폴로지 컬럼 배치 유지
+   * (작은 회로의 데이터 흐름 가독성 유지).
+   */
+  public static final int AUTO_2D_THRESHOLD = 16;
 
   public record Placement(Map<String, Location> locations) {}
 
@@ -91,26 +97,57 @@ public final class Placer {
   }
 
   /**
-   * 업그레이드 A — auto_layout="2d" 노드에 (gx, gy) 좌표를 자동 합성.
+   * 업그레이드 A — (type, of) 그룹에 (gx, gy) 좌표를 자동 합성.
    *
-   * <p>(type, of) 별로 그룹화. 각 그룹은 K=⌈√N⌉ 격자에 배치 ({@code i % K, i / K}).
-   * 여러 그룹이 있으면 X 방향으로 나란히 (그룹 간 1셀 갭).
+   * <p>대상 선정 (둘 중 하나라도 만족):
+   * <ul>
+   *   <li>컴포넌트에 명시적 {@code "auto_layout":"2d"} (작은 그룹도 강제 격자화)</li>
+   *   <li>그 (type, of) 그룹 멤버 수가 {@link #AUTO_2D_THRESHOLD} 이상 (디폴트 자동 발동
+   *       — 큰 foreach 산물의 GUI 부하 자동 방지)</li>
+   * </ul>
    *
-   * <p>그룹 안에서의 순서는 회로 정의 순서 (foreach 확장 순서).
+   * <p>각 그룹은 K=⌈√N⌉ 격자에 배치 ({@code i % K, i / K}). 여러 그룹은 X 방향으로
+   * 나란히 (그룹 간 1셀 갭). 그룹 안 순서는 회로 정의 순서.
    *
-   * @return node id → [gx, gy] (auto_layout 노드만 포함). 명시적 {@code layout} hint와
-   *         겹치는 노드는 layout hint가 우선이므로 여기서 제외.
+   * @return node id → [gx, gy] (auto-layout 대상만). 명시적 {@code layout} hint
+   *         (x, y 좌표)가 있는 노드는 hint 우선이므로 여기서 제외.
    */
   private static Map<String, int[]> synthesizeAutoLayout(Netlist.Circuit circuit) {
-    // (type, of)별로 묶기 — 회로 정의 순서 보존
+    // 1. (type, of) 그룹 크기 카운트 (layout hint 보유 컴포넌트는 제외)
+    Map<String, Integer> sizeByKey = countGroupSizes(circuit);
+
+    // 2. 격자화 대상 컴포넌트 수집 — explicit-2d OR 임계값 이상
+    java.util.LinkedHashMap<String, List<Netlist.Component>> groups = collectGriddedGroups(circuit, sizeByKey);
+
+    // 3. 그룹마다 K×K 격자 좌표 부여, 그룹 간 X 오프셋 누적
+    return assignGridCoords(groups);
+  }
+
+  private static Map<String, Integer> countGroupSizes(Netlist.Circuit circuit) {
+    Map<String, Integer> sizeByKey = new HashMap<>();
+    for (Netlist.Component c : circuit.components()) {
+      if (hasExplicitLayout(c)) continue;
+      sizeByKey.merge(groupKey(c), 1, Integer::sum);
+    }
+    return sizeByKey;
+  }
+
+  private static java.util.LinkedHashMap<String, List<Netlist.Component>> collectGriddedGroups(
+      Netlist.Circuit circuit, Map<String, Integer> sizeByKey) {
     java.util.LinkedHashMap<String, List<Netlist.Component>> groups = new java.util.LinkedHashMap<>();
     for (Netlist.Component c : circuit.components()) {
-      if (!"2d".equals(c.autoLayout())) continue;
-      if (c.layout() != null && c.layout().containsKey("x") && c.layout().containsKey("y")) continue;
-      String key = c.type() + "::" + (c.of() == null ? "" : c.of());
+      if (hasExplicitLayout(c)) continue;
+      String key = groupKey(c);
+      boolean explicit2d = "2d".equals(c.autoLayout());
+      boolean autoBySize = sizeByKey.getOrDefault(key, 0) >= AUTO_2D_THRESHOLD;
+      if (!explicit2d && !autoBySize) continue;
       groups.computeIfAbsent(key, k -> new ArrayList<>()).add(c);
     }
+    return groups;
+  }
 
+  private static Map<String, int[]> assignGridCoords(
+      java.util.LinkedHashMap<String, List<Netlist.Component>> groups) {
     Map<String, int[]> result = new HashMap<>();
     int groupOffsetX = 0;
     for (List<Netlist.Component> group : groups.values()) {
@@ -119,9 +156,17 @@ public final class Placer {
       for (int i = 0; i < n; i++) {
         result.put(group.get(i).id(), new int[]{ groupOffsetX + (i % k), i / k });
       }
-      groupOffsetX += k + 1;  // 다음 그룹과의 X 갭
+      groupOffsetX += k + 1;
     }
     return result;
+  }
+
+  private static String groupKey(Netlist.Component c) {
+    return c.type() + "::" + (c.of() == null ? "" : c.of());
+  }
+
+  private static boolean hasExplicitLayout(Netlist.Component c) {
+    return c.layout() != null && c.layout().containsKey("x") && c.layout().containsKey("y");
   }
 
   /** 결과: (layouted 노드 리스트, non-layouted 노드 리스트). */

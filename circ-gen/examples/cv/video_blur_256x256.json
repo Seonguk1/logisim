@@ -1,0 +1,44 @@
+{
+  "name": "video_blur_256x256",
+  "main": "main",
+  "imports": ["./box_blur_kernel.json"],
+  "_comment": "A2 데모: 256x256 grayscale 이미지를 3x3 박스 블러로 부드럽게. ROM 픽셀 스트림이 515단(2W+3) Register 체인을 통과, 9개 탭(현재행/윗행/2윗행 각 3개)이 box_blur_kernel로 들어가 평균(/8 근사+saturation). 결과는 Counter 주소에 1행+2열 시프트되어 그려짐(라인버퍼 정석 패턴, 보정 안 함 — 시각상 미미). foreach로 515 Register 자동 생성.",
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+        {"id":"clk","type":"Clock","ports":{"Out":"tick"}},
+        {"id":"one","type":"Constant","value":1,"width":1,"ports":{"Out":"high"}},
+        {"id":"rstb","type":"Button","label":"RST","ports":{"Out":"rst"}},
+
+        {"id":"cnt","type":"Counter","width":16,"label":"AddrCnt",
+         "ports":{"Clk":"tick","Q":"addr","Reset":"rst","En":"high","UpDown":"high"}},
+        {"id":"sp_addr","type":"Splitter","width":16,
+         "ports":{"Combined":"addr","0":"vx","1":"vy"}},
+        {"id":"rom","type":"ROM","addr_bits":16,"data_bits":4,
+         "ports":{"A":"addr","D":"pix_raw"}},
+
+        {"id":"sr0","type":"Register","width":4,
+         "ports":{"D":"pix_raw","Q":"sr_q0","Clk":"tick","Reset":"rst","En":"high"}},
+
+        {"foreach":{"i":[1,515]},"template":{
+          "id":"sr{i}","type":"Register","width":4,
+          "ports":{"D":"sr_q{i-1}","Q":"sr_q{i}","Clk":"tick","Reset":"rst","En":"high"}
+        }},
+
+        {"id":"blur","type":"SUBCIRCUIT","of":"box_blur_kernel",
+         "ports":{
+           "p0":"sr_q514","p1":"sr_q513","p2":"sr_q512",
+           "p3":"sr_q258","p4":"sr_q257","p5":"sr_q256",
+           "p6":"sr_q2",  "p7":"sr_q1",  "p8":"sr_q0",
+           "pblur":"pix_blur"
+         }},
+
+        {"id":"vid","type":"Video","cols":256,"rows":256,
+         "attrs":{"color":"Grayscale (4 bit)"},
+         "ports":{"RST":"rst","CLK":"tick","WE":"high",
+                  "X":"vx","Y":"vy","DATA":"pix_blur"}}
+      ]
+    }
+  ]
+}

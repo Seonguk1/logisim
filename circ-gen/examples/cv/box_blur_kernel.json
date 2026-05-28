@@ -1,0 +1,50 @@
+{
+  "name": "box_blur_kernel",
+  "main": "box_blur_kernel",
+  "_comment": "A2 3x3 박스 블러 커널. 9개 4-bit 픽셀 → 합 → /8(shift right 3) → sat clamp 15 → 4-bit 출력. 8-bit zero-extension splitters + chain adders + Shifter + saturate MUX. /8 근사(/9 대신)라 약간 밝게 나오지만 한 쪽 끝(sum≥128)에서 클램프되어 4-bit 안에서 명확.",
+  "circuits": [
+    {
+      "name": "box_blur_kernel",
+      "io": {
+        "in":  ["p0","p1","p2","p3","p4","p5","p6","p7","p8"],
+        "out": ["pblur"],
+        "widths": {
+          "p0":4,"p1":4,"p2":4,"p3":4,"p4":4,
+          "p5":4,"p6":4,"p7":4,"p8":4,"pblur":4
+        }
+      },
+      "components": [
+        {"id":"k_zero1",  "type":"Constant", "value":0,  "width":1, "ports":{"Out":"zero1"}},
+        {"id":"k_zero4",  "type":"Constant", "value":0,  "width":4, "ports":{"Out":"zero4"}},
+        {"id":"k_three3", "type":"Constant", "value":3,  "width":3, "ports":{"Out":"three3"}},
+        {"id":"k_fif4",   "type":"Constant", "value":15, "width":4, "ports":{"Out":"fifteen4"}},
+
+        {"foreach": {"i": [0, 9]}, "template": {
+          "id":"ws{i}", "type":"Splitter", "width":8,
+          "ports":{"Combined":"p_8_{i}", "0":"p{i}", "1":"zero4"}
+        }},
+
+        {"id":"a0", "type":"Adder", "width":8,
+         "ports":{"A":"p_8_0","B":"p_8_1","Cin":"zero1","S":"acc1","Cout":"_co0"}},
+
+        {"foreach": {"i": [1, 8]}, "template": {
+          "id":"a{i}", "type":"Adder", "width":8,
+          "ports":{"A":"acc{i}", "B":"p_8_{i+1}", "Cin":"zero1",
+                   "S":"acc{i+1}", "Cout":"_co{i}"}
+        }},
+
+        {"id":"shr", "type":"Shifter", "width":8, "attrs":{"shift":"lr"},
+         "ports":{"In":"acc8", "Sh":"three3", "Out":"sum_shifted"}},
+
+        {"id":"sp_out", "type":"Splitter", "width":8,
+         "ports":{"Combined":"sum_shifted", "0":"result_low4", "1":"sat_check4"}},
+
+        {"id":"cmp_sat", "type":"Comparator", "width":4, "attrs":{"mode":"unsigned"},
+         "ports":{"A":"sat_check4", "B":"zero4", "GT":"sat", "EQ":"_eq", "LT":"_lt"}},
+
+        {"id":"mux", "type":"Multiplexer", "select_bits":1, "width":4,
+         "ports":{"Sel":"sat", "In0":"result_low4", "In1":"fifteen4", "Out":"pblur"}}
+      ]
+    }
+  ]
+}

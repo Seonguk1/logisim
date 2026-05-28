@@ -1,0 +1,19 @@
+{
+  "name": "multiplier_basic",
+  "main": "main",
+  "_comment": "Multiplier MVP 테스트 픽스처. 4-bit unsigned. A*B+Cin → Out(low4), Cout(high4). 정적 5포트 매핑.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["A", "B", "CIN"],
+        "out": ["OUT", "COUT"],
+        "widths": {"A": 4, "B": 4, "CIN": 4, "OUT": 4, "COUT": 4}
+      },
+      "components": [
+        {"id": "m", "type": "Multiplier", "width": 4,
+         "ports": {"A": "A", "B": "B", "Cin": "CIN", "Out": "OUT", "Cout": "COUT"}}
+      ]
+    }
+  ]
+}

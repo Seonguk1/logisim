@@ -1,0 +1,27 @@
+{
+  "name": "test_layout_chain16",
+  "main": "main",
+  "_comment": "Placer 기본 동작 검증 픽스처(임계값 이상). 16개 Register 체인 = (Register, null) 그룹 size 16 ≥ 16 → 명시적 auto_layout 없이도 auto-2D 격자 배치 발동 → 다수 Y값. 임계값 변경 후 동작 핀.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {"in": ["din"], "out": ["dout"], "widths": {"din": 4, "dout": 4}},
+      "components": [
+        {"id": "clk",  "type": "Clock",    "ports": {"Out": "tick"}},
+        {"id": "ken",  "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "en"}},
+        {"id": "krst", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "rst"}},
+
+        {"id": "r0", "type": "Register", "width": 4,
+         "ports": {"D": "din", "Q": "q0", "Clk": "tick", "Reset": "rst", "En": "en"}},
+
+        {"foreach": {"i": [1, 16]}, "template": {
+          "id": "r{i}", "type": "Register", "width": 4,
+          "ports": {"D": "q{i-1}", "Q": "q{i}", "Clk": "tick", "Reset": "rst", "En": "en"}
+        }},
+
+        {"id": "out_buf", "type": "BUFFER", "width": 4,
+         "in": ["q15"], "out": "dout"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "shift_register_basic",
+  "main": "main",
+  "_comment": "ShiftRegister MVP 테스트 픽스처. length=4, width=4, serial-only(parallel=false). 5포트(IN/SH/CK/CLR/OUT) 정적 매핑 + length attr만 길이 결정. 4 클럭 후 첫 입력값이 OUT에 등장 (직렬 시프트 정의).",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in":  ["IN", "SH", "CK", "CLR"],
+        "out": ["OUT"],
+        "widths": {"IN": 4, "OUT": 4}
+      },
+      "components": [
+        {"id": "sr", "type": "ShiftRegister", "width": 4,
+         "attrs": {"length": "4"},
+         "ports": {"IN": "IN", "SH": "SH", "CK": "CK", "CLR": "CLR", "OUT": "OUT"}}
+      ]
+    }
+  ]
+}

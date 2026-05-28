@@ -1,0 +1,23 @@
+{
+  "name": "test_layout_chain3",
+  "main": "main",
+  "_comment": "Placer 기본 동작 검증 픽스처(임계값 미만). 3개 Register 체인 = 같은 type 그룹 size 3 < 16 → auto-2D 발동 X, 토폴로지 컬럼 배치 유지 → 모든 Register 같은 Y.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {"in": ["din"], "out": ["dout"], "widths": {"din": 4, "dout": 4}},
+      "components": [
+        {"id": "clk",  "type": "Clock",    "ports": {"Out": "tick"}},
+        {"id": "ken",  "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "en"}},
+        {"id": "krst", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "rst"}},
+
+        {"id": "r0", "type": "Register", "width": 4,
+         "ports": {"D": "din", "Q": "q0", "Clk": "tick", "Reset": "rst", "En": "en"}},
+        {"id": "r1", "type": "Register", "width": 4,
+         "ports": {"D": "q0",  "Q": "q1", "Clk": "tick", "Reset": "rst", "En": "en"}},
+        {"id": "r2", "type": "Register", "width": 4,
+         "ports": {"D": "q1",  "Q": "dout", "Clk": "tick", "Reset": "rst", "En": "en"}}
+      ]
+    }
+  ]
+}
