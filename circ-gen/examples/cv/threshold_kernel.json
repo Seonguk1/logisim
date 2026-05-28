@@ -1,0 +1,23 @@
+{
+  "name": "threshold_kernel",
+  "main": "threshold_kernel",
+  "_comment": "A1 점 연산 — 임계처리 커널. 4-bit 픽셀 'pix'와 4-bit 임계값 'T'를 받아, pix > T면 15, 아니면 0 출력. Comparator(unsigned) + MUX. 단위 테스트 가능 + 256×256 파이프라인에서 SUBCIRCUIT으로 호출.",
+  "circuits": [
+    {
+      "name": "threshold_kernel",
+      "io": {
+        "in": ["pix", "T"], "out": ["out"],
+        "widths": {"pix": 4, "T": 4, "out": 4}
+      },
+      "components": [
+        {"id": "cmp", "type": "Comparator", "width": 4,
+         "attrs": {"mode": "unsigned"},
+         "ports": {"A": "pix", "B": "T", "GT": "gt", "EQ": "_eq", "LT": "_lt"}},
+        {"id": "k0",  "type": "Constant", "value": 0,  "width": 4, "ports": {"Out": "zero4"}},
+        {"id": "k15", "type": "Constant", "value": 15, "width": 4, "ports": {"Out": "fifteen4"}},
+        {"id": "mux", "type": "Multiplexer", "select_bits": 1, "width": 4,
+         "ports": {"Sel": "gt", "In0": "zero4", "In1": "fifteen4", "Out": "out"}}
+      ]
+    }
+  ]
+}

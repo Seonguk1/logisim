@@ -8,6 +8,7 @@ import circgen.netlist.Validator;
 import com.cburch.logisim.circuit.Circuit;
 import com.cburch.logisim.circuit.CircuitState;
 import com.cburch.logisim.comp.Component;
+import com.cburch.logisim.data.BitWidth;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.file.LogisimFile;
 import com.cburch.logisim.instance.Instance;
@@ -61,10 +62,15 @@ public final class SimulateMain {
     return new CircuitState(proj, circuit, null, Thread.currentThread());
   }
 
-  /** label로 식별된 1-bit Pin에 0/1 주입. */
+  /**
+   * label로 식별된 Pin에 정수 값 주입. 핀의 {@code StdAttr.WIDTH} 속성으로 비트폭을
+   * 읽어 {@link Value#createKnown(BitWidth, long)}로 채움 — 1비트 핀은 0/1, 4비트
+   * 핀은 0..15, 8비트는 0..255 등 폭에 맞게 동작. (이전엔 1비트 고정이었음.)
+   */
   public static void setPin(CircuitState state, String label, int value) {
     InstanceState pinState = findInputPinState(state, label);
-    Value driveValue = (value == 0) ? Value.FALSE : Value.TRUE;
+    BitWidth width = pinState.getAttributeValue(StdAttr.WIDTH);
+    Value driveValue = Value.createKnown(width, value);
     Pin.FACTORY.driveInputPin(pinState, driveValue);
     state.markComponentAsDirty(pinState.getInstance().getComponent());
   }

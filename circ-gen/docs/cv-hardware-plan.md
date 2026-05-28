@@ -155,12 +155,21 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 
 ## 7. 리스크 / 미해결 질문
 
-- **Video를 circ-gen으로 검증**: GUI에선 동작 확인 쉬우나, 자동 회귀 테스트는 SimulateMain 확장에 의존.
+- ~~**Video 디스플레이 사이즈**~~ — **검증 완료(2026-05-28).** 256×256에서 강아지 사진 즉시 스캔(204kHz auto-tick, 0.3초). 시각 품질 만족. 컴포넌트 수는 폭에 무관(circ-gen 부품은 attr만, 라인버퍼만 폭에 선형 — `foreach`로 자동). **시연/개발 모두 256×256 고정, 마지막 욕심나면 512로 점프(JSON 숫자 하나).**
 - **회로 규모**: Sobel·분류기는 컴포넌트 수가 큼. `foreach` 매크로 + SUBCIRCUIT 분리 + 파일 분리(`imports`) 필수 (CLAUDE.md 크기별 전략).
 - **signed 산술**: Comparator signed 고정, Adder/Subtractor 부호 처리 — 픽셀 폭 설계에 반영.
 - **ShiftRegister 포트 구조**: 정적/동적 판정 미확인.
 - **C의 학습**: 템플릿 매칭이면 학습 불필요. 퍼셉트론이면 가중치 학습(오프라인 Python) 필요 — 결정 보류.
 - **데모 환경**: 라이브 시연은 Logisim GUI(Clock 자동 틱). Tick Frequency·Counter RST 주의.
+
+## 7-bis. 개발 패턴 — 큰 파이프라인 + 작은 커널 단위 테스트
+
+256×256에선 65K 픽셀의 기대출력을 손으로 못 씀 → 다음 컨벤션:
+
+- **CV 연산 = SUBCIRCUIT 커널**: 한 픽셀(또는 한 윈도우) 입력→출력 단위. 예: `threshold_kernel`(픽셀+임계→0/15), `sobel_kernel`(9픽셀→그래디언트).
+- **커널은 단위 테스트** — 손계산 입력 몇 개로 `SimulateMain` 사용해 검증. (`SimulateMain` 멀티비트 핀 확장 필요 — 백로그 #5.)
+- **256×256 파이프라인**은 그 커널을 호출 (라인버퍼+스캔+Video). 시각 검증.
+- 마지막에 폭 키울 때 커널은 손 안 댐 — 파이프라인 폭만.
 
 ---
 
@@ -178,5 +187,7 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 1. [x] **Video를 circ-gen에 추가** — FactoryRegistry + PortSpec(6포트 고정, Wirer는 기존 경로 재사용) + AttrsBuilder(cols/rows→해상도, attrs.color→bpp). 테스트 `examples/video_smoke.json`(빌드 통과). 해상도/핀폭 자동 계산 확인.
 2. [x] **A0 회로** `examples/video_gradient.json`: 8×8 그라데이션 ROM → Counter 래스터 스캔 → Video. Logisim GUI에서 그라데이션 표시 시각 검증 완료.
 3. [x] **이미지 변환 스크립트 v1** `examples/cv/img2mem.py` — PNG → grayscale → Logisim `v2.0 raw` 메모리 파일(.mem). 회로는 [`examples/cv/video_display.json`](../examples/cv/video_display.json)(ROM 비어있음) 하나로 고정, .mem만 Load Image로 갈아끼우면 임의 입력 가능. 순수 함수(quantize/pixels_to_mem)는 PIL 없이 단위 테스트로 검증(`test_img2mem.py`).
-4. [ ] A1 점 연산(밝기 반전/임계) + 첫 Python 레퍼런스 검증.
-5. [ ] (병행) SimulateMain 확장 설계 — 멀티비트 + 틱루프.
+4. [x] **A1 임계처리 완료** — `examples/cv/threshold_kernel.json`(Comparator unsigned + MUX) + `video_threshold_256x256.json` 파이프라인. `ThresholdKernelTest` 16/16 (unsigned 케이스 포함) 통과. dog.jpg + T 다이얼 시각 검증: T=3 디테일 보존, T=9 클린 실루엣, T=14 하이라이트만 — 교과서적 거동. T가 외부 Pin이라 라이브 시연 가능.
+5. [x] **SimulateMain 멀티비트 핀 확장 완료** — `setPin`이 핀 `StdAttr.WIDTH`로 폭 인식, `Value.createKnown` 사용. `MultibitPinTest` 16/16 (4비트 0..15 루프백) 통과. 1비트 회귀 깨끗(SimulateTest 8/8). A1 단위 테스트의 전제 인프라.
+6. [ ] **A2 박스 블러** — 3×3 평균. ShiftRegister 추가 필요(circ-gen). 라인버퍼 정석 패턴 등장.
+7. [ ] A3 Sobel — Multiplier·Absolute·MinMax 추가 + gradient magnitude.

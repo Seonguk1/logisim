@@ -1,0 +1,34 @@
+{
+  "name": "video_threshold_256x256",
+  "main": "main",
+  "imports": ["./threshold_kernel.json"],
+  "_comment": "A1 데모: 256×256 grayscale 이미지 → threshold_kernel (pix>T?15:0) → Video. T는 외부 Pin이라 시뮬 중 우클릭으로 0..15 다이얼 가능. ROM은 비어있으니 사진 .mem을 Load Image로 넣고, T를 돌리면 실루엣이 변함. 라이브 임계처리 시연.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {"in": ["T"], "widths": {"T": 4}},
+      "components": [
+        {"id": "clk", "type": "Clock", "ports": {"Out": "tick"}},
+        {"id": "one", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "high"}},
+        {"id": "rstb", "type": "Button", "label": "RST", "ports": {"Out": "rst"}},
+
+        {"id": "cnt", "type": "Counter", "width": 16, "label": "AddrCnt",
+         "ports": {"Clk": "tick", "Q": "addr", "Reset": "rst", "En": "high", "UpDown": "high"}},
+
+        {"id": "sp", "type": "Splitter", "width": 16,
+         "ports": {"Combined": "addr", "0": "vx", "1": "vy"}},
+
+        {"id": "rom", "type": "ROM", "addr_bits": 16, "data_bits": 4,
+         "ports": {"A": "addr", "D": "pix_raw"}},
+
+        {"id": "thr", "type": "SUBCIRCUIT", "of": "threshold_kernel",
+         "ports": {"pix": "pix_raw", "T": "T", "out": "pix_thr"}},
+
+        {"id": "vid", "type": "Video", "cols": 256, "rows": 256,
+         "attrs": {"color": "Grayscale (4 bit)"},
+         "ports": {"RST": "rst", "CLK": "tick", "WE": "high",
+                   "X": "vx", "Y": "vy", "DATA": "pix_thr"}}
+      ]
+    }
+  ]
+}

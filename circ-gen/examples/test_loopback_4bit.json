@@ -1,0 +1,14 @@
+{
+  "name": "loopback_4bit",
+  "main": "main",
+  "_comment": "SimulateMain 멀티비트 핀 확장 테스트 픽스처. 4-bit X → Buffer → 4-bit Y. setPin(X, value) → propagate → readPin(Y)가 value 그대로 돌려주는지 확인.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {"in": ["X"], "out": ["Y"], "widths": {"X": 4, "Y": 4}},
+      "components": [
+        {"id": "b1", "type": "BUFFER", "width": 4, "in": ["X"], "out": "Y"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "video_display_256x256",
+  "main": "main",
+  "_comment": "256x256 grayscale-4bit 디스플레이 (사이즈 상한 검증용). 8x8 회로의 숫자만 바뀜: Counter width 6→16, Splitter width 6→16, ROM addr_bits 6→16, Video cols/rows 8→256. ROM 비어있음 — Load Image로 .mem 로드. 스캔 시간 ~16s @ 4kHz tick.",
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+        {"id": "clk", "type": "Clock", "ports": {"Out": "tick"}},
+        {"id": "one", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "high"}},
+        {"id": "rstb", "type": "Button", "label": "RST", "ports": {"Out": "rst"}},
+
+        {"id": "cnt", "type": "Counter", "width": 16, "label": "AddrCnt",
+         "ports": {"Clk": "tick", "Q": "addr", "Reset": "rst", "En": "high", "UpDown": "high"}},
+
+        {"id": "sp", "type": "Splitter", "width": 16,
+         "ports": {"Combined": "addr", "0": "vx", "1": "vy"}},
+
+        {"id": "rom", "type": "ROM", "addr_bits": 16, "data_bits": 4,
+         "ports": {"A": "addr", "D": "pix"}},
+
+        {"id": "vid", "type": "Video", "cols": 256, "rows": 256,
+         "attrs": {"color": "Grayscale (4 bit)"},
+         "ports": {"RST": "rst", "CLK": "tick", "WE": "high",
+                   "X": "vx", "Y": "vy", "DATA": "pix"}}
+      ]
+    }
+  ]
+}
