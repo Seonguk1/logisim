@@ -200,7 +200,7 @@ Splitter는 양방향 부품. Validator의 두 패스 처리로 진짜 driver(Co
 **플렉서**: `Multiplexer`, `Decoder`  
 **메모리**: `ROM`, `RAM`  
 **배선**: `Splitter`, `Constant`, `Clock`  
-**I/O**: `Button`, `LED`, `DotMatrix`, `HexDigit`  
+**I/O**: `Button`, `LED`, `DotMatrix`, `HexDigit`, `Video` (RGB 프레임버퍼)  
 **구조**: `SUBCIRCUIT`
 
 새 부품 추가는 [src/main/java/circgen/emit/FactoryRegistry.java](src/main/java/circgen/emit/FactoryRegistry.java) + [PortSpec.java](src/main/java/circgen/emit/PortSpec.java) 두 곳. 정적 포트면 두 줄이면 끝, 동적 포트(ROM/RAM 같은)면 Emitter에 dedicated wire 함수 + Validator 분기 필요.

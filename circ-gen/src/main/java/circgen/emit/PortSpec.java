@@ -113,6 +113,15 @@ public final class PortSpec {
                "S",    Direction.EAST,
                "Cin",  Direction.NORTH,
                "Cout", Direction.SOUTH)));
+
+    // Video (RGB framebuffer display): all 6 ports are inputs along the body's
+    // bottom edge (south). Pin widths are attribute-driven (X/Y = ceil(log2 of
+    // resolution), DATA = color bpp) — set in AttrsBuilder, not here.
+    REGISTRY.put("Video", new PortSpec(
+        Map.of("RST", 0, "CLK", 1, "WE", 2, "X", 3, "Y", 4, "DATA", 5),
+        Set.of(),
+        Map.of("RST", Direction.SOUTH, "CLK", Direction.SOUTH, "WE", Direction.SOUTH,
+               "X",   Direction.SOUTH, "Y",   Direction.SOUTH, "DATA", Direction.SOUTH)));
   }
 
   public static PortSpec get(String type)     { return REGISTRY.get(type); }

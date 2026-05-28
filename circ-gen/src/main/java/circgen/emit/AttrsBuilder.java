@@ -86,6 +86,9 @@ public final class AttrsBuilder {
     if ("DotMatrix".equals(type)) {
       return buildDotMatrixAttrs(nc, r);
     }
+    if ("Video".equals(type)) {
+      return buildVideoAttrs(nc, r);
+    }
     if ("ROM".equals(type) || "RAM".equals(type)) {
       return buildMemoryAttrs(nc, r);
     }
@@ -183,6 +186,21 @@ public final class AttrsBuilder {
     // ATTR_INPUT_TYPE is package-private in DotMatrixBase; look it up by name.
     setAttrByName(attrs, "inputtype", nc.inputTypeOrDefault());
     if (nc.label() != null) attrs.setValue(StdAttr.LABEL, nc.label());
+    return new AttrsAndFactory(attrs, factory);
+  }
+
+  /**
+   * Video (RGB framebuffer): 해상도 = cols×rows 픽셀로 셋업. X/Y pin 폭은 Video가
+   * ceil(log2(width/height))로, DATA pin 폭은 color 모드의 bpp로 생성 시 자동 계산
+   * (constructor의 configureComponent). color 등 추가 attr는 JSON {@code attrs}로.
+   * (VideoAttributes는 StdAttr.LABEL을 지원하지 않으므로 label 미설정.)
+   */
+  private static AttrsAndFactory buildVideoAttrs(Netlist.Component nc, FactoryRegistry r) {
+    ComponentFactory factory = r.get("Video");
+    AttributeSet attrs = factory.createAttributeSet();
+    setAttrByName(attrs, "width", String.valueOf(nc.colsOrDefault()));
+    setAttrByName(attrs, "height", String.valueOf(nc.rowsOrDefault()));
+    applyExtraAttrs(attrs, nc);
     return new AttrsAndFactory(attrs, factory);
   }
 

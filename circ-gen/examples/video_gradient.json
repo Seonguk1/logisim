@@ -1,0 +1,37 @@
+{
+  "name": "video_gradient",
+  "main": "main",
+  "_comment": "A0 demo: 8x8 grayscale gradient image in ROM, raster-scanned into the RGB Video framebuffer. Open in Logisim, raise Tick Frequency, press RST once, then run — the diagonal gradient fills the display pixel by pixel. Proves the image-in-ROM -> scan -> Video-display pipeline with zero CV op yet.",
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+        {"id": "clk", "type": "Clock", "ports": {"Out": "tick"}},
+        {"id": "one", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "high"}},
+        {"id": "rstb", "type": "Button", "label": "RST", "ports": {"Out": "rst"}},
+
+        {"id": "cnt", "type": "Counter", "width": 6, "label": "AddrCnt",
+         "ports": {"Clk": "tick", "Q": "addr", "Reset": "rst", "En": "high", "UpDown": "high"}},
+
+        {"id": "sp", "type": "Splitter", "width": 6,
+         "ports": {"Combined": "addr", "0": "vx", "1": "vy"}},
+
+        {"id": "rom", "type": "ROM", "addr_bits": 6, "data_bits": 4,
+         "contents": [0,1,2,3,4,5,6,7,
+                      1,2,3,4,5,6,7,8,
+                      2,3,4,5,6,7,8,9,
+                      3,4,5,6,7,8,9,10,
+                      4,5,6,7,8,9,10,11,
+                      5,6,7,8,9,10,11,12,
+                      6,7,8,9,10,11,12,13,
+                      7,8,9,10,11,12,13,14],
+         "ports": {"A": "addr", "D": "pix"}},
+
+        {"id": "vid", "type": "Video", "cols": 8, "rows": 8,
+         "attrs": {"color": "Grayscale (4 bit)"},
+         "ports": {"RST": "rst", "CLK": "tick", "WE": "high",
+                   "X": "vx", "Y": "vy", "DATA": "pix"}}
+      ]
+    }
+  ]
+}

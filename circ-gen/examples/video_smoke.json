@@ -1,0 +1,19 @@
+{
+  "name": "video_smoke",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": ["rst", "clk", "we", "x", "y", "data"],
+        "widths": {"rst": 1, "clk": 1, "we": 1, "x": 3, "y": 3, "data": 4}
+      },
+      "components": [
+        {"id": "vid", "type": "Video", "cols": 8, "rows": 8,
+         "attrs": {"color": "Grayscale (4 bit)"},
+         "ports": {"RST": "rst", "CLK": "clk", "WE": "we",
+                   "X": "x", "Y": "y", "DATA": "data"}}
+      ]
+    }
+  ]
+}

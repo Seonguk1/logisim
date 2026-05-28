@@ -137,7 +137,7 @@ java -cp "build/classes;vendor/logisim-evolution/build/libs/logisim-evolution-4.
 **플렉서**: `Multiplexer`, `Decoder`
 **메모리**: `ROM` (내용 JSON에 inline), `RAM`
 **배선**: `Splitter`, `Constant`, `Clock`
-**I/O**: `Button`, `LED`, `DotMatrix`, `HexDigit` (4-bit → 0~F 자동 디코딩)
+**I/O**: `Button`, `LED`, `DotMatrix`, `HexDigit` (4-bit → 0~F 자동 디코딩), `Video` (RGB 프레임버퍼 디스플레이)
 **구조**: `SUBCIRCUIT` (다른 회로 인스턴스, 중첩 가능)
 
 각 부품의 정확한 포트 매핑은 [`docs/netlist-schema.md`](docs/netlist-schema.md) 참조.

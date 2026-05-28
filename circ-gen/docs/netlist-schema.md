@@ -230,6 +230,7 @@ Counter `attrs.max`: 16진수 또는 10진수 정수 문자열로 modulo 상한 
 | `LED` | — | `In` (1-bit) |
 | `DotMatrix` | `cols`, `rows`, `input_type` | 모드에 따라 다름 |
 | `HexDigit` | — | `Hex` (4-bit), `DecPoint` (1-bit) |
+| `Video` | `cols`, `rows` | `RST`, `CLK`, `WE`, `X`, `Y`, `DATA` (전부 입력) |
 
 `HexDigit`: 4-bit 값 → 0~9, A~F 16진수 자동 디코딩. 10진수만 표시하려면 입력값을 0~9로 제한 (예: Counter `attrs.max=9`).
 
@@ -249,6 +250,23 @@ DotMatrix 포트:
    "Row4":"r4", "Row5":"r5", "Row6":"r6", "Row7":"r7"
  }}
 ```
+
+#### Video (RGB 프레임버퍼 디스플레이)
+
+쓰기 가능한 프레임버퍼. `(X, Y)` 좌표에 `DATA`(색)를 `WE=1` + `CLK` 상승엣지에 기록. 그레이스케일/컬러 이미지를 회로가 그려서 띄울 때 사용 (DotMatrix는 셀당 1비트, Video는 멀티비트 픽셀).
+
+- `cols`/`rows`: 해상도(픽셀 가로/세로). **X 폭 = ⌈log2(cols)⌉, Y 폭 = ⌈log2(rows)⌉ 자동 계산.**
+- `attrs.color`: 컬러 모드 → `DATA` 폭(bpp) 결정. 예: `"Grayscale (4 bit)"`(4비트), `"888 RGB (24 bit)"`(24비트, 기본). 다른 값은 Logisim RGB Video의 color 옵션 문자열 그대로.
+- 포트는 전부 입력: `RST`(1), `CLK`(1), `WE`(1), `X`, `Y`, `DATA`.
+
+```json
+{"id":"vid", "type":"Video", "cols":8, "rows":8,
+ "attrs":{"color":"Grayscale (4 bit)"},
+ "ports":{"RST":"rst", "CLK":"tick", "WE":"high",
+          "X":"vx", "Y":"vy", "DATA":"pix"}}
+```
+
+전체 예: [`examples/video_gradient.json`](../examples/video_gradient.json) (ROM 이미지 → Counter 래스터 스캔 → Video).
 
 ### 구조
 

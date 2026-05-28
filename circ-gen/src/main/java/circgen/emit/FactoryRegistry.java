@@ -57,6 +57,7 @@ public final class FactoryRegistry {
     bind("Button",    "Button",     io);
     bind("DotMatrix", "DotMatrix",  io);
     bind("HexDigit",  "Hex Digit Display", io);
+    bind("Video",     "RGB Video",  io);
     bind("Adder",      "Adder",      arith);
     bind("Comparator", "Comparator", arith);
     bind("Shifter",    "Shifter",    arith);
