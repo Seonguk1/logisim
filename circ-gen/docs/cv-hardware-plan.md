@@ -186,6 +186,12 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **쓰기루프**: [`d_phase1.json`](../examples/cv/d_phase1.json)(`hough_ref.py --phase1` 생성) — ROM(이미지)→정렬 line_buffer→`sobel_kernel`→임계(>T)→edge_RAM. ★**write_addr=scan−중심지연(W+2=10)**, write_en=(scan≥10). run=1 스캔으로 엣지 굽고 rb=1·rb_addr로 readback. [`D_Phase1Test`](../src/main/java/circgen/D_Phase1Test.java) **PASS** — 8×8 수직엣지 내부 36픽셀 == numpy Sobel+임계(x=3,4 열 검출). 회귀 8/8.
 - **남은 것 (시연 마감)**: 페이즈 자동 FSM(EDGE→VOTE→SCAN)으로 PHASE1+D3b+D4b를 단일 회로로 연결, **D5**(dual Video 좌 엣지맵/우 누적공간 핫스팟) = 시연 영상.
 
+#### 페이즈 FSM 완료 (2026-05-30) — 자동 전환 컨트롤러
+
+- **산출물**: [`examples/cv/phase_fsm.json`](../examples/cv/phase_fsm.json) — phase Counter(2bit,max3) En=advance, advance=done_mux(Sel=phase: In0=edge_done/In1=vote_done/In2=scan_done/In3=0). EDGE(0)→VOTE(1)→SCAN(2)→DONE(3). [`PhaseFsmTest`](../src/main/java/circgen/PhaseFsmTest.java) **PASS** — 순서 전환 / done 없으면 비조기 / DONE 정지(In3=0). 회귀 9/9.
+- ★Validator가 트랩 #4(Counter label "Phase" ↔ Pin "phase" 충돌) 자동 검출 → "PhaseCnt"로 회피.
+- **남은 것 = 대형 조립 + 시각화**: (1) phase_fsm로 PHASE1+VOTE+SCAN을 단일 회로 연결(공유 edge_RAM/acc_RAM phase별 mux, ~50 컴포넌트 — CLAUDE.md 대형회로 typo 주의). (2) **D5** dual Video — Logisim GUI 시각 검증 중심(단위테스트 비중심).
+
 ---
 
 ## 4. circ-gen 확장 백로그
