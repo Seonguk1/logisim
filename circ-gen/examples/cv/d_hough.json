@@ -1,0 +1,880 @@
+{
+  "name": "d_hough",
+  "main": "main",
+  "imports": [
+    "./line_buffer_aligned_4b.json",
+    "./sobel_kernel.json",
+    "./rho_datapath.json"
+  ],
+  "_comment": "Stage D 완성 — 3페이즈 image→Hough 직선검출 단일 회로. EDGE(ROM→sobel→edge_RAM) → VOTE(interior 게이트 투표→acc_RAM) → SCAN(acc 스캔 argmax→max_addr 분해 det_theta/det_rho). phase_fsm 자동 전환. 8×8 T=3. hough_ref.py --full 생성. FullHoughTest로 검출(θ,ρ) 대조.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": [
+          "tick",
+          "rst",
+          "rb",
+          "rb_addr"
+        ],
+        "out": [
+          "phase",
+          "dout",
+          "det_theta",
+          "det_rho",
+          "max_val"
+        ],
+        "widths": {
+          "tick": 1,
+          "rst": 1,
+          "rb": 1,
+          "rb_addr": 20,
+          "phase": 2,
+          "dout": 8,
+          "det_theta": 10,
+          "det_rho": 10,
+          "max_val": 8
+        }
+      },
+      "components": [
+        {
+          "id": "high",
+          "type": "Constant",
+          "value": 1,
+          "width": 1,
+          "ports": {
+            "Out": "high"
+          }
+        },
+        {
+          "id": "low1",
+          "type": "Constant",
+          "value": 0,
+          "width": 1,
+          "ports": {
+            "Out": "low1"
+          }
+        },
+        {
+          "id": "one8",
+          "type": "Constant",
+          "value": 1,
+          "width": 8,
+          "ports": {
+            "Out": "one8"
+          }
+        },
+        {
+          "id": "tconst",
+          "type": "Constant",
+          "value": 3,
+          "width": 4,
+          "ports": {
+            "Out": "tval"
+          }
+        },
+        {
+          "id": "cd",
+          "type": "Constant",
+          "value": 10,
+          "width": 7,
+          "ports": {
+            "Out": "cdval"
+          }
+        },
+        {
+          "id": "c9",
+          "type": "Constant",
+          "value": 9,
+          "width": 7,
+          "ports": {
+            "Out": "c9"
+          }
+        },
+        {
+          "id": "x0",
+          "type": "Constant",
+          "value": 0,
+          "width": 3,
+          "ports": {
+            "Out": "x0"
+          }
+        },
+        {
+          "id": "x7",
+          "type": "Constant",
+          "value": 7,
+          "width": 3,
+          "ports": {
+            "Out": "x7"
+          }
+        },
+        {
+          "id": "ph",
+          "type": "Counter",
+          "width": 2,
+          "attrs": {
+            "max": "3"
+          },
+          "label": "PhaseCnt",
+          "ports": {
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "advance",
+            "UpDown": "high",
+            "Q": "phase",
+            "Carry": "_pc"
+          }
+        },
+        {
+          "id": "phdec",
+          "type": "Decoder",
+          "select_bits": 2,
+          "ports": {
+            "Sel": "phase",
+            "Out0": "ph_edge",
+            "Out1": "ph_vote",
+            "Out2": "ph_scan",
+            "Out3": "ph_done"
+          }
+        },
+        {
+          "id": "dmux",
+          "type": "Multiplexer",
+          "select_bits": 2,
+          "width": 1,
+          "ports": {
+            "Sel": "phase",
+            "In0": "edge_done",
+            "In1": "vote_done",
+            "In2": "scan_done",
+            "In3": "low1",
+            "Out": "advance"
+          }
+        },
+        {
+          "id": "escan",
+          "type": "Counter",
+          "width": 7,
+          "attrs": {
+            "max": "73"
+          },
+          "label": "EScan",
+          "ports": {
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "ph_edge",
+            "UpDown": "high",
+            "Q": "escan",
+            "Carry": "edge_done"
+          }
+        },
+        {
+          "id": "rom",
+          "type": "ROM",
+          "addr_bits": 7,
+          "data_bits": 4,
+          "contents": [
+            2,
+            2,
+            2,
+            2,
+            13,
+            13,
+            13,
+            13,
+            2,
+            2,
+            2,
+            2,
+            13,
+            13,
+            13,
+            13,
+            2,
+            2,
+            2,
+            2,
+            13,
+            13,
+            13,
+            13,
+            2,
+            2,
+            2,
+            2,
+            13,
+            13,
+            13,
+            13,
+            2,
+            2,
+            2,
+            2,
+            13,
+            13,
+            13,
+            13,
+            2,
+            2,
+            2,
+            2,
+            13,
+            13,
+            13,
+            13,
+            2,
+            2,
+            2,
+            2,
+            13,
+            13,
+            13,
+            13,
+            2,
+            2,
+            2,
+            2,
+            13,
+            13,
+            13,
+            13,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ports": {
+            "A": "escan",
+            "D": "pix_raw"
+          }
+        },
+        {
+          "id": "lb",
+          "type": "SUBCIRCUIT",
+          "of": "line_buffer_aligned_4b",
+          "ports": {
+            "pix": "pix_raw",
+            "tick": "tick",
+            "rst": "rst",
+            "en": "ph_edge",
+            "t0": "t0",
+            "t1": "t1",
+            "t2": "t2",
+            "t3": "t3",
+            "t4": "t4",
+            "t5": "t5",
+            "t6": "t6",
+            "t7": "t7",
+            "t8": "t8"
+          }
+        },
+        {
+          "id": "sob",
+          "type": "SUBCIRCUIT",
+          "of": "sobel_kernel",
+          "ports": {
+            "p0": "t8",
+            "p1": "t7",
+            "p2": "t6",
+            "p3": "t5",
+            "p4": "t4",
+            "p5": "t3",
+            "p6": "t2",
+            "p7": "t1",
+            "p8": "t0",
+            "out": "sob_out"
+          }
+        },
+        {
+          "id": "cmpT",
+          "type": "Comparator",
+          "width": 4,
+          "attrs": {
+            "mode": "unsigned"
+          },
+          "ports": {
+            "A": "sob_out",
+            "B": "tval",
+            "GT": "edge_bin"
+          }
+        },
+        {
+          "id": "subwa",
+          "type": "Subtractor",
+          "width": 7,
+          "ports": {
+            "A": "escan",
+            "B": "cdval",
+            "Out": "write_addr",
+            "Bin": "low1"
+          }
+        },
+        {
+          "id": "cmpge",
+          "type": "Comparator",
+          "width": 7,
+          "attrs": {
+            "mode": "unsigned"
+          },
+          "ports": {
+            "A": "escan",
+            "B": "c9",
+            "GT": "escan_ge"
+          }
+        },
+        {
+          "id": "ewe",
+          "type": "AND",
+          "inputs": 2,
+          "in": [
+            "escan_ge",
+            "ph_edge"
+          ],
+          "out": "edge_we"
+        },
+        {
+          "id": "vpix",
+          "type": "Counter",
+          "width": 6,
+          "attrs": {
+            "max": "63"
+          },
+          "label": "VPix",
+          "ports": {
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "pix_adv",
+            "UpDown": "high",
+            "Q": "vote_pix",
+            "Carry": "vote_done"
+          }
+        },
+        {
+          "id": "vpix7",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "6",
+            "out_width": "7",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "vote_pix",
+            "Out": "vote_pix7"
+          }
+        },
+        {
+          "id": "eaddr_mux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 7,
+          "ports": {
+            "Sel": "ph_vote",
+            "In0": "write_addr",
+            "In1": "vote_pix7",
+            "Out": "edge_addr"
+          }
+        },
+        {
+          "id": "edge_ram",
+          "type": "RAM",
+          "addr_bits": 7,
+          "data_bits": 1,
+          "attrs": {
+            "asyncread": "true"
+          },
+          "ports": {
+            "A": "edge_addr",
+            "Din": "edge_bin",
+            "Dout": "is_edge_raw",
+            "W": "edge_we",
+            "Clk": "tick"
+          }
+        },
+        {
+          "id": "sp_vpix",
+          "type": "Splitter",
+          "width": 6,
+          "ports": {
+            "Combined": "vote_pix",
+            "0": "vx",
+            "1": "vy"
+          }
+        },
+        {
+          "id": "cx_gt0",
+          "type": "Comparator",
+          "width": 3,
+          "attrs": {
+            "mode": "unsigned"
+          },
+          "ports": {
+            "A": "vx",
+            "B": "x0",
+            "GT": "vx_pos"
+          }
+        },
+        {
+          "id": "cx_lt7",
+          "type": "Comparator",
+          "width": 3,
+          "attrs": {
+            "mode": "unsigned"
+          },
+          "ports": {
+            "A": "vx",
+            "B": "x7",
+            "LT": "vx_lo"
+          }
+        },
+        {
+          "id": "cy_gt0",
+          "type": "Comparator",
+          "width": 3,
+          "attrs": {
+            "mode": "unsigned"
+          },
+          "ports": {
+            "A": "vy",
+            "B": "x0",
+            "GT": "vy_pos"
+          }
+        },
+        {
+          "id": "cy_lt7",
+          "type": "Comparator",
+          "width": 3,
+          "attrs": {
+            "mode": "unsigned"
+          },
+          "ports": {
+            "A": "vy",
+            "B": "x7",
+            "LT": "vy_lo"
+          }
+        },
+        {
+          "id": "ix",
+          "type": "AND",
+          "inputs": 2,
+          "in": [
+            "vx_pos",
+            "vx_lo"
+          ],
+          "out": "x_in"
+        },
+        {
+          "id": "iy",
+          "type": "AND",
+          "inputs": 2,
+          "in": [
+            "vy_pos",
+            "vy_lo"
+          ],
+          "out": "y_in"
+        },
+        {
+          "id": "inter",
+          "type": "AND",
+          "inputs": 2,
+          "in": [
+            "x_in",
+            "y_in"
+          ],
+          "out": "interior"
+        },
+        {
+          "id": "isedge",
+          "type": "AND",
+          "inputs": 3,
+          "in": [
+            "is_edge_raw",
+            "interior",
+            "ph_vote"
+          ],
+          "out": "is_edge"
+        },
+        {
+          "id": "n_edge",
+          "type": "NOT",
+          "in": [
+            "is_edge"
+          ],
+          "out": "not_edge"
+        },
+        {
+          "id": "threset",
+          "type": "OR",
+          "inputs": 2,
+          "in": [
+            "rst",
+            "not_edge"
+          ],
+          "out": "th_reset"
+        },
+        {
+          "id": "eandc",
+          "type": "AND",
+          "inputs": 2,
+          "in": [
+            "is_edge",
+            "th_carry"
+          ],
+          "out": "edge_carry"
+        },
+        {
+          "id": "padvpre",
+          "type": "OR",
+          "inputs": 2,
+          "in": [
+            "not_edge",
+            "edge_carry"
+          ],
+          "out": "pix_adv_pre"
+        },
+        {
+          "id": "padv",
+          "type": "AND",
+          "inputs": 2,
+          "in": [
+            "pix_adv_pre",
+            "ph_vote"
+          ],
+          "out": "pix_adv"
+        },
+        {
+          "id": "thv",
+          "type": "Counter",
+          "width": 8,
+          "attrs": {
+            "max": "179"
+          },
+          "label": "ThV",
+          "ports": {
+            "Clk": "tick",
+            "Reset": "th_reset",
+            "En": "is_edge",
+            "UpDown": "high",
+            "Q": "theta_v",
+            "Carry": "th_carry"
+          }
+        },
+        {
+          "id": "ex7",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "3",
+            "out_width": "7",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "vx",
+            "Out": "exv"
+          }
+        },
+        {
+          "id": "ey7",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "3",
+            "out_width": "7",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "vy",
+            "Out": "eyv"
+          }
+        },
+        {
+          "id": "rho",
+          "type": "SUBCIRCUIT",
+          "of": "rho_datapath",
+          "ports": {
+            "ex": "exv",
+            "ey": "eyv",
+            "theta": "theta_v",
+            "rho_idx": "rho_idx"
+          }
+        },
+        {
+          "id": "extth",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "10",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "theta_v",
+            "Out": "theta_hi"
+          }
+        },
+        {
+          "id": "spaddr",
+          "type": "Splitter",
+          "width": 20,
+          "ports": {
+            "Combined": "voted_addr",
+            "0": "rho_idx",
+            "1": "theta_hi"
+          }
+        },
+        {
+          "id": "accmux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 20,
+          "ports": {
+            "Sel": "rb",
+            "In0": "acc_src",
+            "In1": "rb_addr",
+            "Out": "acc_addr"
+          }
+        },
+        {
+          "id": "accinc",
+          "type": "Adder",
+          "width": 8,
+          "ports": {
+            "A": "dout",
+            "B": "one8",
+            "S": "din",
+            "Cin": "low1"
+          }
+        },
+        {
+          "id": "acc_ram",
+          "type": "RAM",
+          "addr_bits": 20,
+          "data_bits": 8,
+          "attrs": {
+            "asyncread": "true"
+          },
+          "ports": {
+            "A": "acc_addr",
+            "Din": "din",
+            "Dout": "dout",
+            "W": "is_edge",
+            "Clk": "tick"
+          }
+        },
+        {
+          "id": "rmin",
+          "type": "Constant",
+          "value": 123,
+          "width": 10,
+          "ports": {
+            "Out": "rho_min"
+          }
+        },
+        {
+          "id": "rhoscan",
+          "type": "Counter",
+          "width": 10,
+          "attrs": {
+            "max": "11"
+          },
+          "label": "RhoScan",
+          "ports": {
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "ph_scan",
+            "UpDown": "high",
+            "Q": "rho_scan",
+            "Carry": "rho_carry"
+          }
+        },
+        {
+          "id": "thscan_en",
+          "type": "AND",
+          "inputs": 2,
+          "in": [
+            "ph_scan",
+            "rho_carry"
+          ],
+          "out": "thscan_en"
+        },
+        {
+          "id": "thscan",
+          "type": "Counter",
+          "width": 8,
+          "attrs": {
+            "max": "179"
+          },
+          "label": "ThScan",
+          "ports": {
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "thscan_en",
+            "UpDown": "high",
+            "Q": "theta_s",
+            "Carry": "scan_done"
+          }
+        },
+        {
+          "id": "addrho",
+          "type": "Adder",
+          "width": 10,
+          "ports": {
+            "A": "rho_scan",
+            "B": "rho_min",
+            "S": "rho_idx_s",
+            "Cin": "low1"
+          }
+        },
+        {
+          "id": "extths",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "10",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "theta_s",
+            "Out": "theta_s_hi"
+          }
+        },
+        {
+          "id": "spscan",
+          "type": "Splitter",
+          "width": 20,
+          "ports": {
+            "Combined": "scan_addr",
+            "0": "rho_idx_s",
+            "1": "theta_s_hi"
+          }
+        },
+        {
+          "id": "accsrc",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 20,
+          "ports": {
+            "Sel": "ph_scan",
+            "In0": "voted_addr",
+            "In1": "scan_addr",
+            "Out": "acc_src"
+          }
+        },
+        {
+          "id": "cmpmx",
+          "type": "Comparator",
+          "width": 8,
+          "attrs": {
+            "mode": "unsigned"
+          },
+          "ports": {
+            "A": "dout",
+            "B": "max_val",
+            "GT": "gt"
+          }
+        },
+        {
+          "id": "amxen",
+          "type": "AND",
+          "inputs": 2,
+          "in": [
+            "ph_scan",
+            "gt"
+          ],
+          "out": "amx_en"
+        },
+        {
+          "id": "mval",
+          "type": "Register",
+          "width": 8,
+          "ports": {
+            "D": "dout",
+            "Q": "max_val",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "amx_en"
+          }
+        },
+        {
+          "id": "maddr",
+          "type": "Register",
+          "width": 20,
+          "ports": {
+            "D": "scan_addr",
+            "Q": "max_addr",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "amx_en"
+          }
+        },
+        {
+          "id": "spdec",
+          "type": "Splitter",
+          "width": 20,
+          "ports": {
+            "Combined": "max_addr",
+            "0": "det_rho",
+            "1": "det_theta"
+          }
+        }
+      ]
+    }
+  ]
+}

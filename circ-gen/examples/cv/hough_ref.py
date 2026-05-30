@@ -67,6 +67,15 @@ def run(args):
             print(f"[생성] {args.emit_ev}")
         print_edge_vote_oracle(img, P1_T, cos_q, sin_q, c)
         return
+    # 2g. (전체) 3페이즈 image→Hough 검출 단일 회로 + 오라클
+    if args.full:
+        img = make_phase1_image()
+        ora = d4_detect_oracle(phase1_edge_pixels(img, P1_T), cos_q, sin_q, c)
+        if args.emit_full:
+            write_full_hough_circuit(args.emit_full, img, P1_T, ora, pla_table, c)
+            print(f"[생성] {args.emit_full}")
+        print_full_oracle(img, P1_T, cos_q, sin_q, c)
+        return
     # 3. 기대값 테스트 벡터 (오라클) 생성·출력
     vectors = test_vectors(cos_q, sin_q, c)
     print_summary(c, cos_q, sin_q)
@@ -1580,6 +1589,204 @@ def print_edge_vote_oracle(img, t, cos_q, sin_q, c):
     return targets
 
 
+def write_full_hough_circuit(path, img, t, ora, pla_table, c):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(
+            build_full_hough_circuit(img, t, ora, pla_table, c),
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+
+def build_full_hough_circuit(img, t, ora, pla_table, c):
+    # STEP A(edge_vote) + SCAN/argmax(d4_detect) = 3페이즈 image→검출(θ,ρ).
+    base = build_edge_vote_circuit(img, t, pla_table, c)
+    comps = base["circuits"][0]["components"]
+    pw, th, half = c["pw"], c["theta_bits"], c["pw"] // 2
+    # 페이즈 4단계로 확장 (0=EDGE,1=VOTE,2=SCAN,3=DONE)
+    for x in comps:
+        if x["id"] == "ph":
+            x["attrs"]["max"] = "3"
+        if x["id"] == "phdec":
+            x["ports"] = {
+                "Sel": "phase",
+                "Out0": "ph_edge",
+                "Out1": "ph_vote",
+                "Out2": "ph_scan",
+                "Out3": "ph_done",
+            }
+        if x["id"] == "dmux":
+            x["ports"]["In2"] = "scan_done"
+        if (
+            x["id"] == "accmux"
+        ):  # acc_addr = rb ? rb_addr : (ph_scan ? scan_addr : voted_addr)
+            x["ports"]["In0"] = "acc_src"
+    # SCAN + argmax + 디코드 추가
+    comps += [
+        {
+            "id": "rmin",
+            "type": "Constant",
+            "value": ora["rho_min"],
+            "width": half,
+            "ports": {"Out": "rho_min"},
+        },
+        {
+            "id": "rhoscan",
+            "type": "Counter",
+            "width": half,
+            "attrs": {"max": str(ora["span"] - 1)},
+            "label": "RhoScan",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "ph_scan",
+                "UpDown": "high",
+                "Q": "rho_scan",
+                "Carry": "rho_carry",
+            },
+        },
+        {
+            "id": "thscan_en",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["ph_scan", "rho_carry"],
+            "out": "thscan_en",
+        },
+        {
+            "id": "thscan",
+            "type": "Counter",
+            "width": th,
+            "attrs": {"max": str(c["N_THETA"] - 1)},
+            "label": "ThScan",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "thscan_en",
+                "UpDown": "high",
+                "Q": "theta_s",
+                "Carry": "scan_done",
+            },
+        },
+        {
+            "id": "addrho",
+            "type": "Adder",
+            "width": half,
+            "ports": {"A": "rho_scan", "B": "rho_min", "S": "rho_idx_s", "Cin": "low1"},
+        },
+        {
+            "id": "extths",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(th), "out_width": str(half), "type": "zero"},
+            "ports": {"In": "theta_s", "Out": "theta_s_hi"},
+        },
+        {
+            "id": "spscan",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "scan_addr", "0": "rho_idx_s", "1": "theta_s_hi"},
+        },
+        {
+            "id": "accsrc",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": pw,
+            "ports": {
+                "Sel": "ph_scan",
+                "In0": "voted_addr",
+                "In1": "scan_addr",
+                "Out": "acc_src",
+            },
+        },
+        {
+            "id": "cmpmx",
+            "type": "Comparator",
+            "width": 8,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "dout", "B": "max_val", "GT": "gt"},
+        },
+        {
+            "id": "amxen",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["ph_scan", "gt"],
+            "out": "amx_en",
+        },
+        {
+            "id": "mval",
+            "type": "Register",
+            "width": 8,
+            "ports": {
+                "D": "dout",
+                "Q": "max_val",
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "amx_en",
+            },
+        },
+        {
+            "id": "maddr",
+            "type": "Register",
+            "width": pw,
+            "ports": {
+                "D": "scan_addr",
+                "Q": "max_addr",
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "amx_en",
+            },
+        },
+        {
+            "id": "spdec",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "max_addr", "0": "det_rho", "1": "det_theta"},
+        },
+    ]
+    base["name"] = "d_hough"
+    base["_comment"] = (
+        f"Stage D 완성 — 3페이즈 image→Hough 직선검출 단일 회로. EDGE(ROM→sobel→edge_RAM) "
+        f"→ VOTE(interior 게이트 투표→acc_RAM) → SCAN(acc 스캔 argmax→max_addr 분해 det_theta/det_rho). "
+        f"phase_fsm 자동 전환. {P1_W}×{P1_W} T={t}. hough_ref.py --full 생성. FullHoughTest로 검출(θ,ρ) 대조."
+    )
+    base["circuits"][0]["io"] = {
+        "in": ["tick", "rst", "rb", "rb_addr"],
+        "out": ["phase", "dout", "det_theta", "det_rho", "max_val"],
+        "widths": {
+            "tick": 1,
+            "rst": 1,
+            "rb": 1,
+            "rb_addr": pw,
+            "phase": 2,
+            "dout": 8,
+            "det_theta": half,
+            "det_rho": half,
+            "max_val": 8,
+        },
+    }
+    return base
+
+
+def print_full_oracle(img, t, cos_q, sin_q, c):
+    edges = phase1_edge_pixels(img, t)
+    ora = d4_detect_oracle(edges, cos_q, sin_q, c)
+    vote_ticks = sum(
+        c["N_THETA"] if (x, y) in edges else 1 for x in range(P1_W) for y in range(P1_W)
+    )
+    print(f"=== Stage D 완성 (image→검출) 오라클 — {P1_W}×{P1_W}, T={t} ===")
+    print(
+        f"  내부엣지 {len(edges)}개, ρ범위[{ora['rho_min']},{ora['rho_max']}] span={ora['span']}"
+    )
+    print(
+        f"  검출: det_theta={ora['det_theta']}, det_rho={ora['det_rho']}, max_val={ora['max_val']}"
+    )
+    print(f"  틱: EDGE 74 + VOTE≈{vote_ticks} + SCAN {ora['scan_ticks']}")
+    print(
+        f"\n// Java: int DET_THETA={ora['det_theta']}, DET_RHO={ora['det_rho']}, MAX_VAL={ora['max_val']};"
+    )
+    return ora
+
+
 def write_circuit(path, pla_table, c, debug=False):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(build_circuit(pla_table, c, debug), f, ensure_ascii=False, indent=2)
@@ -1806,6 +2013,12 @@ def main():
     )
     ap.add_argument(
         "--emit-ev", dest="emit_ev", default=None, help="d_edge_vote.json 출력 경로"
+    )
+    ap.add_argument(
+        "--full", action="store_true", help="전체 3페이즈 image→Hough 검출 회로/오라클"
+    )
+    ap.add_argument(
+        "--emit-full", dest="emit_full", default=None, help="d_hough.json 출력 경로"
     )
     run(ap.parse_args())
 

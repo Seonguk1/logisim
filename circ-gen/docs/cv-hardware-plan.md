@@ -198,6 +198,12 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **검증**: 8×8 수직엣지 → 자동 EDGE→VOTE→DONE(2286틱) → acc readback == numpy Hough(내부 12엣지): peak=7·θ0셀=6·빈=0 일치. **edge_RAM 다리+interior 게이트+페이즈 자동전환 통합이 정확.** 회귀 10/10. (interior 게이트는 edge write가 아닌 VOTE에서 vote_pix의 x,y로 — write_addr 분해 불필요.)
 - **다음: STEP B** — SCAN+argmax 페이즈 추가 → 3페이즈 image→검출(θ,ρ) end-to-end. 그 후 D5 dual Video(GUI).
 
+#### ★Stage D 완성 (2026-05-31) — 단일 회로 image→Hough 직선검출
+
+- **산출물**: [`examples/cv/d_hough.json`](../examples/cv/d_hough.json)(`hough_ref.py --full`, ~60 컴포넌트) — phase_fsm 4단계 **EDGE→VOTE→SCAN→DONE 자동 전환**. EDGE: ROM→line_buffer→sobel→임계→edge_RAM. VOTE: edge_RAM→interior 게이트→rho_datapath→acc_RAM 투표. SCAN: acc 스캔(θ외부·ρ내부)→running-max argmax→max_addr Splitter 분해→`det_theta`/`det_rho`. 공유 edge_RAM/acc_RAM phase별 mux. [`FullHoughTest`](../src/main/java/circgen/FullHoughTest.java) **PASS**.
+- **검증**: 8×8 이미지 → 클럭만 4435틱 → 검출 **(θ=167, ρ_idx=124, votes=7)** = numpy 오라클(인회로 Sobel 엣지→Hough→argmax) 일치. **CPU·소프트웨어 0, 순수 게이트로 image→edge→vote→scan→직선(θ,ρ) 전 과정 자동.** 회귀 **11/11 PASS**.
+- **남은 것 = D5 시각화만**: dual Video(좌 엣지맵 edge_RAM / 우 ρ-θ 누적공간 acc_RAM 핫스팟) 붙여 "투표가 쌓이는" 시연 영상. **Logisim GUI 시각 검증 중심**(헤드리스 단위테스트로는 Video 프레임버퍼 못 읽음, plan §6) → GUI 띄워 확인. 256×256 데모는 스펙 수만 키움(커널 불변).
+
 ---
 
 ## 4. circ-gen 확장 백로그
