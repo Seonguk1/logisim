@@ -51,6 +51,14 @@ def run(args):
             print(f"[생성] {args.emit_d4} ({args.img}×{args.img}, edges={edges})")
         print_d4_detect_oracle(edges, args.img, cos_q, sin_q, c)
         return
+    # 2e. (PHASE1) 실이미지→sobel→edge_RAM 쓰기루프 회로 생성 + 엣지 오라클
+    if args.phase1:
+        img = make_phase1_image()
+        if args.emit_p1:
+            write_phase1_circuit(args.emit_p1, img, P1_T)
+            print(f"[생성] {args.emit_p1} (PHASE1 {P1_W}×{P1_W})")
+        print_phase1_oracle(img, P1_T)
+        return
     # 3. 기대값 테스트 벡터 (오라클) 생성·출력
     vectors = test_vectors(cos_q, sin_q, c)
     print_summary(c, cos_q, sin_q)
@@ -830,6 +838,254 @@ def print_d4_detect_oracle(edges, img_dim, cos_q, sin_q, c):
     return ora
 
 
+P1_W = 8  # PHASE1 테스트 이미지 한 변
+P1_CENTER_DELAY = P1_W + 2  # 정렬 line_buffer 중심탭(t4) 지연 = W+2 (LineBuffer8 검증)
+P1_T = 3  # Sobel 엣지 임계
+
+
+def make_phase1_image():
+    # 8×8 4-bit: 수직 엣지 (좌측 어두움 2, 우측 밝음 13) → x=3/4 경계에 엣지.
+    img = [[2 if x < 4 else 13 for x in range(P1_W)] for y in range(P1_W)]
+    return img
+
+
+def sobel_out_ref(img, cx, cy):
+    # sobel_kernel과 동일: Gx=우열-좌열, Gy=하행-상행, out=(|Gx|+|Gy|)>>3 (4-bit).
+    def px(x, y):
+        return img[y][x]
+
+    col_a = px(cx + 1, cy - 1) + 2 * px(cx + 1, cy) + px(cx + 1, cy + 1)
+    col_b = px(cx - 1, cy - 1) + 2 * px(cx - 1, cy) + px(cx - 1, cy + 1)
+    row_c = px(cx - 1, cy - 1) + 2 * px(cx, cy - 1) + px(cx + 1, cy - 1)
+    row_d = px(cx - 1, cy + 1) + 2 * px(cx, cy + 1) + px(cx + 1, cy + 1)
+    return (abs(col_a - col_b) + abs(row_d - row_c)) >> 3
+
+
+def phase1_oracle(img, t):
+    # 내부 픽셀(x,y∈[1,W-2]) 기대 edge_bin = sobel_out > T. 경계는 라인버퍼 윈도우 무효라 제외.
+    out = []
+    for cy in range(1, P1_W - 1):
+        for cx in range(1, P1_W - 1):
+            addr = cy * P1_W + cx
+            edge = 1 if sobel_out_ref(img, cx, cy) > t else 0
+            out.append((addr, edge))
+    return out
+
+
+def write_phase1_circuit(path, img, t):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(build_phase1_circuit(img, t), f, ensure_ascii=False, indent=2)
+
+
+def build_phase1_circuit(img, t):
+    flat = [img[y][x] for y in range(P1_W) for x in range(P1_W)]
+    rom = flat + [0] * (128 - len(flat))  # addr7, 64 image + 64 zero pad
+    comps = [
+        {
+            "id": "high",
+            "type": "Constant",
+            "value": 1,
+            "width": 1,
+            "ports": {"Out": "high"},
+        },
+        {
+            "id": "low1",
+            "type": "Constant",
+            "value": 0,
+            "width": 1,
+            "ports": {"Out": "low1"},
+        },
+        {
+            "id": "tconst",
+            "type": "Constant",
+            "value": t,
+            "width": 4,
+            "ports": {"Out": "tval"},
+        },
+        {
+            "id": "cd",
+            "type": "Constant",
+            "value": P1_CENTER_DELAY,
+            "width": 7,
+            "ports": {"Out": "cdval"},
+        },
+        {
+            "id": "c9",
+            "type": "Constant",
+            "value": P1_CENTER_DELAY - 1,
+            "width": 7,
+            "ports": {"Out": "c9"},
+        },
+        {"id": "n_rb", "type": "NOT", "in": ["rb"], "out": "not_rb"},
+        {
+            "id": "run_nrb",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["run", "not_rb"],
+            "out": "run_nrb",
+        },
+        {
+            "id": "pixcnt",
+            "type": "Counter",
+            "width": 7,
+            "attrs": {"max": "73"},
+            "label": "ScanCnt",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "run_nrb",
+                "UpDown": "high",
+                "Q": "scan",
+                "Carry": "_sw",
+            },
+        },
+        {
+            "id": "rom",
+            "type": "ROM",
+            "addr_bits": 7,
+            "data_bits": 4,
+            "contents": rom,
+            "ports": {"A": "scan", "D": "pix_raw"},
+        },
+        {
+            "id": "lb",
+            "type": "SUBCIRCUIT",
+            "of": "line_buffer_aligned_4b",
+            "ports": {
+                "pix": "pix_raw",
+                "tick": "tick",
+                "rst": "rst",
+                "en": "run_nrb",
+                "t0": "t0",
+                "t1": "t1",
+                "t2": "t2",
+                "t3": "t3",
+                "t4": "t4",
+                "t5": "t5",
+                "t6": "t6",
+                "t7": "t7",
+                "t8": "t8",
+            },
+        },
+        {
+            "id": "sob",
+            "type": "SUBCIRCUIT",
+            "of": "sobel_kernel",
+            "ports": {
+                "p0": "t8",
+                "p1": "t7",
+                "p2": "t6",
+                "p3": "t5",
+                "p4": "t4",
+                "p5": "t3",
+                "p6": "t2",
+                "p7": "t1",
+                "p8": "t0",
+                "out": "sob_out",
+            },
+        },
+        {
+            "id": "cmpT",
+            "type": "Comparator",
+            "width": 4,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "sob_out", "B": "tval", "GT": "edge_bin"},
+        },
+        {
+            "id": "sub",
+            "type": "Subtractor",
+            "width": 7,
+            "ports": {"A": "scan", "B": "cdval", "Out": "write_addr", "Bin": "low1"},
+        },
+        {
+            "id": "cmpge",
+            "type": "Comparator",
+            "width": 7,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "scan", "B": "c9", "GT": "scan_ge"},
+        },
+        {
+            "id": "we",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["scan_ge", "run_nrb"],
+            "out": "write_en",
+        },
+        {
+            "id": "amux",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": 7,
+            "ports": {
+                "Sel": "rb",
+                "In0": "write_addr",
+                "In1": "rb_addr",
+                "Out": "edge_addr",
+            },
+        },
+        {
+            "id": "edge_ram",
+            "type": "RAM",
+            "addr_bits": 7,
+            "data_bits": 1,
+            "attrs": {"asyncread": "true"},
+            "ports": {
+                "A": "edge_addr",
+                "Din": "edge_bin",
+                "Dout": "edge_dout",
+                "W": "write_en",
+                "Clk": "tick",
+            },
+        },
+    ]
+    return {
+        "name": "d_phase1",
+        "main": "main",
+        "imports": ["./line_buffer_aligned_4b.json", "./sobel_kernel.json"],
+        "_comment": (
+            f"Stage D / PHASE1 — 실이미지 ROM 스캔→정렬 line_buffer→sobel_kernel→임계(>T={t})→edge_RAM 쓰기루프. "
+            f"write_addr=scan−{P1_CENTER_DELAY}(중심지연 보정), write_en=scan≥{P1_CENTER_DELAY} AND run AND ¬rb. "
+            f"run=1로 0..73 스캔하며 edge_RAM에 이진 엣지 굽기 → rb=1·rb_addr로 readback. {P1_W}×{P1_W} 테스트. "
+            f"기대 SSOT는 phase1_oracle(내부픽셀 sobel>T). 경계는 윈도우 무효라 미검증. D_Phase1Test 대조."
+        ),
+        "circuits": [
+            {
+                "name": "main",
+                "io": {
+                    "in": ["tick", "rst", "run", "rb", "rb_addr"],
+                    "out": ["edge_dout"],
+                    "widths": {
+                        "tick": 1,
+                        "rst": 1,
+                        "run": 1,
+                        "rb": 1,
+                        "rb_addr": 7,
+                        "edge_dout": 1,
+                    },
+                },
+                "components": comps,
+            }
+        ],
+    }
+
+
+def print_phase1_oracle(img, t):
+    ora = phase1_oracle(img, t)
+    print(
+        f"=== PHASE1 엣지 오라클 — {P1_W}×{P1_W}, T={t}, 중심지연={P1_CENTER_DELAY} ==="
+    )
+    print("  내부 엣지맵(x,y∈[1,6]) edge_bin:")
+    for cy in range(1, P1_W - 1):
+        row = "  ".join(
+            str(next(e for (a, e) in ora if a == cy * P1_W + cx))
+            for cx in range(1, P1_W - 1)
+        )
+        print(f"   y={cy}: {row}")
+    arr = ", ".join(f"{{{a},{e}}}" for (a, e) in ora)
+    print(f"\n// Java: int SCAN_TICKS=74; int[][] RB={{{arr}}};")
+    return ora
+
+
 def write_circuit(path, pla_table, c, debug=False):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(build_circuit(pla_table, c, debug), f, ensure_ascii=False, indent=2)
@@ -1044,6 +1300,12 @@ def main():
     )
     ap.add_argument(
         "--emit-d4", dest="emit_d4", default=None, help="d4_detect.json 출력 경로"
+    )
+    ap.add_argument(
+        "--phase1", action="store_true", help="PHASE1 엣지추출 쓰기루프 회로/오라클"
+    )
+    ap.add_argument(
+        "--emit-p1", dest="emit_p1", default=None, help="d_phase1.json 출력 경로"
     )
     run(ap.parse_args())
 

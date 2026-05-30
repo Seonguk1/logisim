@@ -1,0 +1,37 @@
+{
+  "name": "line_buffer_aligned_4b",
+  "main": "line_buffer_aligned_4b",
+  "_comment": "Stage D / PHASE1 — 축정렬 3×3 라인버퍼 4-bit (sobel_kernel 입력용). line_buffer_3x3_w8(폭8, LineBuffer8Test로 기하 검증)과 동일 구조·동일 stride W, 폭만 4. 탭 지연 행0{1,2,3} 행1{1,2,3}+W 행2{1,2,3}+2W, 중심 t4. SR length가 곧 행 stride W (여기 8 → 8×8 이미지용). pix→SR(W)→m1→SR(W)→m2 + 각 행 Register 3. PHASE1에서 ROM 스캔을 sobel_kernel에 공급.",
+  "circuits": [
+    {
+      "name": "line_buffer_aligned_4b",
+      "io": {
+        "in": ["pix", "tick", "rst", "en"],
+        "out": ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"],
+        "widths": {
+          "pix": 4, "tick": 1, "rst": 1, "en": 1,
+          "t0": 4, "t1": 4, "t2": 4, "t3": 4, "t4": 4, "t5": 4, "t6": 4, "t7": 4, "t8": 4
+        }
+      },
+      "components": [
+        {"id": "a0", "type": "Register", "width": 4, "ports": {"D": "pix", "Q": "t0", "Clk": "tick", "Reset": "rst", "En": "en"}},
+        {"id": "a1", "type": "Register", "width": 4, "ports": {"D": "t0", "Q": "t1", "Clk": "tick", "Reset": "rst", "En": "en"}},
+        {"id": "a2", "type": "Register", "width": 4, "ports": {"D": "t1", "Q": "t2", "Clk": "tick", "Reset": "rst", "En": "en"}},
+
+        {"id": "sr1", "type": "ShiftRegister", "width": 4, "attrs": {"length": "8", "parallel": "false"},
+         "ports": {"IN": "pix", "SH": "en", "CK": "tick", "CLR": "rst", "OUT": "m1"}},
+
+        {"id": "b0", "type": "Register", "width": 4, "ports": {"D": "m1", "Q": "t3", "Clk": "tick", "Reset": "rst", "En": "en"}},
+        {"id": "b1", "type": "Register", "width": 4, "ports": {"D": "t3", "Q": "t4", "Clk": "tick", "Reset": "rst", "En": "en"}},
+        {"id": "b2", "type": "Register", "width": 4, "ports": {"D": "t4", "Q": "t5", "Clk": "tick", "Reset": "rst", "En": "en"}},
+
+        {"id": "sr2", "type": "ShiftRegister", "width": 4, "attrs": {"length": "8", "parallel": "false"},
+         "ports": {"IN": "m1", "SH": "en", "CK": "tick", "CLR": "rst", "OUT": "m2"}},
+
+        {"id": "c0", "type": "Register", "width": 4, "ports": {"D": "m2", "Q": "t6", "Clk": "tick", "Reset": "rst", "En": "en"}},
+        {"id": "c1", "type": "Register", "width": 4, "ports": {"D": "t6", "Q": "t7", "Clk": "tick", "Reset": "rst", "En": "en"}},
+        {"id": "c2", "type": "Register", "width": 4, "ports": {"D": "t7", "Q": "t8", "Clk": "tick", "Reset": "rst", "En": "en"}}
+      ]
+    }
+  ]
+}

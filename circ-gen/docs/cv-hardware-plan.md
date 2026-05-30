@@ -180,6 +180,12 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **스캔 범위 최적화**: 작은 엣지셋은 ρ_idx가 offset(127) 근처에 모임 → 투표 support [rho_min,rho_max]만 스캔해도 누락 0(밖은 전부 0). 데모(256)는 전수 스캔. 페이즈 자동 FSM(EDGE→VOTE→SCAN)은 D5 통합 시.
 - **다음**: PHASE1(실이미지→`sobel_kernel`→edge_RAM 인회로) 통합 + D5(dual Video 좌 엣지맵/우 누적공간) → 시연 영상.
 
+#### PHASE1 완료 (2026-05-30) — 인회로 엣지추출 (이미지→edge_RAM)
+
+- **정렬 line_buffer**: [`line_buffer_3x3_w8.json`](../examples/cv/line_buffer_3x3_w8.json)(폭8 기하 검증, `LineBuffer8Test` PASS — pix=k 선형으로 축정렬 3×3) + [`line_buffer_aligned_4b.json`](../examples/cv/line_buffer_aligned_4b.json)(폭4 sobel용 동형). ★**발견**: 기존 `line_buffer_3x3`은 그룹 지연 간격이 W+2(258)라 **행마다 2px 비스듬한 윈도우**(블러/Sobel 대칭이라 시각 무해했음) → Hough 좌표엔 stride 정확히 W인 정렬판 필수.
+- **쓰기루프**: [`d_phase1.json`](../examples/cv/d_phase1.json)(`hough_ref.py --phase1` 생성) — ROM(이미지)→정렬 line_buffer→`sobel_kernel`→임계(>T)→edge_RAM. ★**write_addr=scan−중심지연(W+2=10)**, write_en=(scan≥10). run=1 스캔으로 엣지 굽고 rb=1·rb_addr로 readback. [`D_Phase1Test`](../src/main/java/circgen/D_Phase1Test.java) **PASS** — 8×8 수직엣지 내부 36픽셀 == numpy Sobel+임계(x=3,4 열 검출). 회귀 8/8.
+- **남은 것 (시연 마감)**: 페이즈 자동 FSM(EDGE→VOTE→SCAN)으로 PHASE1+D3b+D4b를 단일 회로로 연결, **D5**(dual Video 좌 엣지맵/우 누적공간 핫스팟) = 시연 영상.
+
 ---
 
 ## 4. circ-gen 확장 백로그
