@@ -173,6 +173,13 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **검증**: 값 시퀀스로 최댓값 추적·tie=first·0/하강 무시 확인. **★적대적검증 #5(running-max UNKNOWN-init) 해결** — rst로 max_val=0 초기화(테스트가 init=0 assert로 확인). Comparator `mode="unsigned"` 동작 확인.
 - **다음: D4b** — acc_RAM 유효 (θ,ρ) 범위 스캔 카운터 + 이 추적기 연결 → 검출 (θ,ρ_idx)를 HexDigit/7세그로. D3b 누적공간이 입력. (전수 스캔 틱수 큼 → 데모는 고속 틱, 단위테스트는 유효범위·소형 누적공간으로.)
 
+#### D4b 완료 (2026-05-30) — vote→scan→argmax 통합 검출 (회로가 직선을 출력)
+
+- **산출물**: [`examples/cv/d4_detect.json`](../examples/cv/d4_detect.json) (`hough_ref.py --detect` 생성) — D3b 투표 + 스캔(theta_s 0..179 외부·rho_s 0..span-1 +rho_min 내부) + D4a argmax + max_addr Splitter 분해 → `det_theta`/`det_rho`. 외부 `mode`로 VOTE(0)/SCAN(1) 전환, rst는 카운터·argmax만 0(acc_RAM Reset 미배선 → 투표 결과 유지). [`D4bDetectTest`](../src/main/java/circgen/D4bDetectTest.java) **PASS**.
+- **검증**: 8×8 4점공선 → 투표 780틱 → 카운터 리셋 → 스캔 1980틱 → 검출 **(θ=78, ρ_idx=130, votes=4)** 가 numpy 오라클(동일 스캔순서 running-max)과 일치. **회로가 직선을 실제로 검출·출력.** 회귀 6/6 PASS(D1·D2·D3a·D3b·D4a·D4b).
+- **스캔 범위 최적화**: 작은 엣지셋은 ρ_idx가 offset(127) 근처에 모임 → 투표 support [rho_min,rho_max]만 스캔해도 누락 0(밖은 전부 0). 데모(256)는 전수 스캔. 페이즈 자동 FSM(EDGE→VOTE→SCAN)은 D5 통합 시.
+- **다음**: PHASE1(실이미지→`sobel_kernel`→edge_RAM 인회로) 통합 + D5(dual Video 좌 엣지맵/우 누적공간) → 시연 영상.
+
 ---
 
 ## 4. circ-gen 확장 백로그

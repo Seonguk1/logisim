@@ -42,6 +42,15 @@ def run(args):
             )
         print_d3_oracle(edges, args.img, cos_q, sin_q, c)
         return
+    # 2d. (D4b) vote→scan→argmax 통합 검출 회로 생성 + 오라클
+    if args.detect:
+        edges = parse_edges(args.detect)
+        if args.emit_d4:
+            ora = d4_detect_oracle(edges, cos_q, sin_q, c)
+            write_d4_detect_circuit(args.emit_d4, edges, args.img, ora, pla_table, c)
+            print(f"[생성] {args.emit_d4} ({args.img}×{args.img}, edges={edges})")
+        print_d4_detect_oracle(edges, args.img, cos_q, sin_q, c)
+        return
     # 3. 기대값 테스트 벡터 (오라클) 생성·출력
     vectors = test_vectors(cos_q, sin_q, c)
     print_summary(c, cos_q, sin_q)
@@ -450,6 +459,377 @@ def print_d3_oracle(edges, img_dim, cos_q, sin_q, c):
     print(f"\n// Java: int TOTAL_TICKS={total_ticks}; int[][] RB={{{arr}}};")
 
 
+def d4_detect_oracle(edges, cos_q, sin_q, c):
+    # 투표 누적공간 + 회로와 동일한 스캔(θ 외부, ρ 내부 RHO_MIN..MAX) + running-max(strict>, init 0).
+    half = c["pw"] // 2
+    acc = acc_oracle_edges(edges, cos_q, sin_q, c)
+    rhos = [fa & ((1 << half) - 1) for fa in acc]
+    rho_min, rho_max = min(rhos), max(rhos)
+    span = rho_max - rho_min + 1
+    best_val, best_addr = 0, 0
+    for th in range(c["N_THETA"]):
+        for rho in range(rho_min, rho_max + 1):
+            val = acc.get(acc_flat_addr(rho, th, c), 0)
+            if val > best_val:
+                best_val, best_addr = val, acc_flat_addr(rho, th, c)
+    return dict(
+        rho_min=rho_min,
+        rho_max=rho_max,
+        span=span,
+        det_theta=best_addr >> half,
+        det_rho=best_addr & ((1 << half) - 1),
+        max_val=best_val,
+        scan_ticks=c["N_THETA"] * span,
+    )
+
+
+def write_d4_detect_circuit(path, edges, img_dim, ora, pla_table, c):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(
+            build_d4_detect_circuit(edges, img_dim, ora, pla_table, c),
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+
+def build_d4_detect_circuit(edges, img_dim, ora, pla_table, c):
+    img_bits = (img_dim * img_dim - 1).bit_length()
+    xyb = (img_dim - 1).bit_length()
+    pw, th, xy, half = c["pw"], c["theta_bits"], c["xy_bits"], c["pw"] // 2
+    comps = [
+        {
+            "id": "high",
+            "type": "Constant",
+            "value": 1,
+            "width": 1,
+            "ports": {"Out": "high"},
+        },
+        {
+            "id": "one8",
+            "type": "Constant",
+            "value": 1,
+            "width": 8,
+            "ports": {"Out": "one8"},
+        },
+        {
+            "id": "low1",
+            "type": "Constant",
+            "value": 0,
+            "width": 1,
+            "ports": {"Out": "low1"},
+        },
+        {
+            "id": "rmin",
+            "type": "Constant",
+            "value": ora["rho_min"],
+            "width": half,
+            "ports": {"Out": "rho_min"},
+        },
+        {"id": "not_mode", "type": "NOT", "in": ["mode"], "out": "not_mode"},
+        # --- VOTE: edge scan + control (mode=0) ---
+        {
+            "id": "edge_rom",
+            "type": "ROM",
+            "addr_bits": img_bits,
+            "data_bits": 1,
+            "contents": edge_rom_contents(edges, img_dim),
+            "ports": {"A": "pix", "D": "is_edge"},
+        },
+        {
+            "id": "pixcnt",
+            "type": "Counter",
+            "width": img_bits,
+            "attrs": {"max": str(img_dim * img_dim - 1)},
+            "label": "PixCnt",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "pix_adv",
+                "UpDown": "high",
+                "Q": "pix",
+                "Carry": "_pw",
+            },
+        },
+        {"id": "n_edge", "type": "NOT", "in": ["is_edge"], "out": "not_edge"},
+        {
+            "id": "th_reset",
+            "type": "OR",
+            "inputs": 2,
+            "in": ["rst", "not_edge"],
+            "out": "th_reset",
+        },
+        {
+            "id": "vote_w",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["is_edge", "not_mode"],
+            "out": "vote_w",
+        },
+        {
+            "id": "e_and_c",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["is_edge", "th_carry"],
+            "out": "edge_carry",
+        },
+        {
+            "id": "padv_pre",
+            "type": "OR",
+            "inputs": 2,
+            "in": ["not_edge", "edge_carry"],
+            "out": "pix_adv_pre",
+        },
+        {
+            "id": "padv",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["pix_adv_pre", "not_mode"],
+            "out": "pix_adv",
+        },
+        {
+            "id": "thvote",
+            "type": "Counter",
+            "width": th,
+            "attrs": {"max": str(c["N_THETA"] - 1)},
+            "label": "ThVote",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "th_reset",
+                "En": "vote_w",
+                "UpDown": "high",
+                "Q": "theta_v",
+                "Carry": "th_carry",
+            },
+        },
+        {
+            "id": "sp_pix",
+            "type": "Splitter",
+            "width": img_bits,
+            "ports": {"Combined": "pix", "0": "x_img", "1": "y_img"},
+        },
+        {
+            "id": "ext_ex",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(xyb), "out_width": str(xy), "type": "zero"},
+            "ports": {"In": "x_img", "Out": "ex7"},
+        },
+        {
+            "id": "ext_ey",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(xyb), "out_width": str(xy), "type": "zero"},
+            "ports": {"In": "y_img", "Out": "ey7"},
+        },
+        {
+            "id": "rho",
+            "type": "SUBCIRCUIT",
+            "of": "rho_datapath",
+            "ports": {
+                "ex": "ex7",
+                "ey": "ey7",
+                "theta": "theta_v",
+                "rho_idx": "rho_idx_v",
+            },
+        },
+        {
+            "id": "ext_thv",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(th), "out_width": str(half), "type": "zero"},
+            "ports": {"In": "theta_v", "Out": "theta_v_hi"},
+        },
+        {
+            "id": "sp_voted",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "voted_addr", "0": "rho_idx_v", "1": "theta_v_hi"},
+        },
+        # --- SCAN: (theta_scan, rho_scan) sweep (mode=1) ---
+        {
+            "id": "rhoscan",
+            "type": "Counter",
+            "width": half,
+            "attrs": {"max": str(ora["span"] - 1)},
+            "label": "RhoScan",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "mode",
+                "UpDown": "high",
+                "Q": "rho_scan",
+                "Carry": "rho_carry",
+            },
+        },
+        {
+            "id": "thscan_en",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["mode", "rho_carry"],
+            "out": "thscan_en",
+        },
+        {
+            "id": "thscan",
+            "type": "Counter",
+            "width": th,
+            "attrs": {"max": str(c["N_THETA"] - 1)},
+            "label": "ThScan",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "thscan_en",
+                "UpDown": "high",
+                "Q": "theta_s",
+                "Carry": "_tsw",
+            },
+        },
+        {
+            "id": "add_rho",
+            "type": "Adder",
+            "width": half,
+            "ports": {"A": "rho_scan", "B": "rho_min", "S": "rho_idx_s", "Cin": "low1"},
+        },
+        {
+            "id": "ext_ths",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(th), "out_width": str(half), "type": "zero"},
+            "ports": {"In": "theta_s", "Out": "theta_s_hi"},
+        },
+        {
+            "id": "sp_scan",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "scan_addr", "0": "rho_idx_s", "1": "theta_s_hi"},
+        },
+        # --- shared acc_RAM ---
+        {
+            "id": "addr_mux",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": pw,
+            "ports": {
+                "Sel": "mode",
+                "In0": "voted_addr",
+                "In1": "scan_addr",
+                "Out": "acc_addr",
+            },
+        },
+        {
+            "id": "acc_inc",
+            "type": "Adder",
+            "width": 8,
+            "ports": {"A": "dout", "B": "one8", "S": "din", "Cin": "low1"},
+        },
+        {
+            "id": "acc_ram",
+            "type": "RAM",
+            "addr_bits": pw,
+            "data_bits": 8,
+            "attrs": {"asyncread": "true"},
+            "ports": {
+                "A": "acc_addr",
+                "Din": "din",
+                "Dout": "dout",
+                "W": "vote_w",
+                "Clk": "tick",
+            },
+        },
+        # --- argmax (mode=1) ---
+        {
+            "id": "cmp",
+            "type": "Comparator",
+            "width": 8,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "dout", "B": "max_val", "GT": "gt"},
+        },
+        {
+            "id": "amx_en",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["mode", "gt"],
+            "out": "amx_en",
+        },
+        {
+            "id": "mval",
+            "type": "Register",
+            "width": 8,
+            "ports": {
+                "D": "dout",
+                "Q": "max_val",
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "amx_en",
+            },
+        },
+        {
+            "id": "maddr",
+            "type": "Register",
+            "width": pw,
+            "ports": {
+                "D": "scan_addr",
+                "Q": "max_addr",
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "amx_en",
+            },
+        },
+        {
+            "id": "sp_dec",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "max_addr", "0": "det_rho", "1": "det_theta"},
+        },
+    ]
+    return {
+        "name": "d4_detect",
+        "main": "main",
+        "imports": ["./rho_datapath.json"],
+        "_comment": (
+            f"Stage D / D4b — vote→scan→argmax 통합 검출. mode=0: {img_dim}×{img_dim} edge_ROM 투표(D3b). "
+            f"mode=1: (theta_s 0..179, rho_s 0..{ora['span'] - 1}+rho_min={ora['rho_min']}) 스캔으로 acc_RAM 읽어 running-max → "
+            f"max_addr Splitter 분해 → det_theta/det_rho. rst는 카운터·argmax만 0(acc_RAM 유지). 페이즈는 외부 mode로 전환. "
+            f"hough_ref.py --detect 생성. 기대 SSOT는 d4_detect_oracle(동일 스캔순서 running-max). D4bDetectTest 대조."
+        ),
+        "circuits": [
+            {
+                "name": "main",
+                "io": {
+                    "in": ["tick", "rst", "mode"],
+                    "out": ["det_theta", "det_rho", "max_val"],
+                    "widths": {
+                        "tick": 1,
+                        "rst": 1,
+                        "mode": 1,
+                        "det_theta": half,
+                        "det_rho": half,
+                        "max_val": 8,
+                    },
+                },
+                "components": comps,
+            }
+        ],
+    }
+
+
+def print_d4_detect_oracle(edges, img_dim, cos_q, sin_q, c):
+    ora = d4_detect_oracle(edges, cos_q, sin_q, c)
+    vote_ticks = sum(
+        c["N_THETA"] if (x, y) in edges else 1
+        for y in range(img_dim)
+        for x in range(img_dim)
+    )
+    print(f"=== D4b 검출 오라클 — edges={edges}, {img_dim}×{img_dim} ===")
+    print(
+        f"  rho_idx 범위 [{ora['rho_min']},{ora['rho_max']}] span={ora['span']}, 투표틱={vote_ticks}, 스캔틱={ora['scan_ticks']}"
+    )
+    print(
+        f"  검출: det_theta={ora['det_theta']}, det_rho={ora['det_rho']}, max_val={ora['max_val']}"
+    )
+    print(
+        f"\n// Java: int VOTE_TICKS={vote_ticks}; int SCAN_TICKS={ora['scan_ticks']}; "
+        f"int DET_THETA={ora['det_theta']}, DET_RHO={ora['det_rho']}, MAX_VAL={ora['max_val']};"
+    )
+    return ora
+
+
 def write_circuit(path, pla_table, c, debug=False):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(build_circuit(pla_table, c, debug), f, ensure_ascii=False, indent=2)
@@ -658,6 +1038,12 @@ def main():
     ap.add_argument("--img", type=int, default=8, help="D3 정사각 이미지 한 변")
     ap.add_argument(
         "--emit-d3", dest="emit_d3", default=None, help="d3_vote.json 출력 경로"
+    )
+    ap.add_argument(
+        "--detect", default=None, help="D4b 엣지셋: 'x,y;...' (vote→scan→argmax)"
+    )
+    ap.add_argument(
+        "--emit-d4", dest="emit_d4", default=None, help="d4_detect.json 출력 경로"
     )
     run(ap.parse_args())
 
