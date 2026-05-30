@@ -1,0 +1,34 @@
+{
+  "name": "d3_control",
+  "main": "main",
+  "_comment": "Stage D / D3a — 이중 루프 + 엣지 skip 제어 FSM (rho/acc 없이 제어만 검증). edge_ROM(16픽셀, 엣지 at 0,3,7,8)을 pix_counter로 스캔. 엣지 아니면 1틱 skip(pix_adv), 엣지면 theta_counter 0..179 스윕(180틱) 후 th_carry로 pix_adv. ★조합루프 회피: theta.Reset=NOT is_edge(pix에만 의존, th_carry 비의존). 연속 엣지(7,8)는 카운터 자연 wrap. acc_w=run&is_edge(투표 게이트=theta.En). D3ControlTest가 Java FSM과 lockstep 대조.",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": ["tick", "rst", "run"],
+        "out": ["pix", "theta", "is_edge", "acc_w"],
+        "widths": {"tick": 1, "rst": 1, "run": 1, "pix": 4, "theta": 8, "is_edge": 1, "acc_w": 1}
+      },
+      "components": [
+        {"id": "high", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "high"}},
+
+        {"id": "edge_rom", "type": "ROM", "addr_bits": 4, "data_bits": 1,
+         "contents": [1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+         "ports": {"A": "pix", "D": "is_edge"}},
+
+        {"id": "pixcnt", "type": "Counter", "width": 4, "attrs": {"max": "15"}, "label": "PixCnt",
+         "ports": {"Clk": "tick", "Reset": "rst", "En": "pix_adv", "UpDown": "high", "Q": "pix", "Carry": "_pw"}},
+        {"id": "thcnt", "type": "Counter", "width": 8, "attrs": {"max": "179"}, "label": "ThCnt",
+         "ports": {"Clk": "tick", "Reset": "th_reset", "En": "acc_w", "UpDown": "high", "Q": "theta", "Carry": "th_carry"}},
+
+        {"id": "n_edge", "type": "NOT", "in": ["is_edge"], "out": "not_edge"},
+        {"id": "th_reset", "type": "OR", "inputs": 2, "in": ["rst", "not_edge"], "out": "th_reset"},
+        {"id": "acc_w", "type": "AND", "inputs": 2, "in": ["run", "is_edge"], "out": "acc_w"},
+        {"id": "e_and_c", "type": "AND", "inputs": 2, "in": ["is_edge", "th_carry"], "out": "edge_carry"},
+        {"id": "padv_pre", "type": "OR", "inputs": 2, "in": ["not_edge", "edge_carry"], "out": "pix_adv_pre"},
+        {"id": "padv", "type": "AND", "inputs": 2, "in": ["run", "pix_adv_pre"], "out": "pix_adv"}
+      ]
+    }
+  ]
+}

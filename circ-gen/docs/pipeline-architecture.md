@@ -128,7 +128,7 @@ Main.main(args)
   ├─ Validator.validate(netlist)
   │    └─ for each circuit:
   │         ├─ seedFromIo()                 [io.in을 driver로, io.out을 consumer로]
-  │         ├─ ComponentValidator.validate() [11가지 type dispatch]
+  │         ├─ ComponentValidator.validate() [16가지 type dispatch + byPortSpec fall-through]
   │         ├─ NetWidthTracker.recordAll()
   │         ├─ checkUndrivenNets()
   │         ├─ warnDanglingDrivers()
@@ -169,21 +169,33 @@ N을 받아 소인수분해 → threshold 이하 그리디 묶기로 계층 추�
 
 ## 6. 확장 포인트 — "X를 추가하려면 어디를?"
 
+부품 전체 카탈로그(정적·동적 분류 + port·attr·앵커) → [netlist-schema §부품 카탈로그 (SSOT)](netlist-schema.md#부품-카탈로그-ssot).
+
 ### 6-1. 새 부품 추가 (예: `XOR3`)
 
-**정적 부품** (포트가 attribute에 의존 안 함):
+**정적 부품** (port count·name이 attribute와 무관, 폭만 가변):
 1. [FactoryRegistry.java](../src/main/java/circgen/emit/FactoryRegistry.java) — 생성자에 `bind("XOR3", "Logisim 이름", lib)` 한 줄
-2. [PortSpec.java](../src/main/java/circgen/emit/PortSpec.java) — 정적 REGISTRY에 새 PortSpec 한 entry
+2. [PortSpec.java](../src/main/java/circgen/emit/PortSpec.java) — 정적 REGISTRY에 새 `PortSpec` 한 entry
 
 이게 끝. `ComponentValidator.isKnownType`은 `PortSpec.isKnown`을 통해 자동 인식.
 `AttrsBuilder.buildByPortSpec` + `Wirer.wireByPortSpec`이 fall-through로 처리.
 
-**동적 부품** (포트가 attribute에 의존, 예: ROM/RAM/Splitter):
-1. FactoryRegistry, PortSpec — 위와 동일하되 PortSpec은 옵션
-2. [AttrsBuilder.java](../src/main/java/circgen/emit/AttrsBuilder.java) — dispatcher에 분기 + 전용 helper
-3. [Wirer.java](../src/main/java/circgen/emit/Wirer.java) — dispatcher에 분기 + 전용 wire 함수
-4. [ComponentValidator.java](../src/main/java/circgen/netlist/ComponentValidator.java) — 분기 추가 (옵션)
-5. [NetWidthTracker.java](../src/main/java/circgen/netlist/NetWidthTracker.java) — width 계산 case
+현재 정적 부품 30개 (DFF/Register/Counter/Comparator/Adder/Subtractor/Multiplier/Divider/Absolute/MinMax/Negator/SquareRoot/Shifter/BitFinder/BitSelector/BitExtender/PLA/TFlipFlop/JKFlipFlop/SRFlipFlop/Random/ShiftRegister/RgbLed/SevenSegment/Video/Button/LED/HexDigit/Clock/Constant).
+
+**동적 부품** (port count가 attribute에 의존):
+1. FactoryRegistry — 정적과 동일
+2. PortSpec — **등록 안 함** (있으면 fall-through로 잘못 wiring됨)
+3. [Wirer.java](../src/main/java/circgen/emit/Wirer.java) — `wireComponent` dispatcher에 분기 + 전용 `wireXxx` 함수
+4. [AttrsBuilder.java](../src/main/java/circgen/emit/AttrsBuilder.java) — dispatcher에 분기 + 전용 `buildXxxAttrs` helper (attr 의존도 높을 때)
+5. [ComponentValidator.java](../src/main/java/circgen/netlist/ComponentValidator.java) — `validate` dispatch에 분기 + 전용 `validateXxx` (port name 검증 필요할 때)
+6. [NetWidthTracker.java](../src/main/java/circgen/netlist/NetWidthTracker.java) — width 추적 케이스 (port가 attr-derived width일 때)
+
+현재 동적 부품 20개:
+- 게이트 가변 inputs: AND, OR, NAND, NOR, XOR, XNOR, NOT, BUFFER
+- 플렉서/엔코더: Splitter, Decoder, Multiplexer, Demultiplexer, PriorityEncoder
+- 메모리: ROM, RAM, DualRAM
+- I/O 가변 grid: DotMatrix, LedBar, DipSwitch
+- 다입력 산술: BitAdder
 
 ### 6-2. 새 매크로 추가
 

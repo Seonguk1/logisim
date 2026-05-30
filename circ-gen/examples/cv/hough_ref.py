@@ -1,0 +1,666 @@
+"""Hough rho_datapath 레퍼런스 + 회로 생성기 (Stage D / D1).
+
+테스트-우선 오라클: 회로가 할 비트정확 정수연산을 numpy로 먼저 고정한다.
+  rho_scaled = ex*cos_q[θ] + ey*sin_q[θ]   (signed 곱+합)
+  rho_pix    = rho_scaled >> K              (산술 우시프트 = floor)
+  rho_idx    = rho_pix + offset             (비음수 주소화)
+또한 trig_lut(PLA, θ→cos_q‖sin_q) 테이블과 rho_datapath.json을 생성한다.
+회로 구조는 검증된 rgb_to_gray_kernel 패턴(Multiplier Out+Cout → Splitter 2W product)을 그대로 따른다.
+
+사용:
+  python hough_ref.py                 # 개발 스펙(128/180/K8) → rho_datapath.json + 기대 테이블
+  python hough_ref.py --R 256         # 시연 스펙
+  python hough_ref.py --emit-only     # JSON 안 쓰고 기대 테이블만
+"""
+
+import argparse
+import json
+import math
+import sys
+
+DEV_SPEC = dict(R=128, N_THETA=180, K=8)
+OUT_DEFAULT = "rho_datapath.json"
+
+
+def run(args):
+    # 1. 스펙에서 파생 상수 계산 (LUT 비트, 기하, 버스폭)
+    c = derive_constants(args.R, args.theta, args.k)
+    # 2. cos/sin 정수 LUT + PLA 테이블 문자열
+    cos_q, sin_q = build_trig_lut(c)
+    pla_table = pla_table_str(cos_q, sin_q, c)
+    # 2b. (D2) 누적 오라클 모드 — RAM RMW 검증용 기대 셀값만 출력하고 종료
+    if args.acc:
+        print_acc_oracle(args.acc, args.passes, cos_q, sin_q, c)
+        return
+    # 2c. (D3) 통합 투표 회로 생성 + 엣지셋 누적 오라클
+    if args.edges:
+        edges = parse_edges(args.edges)
+        if args.emit_d3:
+            write_d3_circuit(args.emit_d3, edges, args.img, pla_table, c)
+            print(
+                f"[생성] {args.emit_d3} ({args.img}×{args.img} edge_ROM, edges={edges})"
+            )
+        print_d3_oracle(edges, args.img, cos_q, sin_q, c)
+        return
+    # 3. 기대값 테스트 벡터 (오라클) 생성·출력
+    vectors = test_vectors(cos_q, sin_q, c)
+    print_summary(c, cos_q, sin_q)
+    print_vectors(vectors, c)
+    # 4. rho_datapath.json 생성 (요청 시)
+    if not args.emit_only:
+        write_circuit(args.out, pla_table, c, args.debug)
+        print(
+            f"\n[생성] {args.out}  (PLA {c['N_THETA']}행, W_mult={c['lut_bits']}, product/adder width={c['pw']})"
+        )
+
+
+def derive_constants(R, n_theta, k):
+    scale = 1 << k
+    xy_bits = (R - 1).bit_length()  # 좌표 비트 (127→7, 255→8)
+    theta_bits = (n_theta - 1).bit_length()  # 180→8
+    lut_bits = k + 2  # cos_q∈[-scale,scale] signed → K+2 비트
+    pw = 2 * lut_bits  # Multiplier Out+Cout 결합 = 2W product
+    # rho 기하: 코너 전수로 범위/offset/빈수
+    cq = [
+        round(math.cos(math.radians(t * 180.0 / n_theta)) * scale)
+        for t in range(n_theta)
+    ]
+    sq = [
+        round(math.sin(math.radians(t * 180.0 / n_theta)) * scale)
+        for t in range(n_theta)
+    ]
+    rhos = [
+        (cx * cq[t] + cy * sq[t]) >> k
+        for t in range(n_theta)
+        for cx in (0, R - 1)
+        for cy in (0, R - 1)
+    ]
+    rmin, rmax = min(rhos), max(rhos)
+    offset = -rmin
+    n_rho = rmax - rmin + 1
+    rho_bits = (n_rho - 1).bit_length()
+    return dict(
+        R=R,
+        N_THETA=n_theta,
+        K=k,
+        scale=scale,
+        xy_bits=xy_bits,
+        theta_bits=theta_bits,
+        lut_bits=lut_bits,
+        pw=pw,
+        offset=offset,
+        n_rho=n_rho,
+        rho_bits=rho_bits,
+        rmin=rmin,
+        rmax=rmax,
+    )
+
+
+def build_trig_lut(c):
+    cos_q = [
+        round(math.cos(math.radians(t * 180.0 / c["N_THETA"])) * c["scale"])
+        for t in range(c["N_THETA"])
+    ]
+    sin_q = [
+        round(math.sin(math.radians(t * 180.0 / c["N_THETA"])) * c["scale"])
+        for t in range(c["N_THETA"])
+    ]
+    return cos_q, sin_q
+
+
+def pla_table_str(cos_q, sin_q, c):
+    # trig_pack = (cos_q & mask) << lut_bits | (sin_q & mask)  — hi=cos, lo=sin. MSB first.
+    mask = (1 << c["lut_bits"]) - 1
+    rows = []
+    for t in range(c["N_THETA"]):
+        pack = ((cos_q[t] & mask) << c["lut_bits"]) | (sin_q[t] & mask)
+        in_pat = format(t, f"0{c['theta_bits']}b")
+        out_pat = format(pack, f"0{c['pw']}b")
+        rows.append(f"{in_pat} {out_pat}")
+    return "\n".join(rows)
+
+
+def rho_idx_ref(ex, ey, t, cos_q, sin_q, c):
+    rho_scaled = ex * cos_q[t] + ey * sin_q[t]  # signed 곱+합
+    rho_pix = rho_scaled >> c["K"]  # 산술 floor
+    rho_idx = (rho_pix + c["offset"]) & ((1 << c["rho_bits"]) - 1)
+    return rho_scaled, rho_pix, rho_idx
+
+
+def test_vectors(cos_q, sin_q, c):
+    R = c["R"]
+    coords = [
+        (0, 0),
+        (R - 1, 0),
+        (0, R - 1),
+        (R - 1, R - 1),
+        ((R - 1) // 2, (R - 1) // 2),
+        (R // 4, 3 * R // 4),
+    ]
+    thetas = [
+        0,
+        c["N_THETA"] // 4,
+        c["N_THETA"] // 2,
+        3 * c["N_THETA"] // 4,
+        c["N_THETA"] - 1,
+    ]
+    out = []
+    for ex, ey in coords:
+        for t in thetas:
+            rs, rp, ri = rho_idx_ref(ex, ey, t, cos_q, sin_q, c)
+            out.append((ex, ey, t, cos_q[t], sin_q[t], rs, rp, ri))
+    return out
+
+
+def acc_flat_addr(rho_idx, theta, c):
+    # 누적 RAM 평탄주소: theta(상위) ‖ rho_idx(하위 pw//2비트). 회로 acc_addr_pack과 동일.
+    return (theta << (c["pw"] // 2)) | rho_idx
+
+
+def acc_oracle(ex, ey, cos_q, sin_q, c):
+    # 단일 픽셀 투표: 각 theta가 (rho_idx(θ), θ) distinct 셀에 1표. 1패스면 모두 +1.
+    rows = []
+    for t in range(c["N_THETA"]):
+        _, _, ri = rho_idx_ref(ex, ey, t, cos_q, sin_q, c)
+        rows.append((t, ri, acc_flat_addr(ri, t, c)))
+    return rows
+
+
+def print_acc_oracle(spec, passes, cos_q, sin_q, c):
+    ex, ey = (int(v) for v in spec.split(","))
+    rows = acc_oracle(ex, ey, cos_q, sin_q, c)
+    sample = [
+        0,
+        c["N_THETA"] // 4,
+        c["N_THETA"] // 2,
+        3 * c["N_THETA"] // 4,
+        c["N_THETA"] - 1,
+    ]
+    print(f"=== D2 누적 오라클 — 픽셀 ({ex},{ey}), passes={passes} ===")
+    print(
+        f"  단일 픽셀은 θ마다 distinct 셀 → {passes}회 투표 후 각 셀 = {passes} (RMW 누적 검증)"
+    )
+    print(f"{'theta':>6} {'rho_idx':>8} {'flat_addr':>10} {'expect':>7}")
+    for t in sample:
+        print(f"{rows[t][0]:>6} {rows[t][1]:>8} {rows[t][2]:>10} {passes:>7}")
+    arr = ", ".join(f"{{{rows[t][0]},{passes}}}" for t in sample)
+    print(f"\n// Java (theta, expected_count) for pixel ({ex},{ey}): {{{arr}}}")
+
+
+def parse_edges(spec):
+    return [tuple(int(v) for v in p.split(",")) for p in spec.split(";")]
+
+
+def edge_rom_contents(edges, img_dim):
+    rom = [0] * (img_dim * img_dim)
+    for x, y in edges:
+        rom[y * img_dim + x] = 1
+    return rom
+
+
+def acc_oracle_edges(edges, cos_q, sin_q, c):
+    # 엣지 픽셀들을 전 θ 투표 → 누적공간 {flat_addr: count}.
+    acc = {}
+    for x, y in edges:
+        for t in range(c["N_THETA"]):
+            _, _, ri = rho_idx_ref(x, y, t, cos_q, sin_q, c)
+            fa = acc_flat_addr(ri, t, c)
+            acc[fa] = acc.get(fa, 0) + 1
+    return acc
+
+
+def d3_readback_targets(edges, acc, cos_q, sin_q, c):
+    # 테스트가 readback할 (flat_addr, expected) — peak / θ=0 한 셀 / 빈 셀.
+    peak_fa = max(acc, key=acc.get)
+    x0, y0 = edges[0]
+    _, _, ri0 = rho_idx_ref(x0, y0, 0, cos_q, sin_q, c)  # θ=0 → ρ=x0
+    th0_fa = acc_flat_addr(ri0, 0, c)
+    empty_fa = next(fa for fa in range(1 << c["pw"]) if fa not in acc)  # 미투표 셀
+    return [(peak_fa, acc[peak_fa]), (th0_fa, acc[th0_fa]), (empty_fa, 0)]
+
+
+def write_d3_circuit(path, edges, img_dim, pla_table, c):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(
+            build_d3_circuit(edges, img_dim, pla_table, c),
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+
+def build_d3_circuit(edges, img_dim, pla_table, c):
+    img_bits = (img_dim * img_dim - 1).bit_length()
+    xyb = (img_dim - 1).bit_length()
+    pw, th, xy, half = c["pw"], c["theta_bits"], c["xy_bits"], c["pw"] // 2
+    comps = [
+        {
+            "id": "high",
+            "type": "Constant",
+            "value": 1,
+            "width": 1,
+            "ports": {"Out": "high"},
+        },
+        {
+            "id": "one8",
+            "type": "Constant",
+            "value": 1,
+            "width": 8,
+            "ports": {"Out": "one8"},
+        },
+        {
+            "id": "low1",
+            "type": "Constant",
+            "value": 0,
+            "width": 1,
+            "ports": {"Out": "low1"},
+        },
+        {
+            "id": "edge_rom",
+            "type": "ROM",
+            "addr_bits": img_bits,
+            "data_bits": 1,
+            "contents": edge_rom_contents(edges, img_dim),
+            "ports": {"A": "pix", "D": "is_edge"},
+        },
+        {
+            "id": "pixcnt",
+            "type": "Counter",
+            "width": img_bits,
+            "attrs": {"max": str(img_dim * img_dim - 1)},
+            "label": "PixCnt",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "pix_adv",
+                "UpDown": "high",
+                "Q": "pix",
+                "Carry": "_pw",
+            },
+        },
+        {
+            "id": "thcnt",
+            "type": "Counter",
+            "width": th,
+            "attrs": {"max": str(c["N_THETA"] - 1)},
+            "label": "ThCnt",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "th_reset",
+                "En": "acc_w",
+                "UpDown": "high",
+                "Q": "theta",
+                "Carry": "th_carry",
+            },
+        },
+        {"id": "n_edge", "type": "NOT", "in": ["is_edge"], "out": "not_edge"},
+        {
+            "id": "th_reset",
+            "type": "OR",
+            "inputs": 2,
+            "in": ["rst", "not_edge"],
+            "out": "th_reset",
+        },
+        {
+            "id": "acc_w",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["run", "is_edge"],
+            "out": "acc_w",
+        },
+        {
+            "id": "e_and_c",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["is_edge", "th_carry"],
+            "out": "edge_carry",
+        },
+        {
+            "id": "padv_pre",
+            "type": "OR",
+            "inputs": 2,
+            "in": ["not_edge", "edge_carry"],
+            "out": "pix_adv_pre",
+        },
+        {
+            "id": "padv",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["run", "pix_adv_pre"],
+            "out": "pix_adv",
+        },
+        {
+            "id": "sp_pix",
+            "type": "Splitter",
+            "width": img_bits,
+            "ports": {"Combined": "pix", "0": "x_img", "1": "y_img"},
+        },
+        {
+            "id": "ext_ex",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(xyb), "out_width": str(xy), "type": "zero"},
+            "ports": {"In": "x_img", "Out": "ex7"},
+        },
+        {
+            "id": "ext_ey",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(xyb), "out_width": str(xy), "type": "zero"},
+            "ports": {"In": "y_img", "Out": "ey7"},
+        },
+        {
+            "id": "rho",
+            "type": "SUBCIRCUIT",
+            "of": "rho_datapath",
+            "ports": {"ex": "ex7", "ey": "ey7", "theta": "theta", "rho_idx": "rho_idx"},
+        },
+        {
+            "id": "ext_th",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(th), "out_width": str(half), "type": "zero"},
+            "ports": {"In": "theta", "Out": "theta_hi"},
+        },
+        {
+            "id": "sp_addr",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "voted_addr", "0": "rho_idx", "1": "theta_hi"},
+        },
+        {
+            "id": "addr_mux",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": pw,
+            "ports": {
+                "Sel": "rb",
+                "In0": "voted_addr",
+                "In1": "rb_addr",
+                "Out": "acc_addr",
+            },
+        },
+        {
+            "id": "acc_inc",
+            "type": "Adder",
+            "width": 8,
+            "ports": {"A": "dout", "B": "one8", "S": "din", "Cin": "low1"},
+        },
+        {
+            "id": "acc_ram",
+            "type": "RAM",
+            "addr_bits": pw,
+            "data_bits": 8,
+            "attrs": {"asyncread": "true"},
+            "ports": {
+                "A": "acc_addr",
+                "Din": "din",
+                "Dout": "dout",
+                "W": "acc_w",
+                "Clk": "tick",
+            },
+        },
+    ]
+    return {
+        "name": "d3_vote",
+        "main": "main",
+        "imports": ["./rho_datapath.json"],
+        "_comment": (
+            f"Stage D / D3b — 제어(D3a)+투표(D1 rho_datapath+D2 acc_RAM 1틱 RMW) 통합. {img_dim}×{img_dim} edge_ROM "
+            f"스캔 → 엣지면 180θ 투표(acc_addr=(θ<<{half})|rho_idx, addr_mux로 voting/readback 전환). run=1,rb=0로 "
+            f"한 패스 투표 → run=0,rb=1로 rb_addr 직접 주소해 dout 읽어 누적공간 검증. hough_ref.py --edges 생성. "
+            f"기대값 SSOT는 같은 스크립트 acc_oracle_edges. D3bVoteTest가 numpy Hough와 대조."
+        ),
+        "circuits": [
+            {
+                "name": "main",
+                "io": {
+                    "in": ["tick", "rst", "run", "rb", "rb_addr"],
+                    "out": ["pix", "theta", "dout"],
+                    "widths": {
+                        "tick": 1,
+                        "rst": 1,
+                        "run": 1,
+                        "rb": 1,
+                        "rb_addr": pw,
+                        "pix": img_bits,
+                        "theta": th,
+                        "dout": 8,
+                    },
+                },
+                "components": comps,
+            }
+        ],
+    }
+
+
+def print_d3_oracle(edges, img_dim, cos_q, sin_q, c):
+    acc = acc_oracle_edges(edges, cos_q, sin_q, c)
+    targets = d3_readback_targets(edges, acc, cos_q, sin_q, c)
+    total_ticks = sum(
+        c["N_THETA"] if (x, y) in edges else 1
+        for y in range(img_dim)
+        for x in range(img_dim)
+    )
+    print(f"=== D3b 누적 오라클 — edges={edges}, {img_dim}×{img_dim} ===")
+    print(
+        f"  투표 틱수(한 패스)={total_ticks}, 누적 셀 수={len(acc)}, peak={max(acc.values())}"
+    )
+    print(f"{'flat_addr':>10} {'expect':>7}  (peak / θ=0 / empty)")
+    for fa, cnt in targets:
+        print(f"{fa:>10} {cnt:>7}")
+    arr = ", ".join(f"{{{fa},{cnt}}}" for (fa, cnt) in targets)
+    print(f"\n// Java: int TOTAL_TICKS={total_ticks}; int[][] RB={{{arr}}};")
+
+
+def write_circuit(path, pla_table, c, debug=False):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(build_circuit(pla_table, c, debug), f, ensure_ascii=False, indent=2)
+
+
+def build_circuit(pla_table, c, debug=False):
+    lb, pw, xy, th, rb = (
+        c["lut_bits"],
+        c["pw"],
+        c["xy_bits"],
+        c["theta_bits"],
+        c["rho_bits"],
+    )
+    comps = [
+        {
+            "id": "cin",
+            "type": "Constant",
+            "value": 0,
+            "width": lb,
+            "ports": {"Out": "cin"},
+        },
+        {
+            "id": "low1",
+            "type": "Constant",
+            "value": 0,
+            "width": 1,
+            "ports": {"Out": "low1"},
+        },
+        {
+            "id": "shK",
+            "type": "Constant",
+            "value": c["K"],
+            "width": 5,
+            "ports": {"Out": "shk"},
+        },
+        {
+            "id": "offC",
+            "type": "Constant",
+            "value": c["offset"],
+            "width": pw,
+            "ports": {"Out": "offc"},
+        },
+        {
+            "id": "trig_lut",
+            "type": "PLA",
+            "attrs": {"table": pla_table},
+            "ports": {"In": "theta", "Out": "trig_pack"},
+        },
+        {
+            "id": "sp_trig",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "trig_pack", "0": "sin_q", "1": "cos_q"},
+        },
+        {
+            "id": "ext_ex",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(xy), "out_width": str(lb), "type": "zero"},
+            "ports": {"In": "ex", "Out": "ex_m"},
+        },
+        {
+            "id": "ext_ey",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(xy), "out_width": str(lb), "type": "zero"},
+            "ports": {"In": "ey", "Out": "ey_m"},
+        },
+        {
+            "id": "mul_x",
+            "type": "Multiplier",
+            "width": lb,
+            "attrs": {"mode": "twosComplement"},
+            "ports": {
+                "A": "ex_m",
+                "B": "cos_q",
+                "Cin": "cin",
+                "Out": "px_lo",
+                "Cout": "px_hi",
+            },
+        },
+        {
+            "id": "mul_y",
+            "type": "Multiplier",
+            "width": lb,
+            "attrs": {"mode": "twosComplement"},
+            "ports": {
+                "A": "ey_m",
+                "B": "sin_q",
+                "Cin": "cin",
+                "Out": "py_lo",
+                "Cout": "py_hi",
+            },
+        },
+        {
+            "id": "sp_px",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "prod_x", "0": "px_lo", "1": "px_hi"},
+        },
+        {
+            "id": "sp_py",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "prod_y", "0": "py_lo", "1": "py_hi"},
+        },
+        {
+            "id": "add",
+            "type": "Adder",
+            "width": pw,
+            "ports": {"A": "prod_x", "B": "prod_y", "S": "rho_scaled", "Cin": "low1"},
+        },
+        {
+            "id": "shr",
+            "type": "Shifter",
+            "width": pw,
+            "attrs": {"shift": "ar"},
+            "ports": {"In": "rho_scaled", "Sh": "shk", "Out": "rho_pix"},
+        },
+        {
+            "id": "add_off",
+            "type": "Adder",
+            "width": pw,
+            "ports": {"A": "rho_pix", "B": "offc", "S": "rho_idx_full", "Cin": "low1"},
+        },
+        {
+            "id": "sp_idx",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "rho_idx_full", "0": "rho_idx", "1": "_rhi"},
+        },
+    ]
+    outs = ["rho_idx"]
+    widths = {"ex": xy, "ey": xy, "theta": th, "rho_idx": pw // 2}
+    if debug:
+        for net, w in (
+            ("cos_q", lb),
+            ("sin_q", lb),
+            ("rho_scaled", pw),
+            ("rho_pix", pw),
+            ("rho_idx_full", pw),
+        ):
+            outs.append(net)
+            widths[net] = w
+    return {
+        "name": "rho_datapath",
+        "main": "rho_datapath",
+        "_comment": (
+            f"Stage D / D1 — Hough rho 데이터패스. (ex,ey,theta) -> rho_idx. "
+            f"스펙 R={c['R']}/theta={c['N_THETA']}/K={c['K']}, offset={c['offset']}, N_RHO={c['n_rho']}. "
+            f"trig_lut(PLA)로 theta->cos_q‖sin_q LUT, Multiplier 2개(twosComplement)로 ex*cos+ey*sin, "
+            f"Adder 합, Shifter ar로 >>K, +offset, BitSelector로 rho_idx({rb}b) 추출. "
+            f"hough_ref.py 생성물 — 기대값은 같은 스크립트의 numpy 오라클이 SSOT. rgb_to_gray_kernel 패턴 차용."
+        ),
+        "circuits": [
+            {
+                "name": "rho_datapath",
+                "io": {"in": ["ex", "ey", "theta"], "out": outs, "widths": widths},
+                "components": comps,
+            }
+        ],
+    }
+
+
+def print_summary(c, cos_q, sin_q):
+    print(
+        f"=== Hough rho_datapath 스펙 R={c['R']} θ={c['N_THETA']} K={c['K']} (scale={c['scale']}) ==="
+    )
+    print(
+        f"  좌표폭 xy_bits={c['xy_bits']}, theta_bits={c['theta_bits']}, lut_bits={c['lut_bits']} (cos_q∈[{min(cos_q)},{max(cos_q)}])"
+    )
+    print(
+        f"  rho_pix∈[{c['rmin']},{c['rmax']}], offset=+{c['offset']}, N_RHO={c['n_rho']}, rho_bits={c['rho_bits']}"
+    )
+    print(f"  Multiplier width={c['lut_bits']}, product/adder width(pw)={c['pw']}")
+
+
+def print_vectors(vectors, c):
+    print("\n=== 기대 테스트 벡터 (오라클) — Java SimulateMain 대조용 ===")
+    print(
+        f"{'ex':>4} {'ey':>4} {'θ':>4} | {'cos_q':>6} {'sin_q':>6} | {'rho_scaled':>10} {'rho_pix':>8} | {'rho_idx':>7}"
+    )
+    for ex, ey, t, cq, sq, rs, rp, ri in vectors:
+        print(f"{ex:>4} {ey:>4} {t:>4} | {cq:>6} {sq:>6} | {rs:>10} {rp:>8} | {ri:>7}")
+    print("\n// Java 배열 (ex,ey,theta,expected_rho_idx):")
+    triples = ", ".join(
+        f"{{{ex},{ey},{t},{ri}}}" for (ex, ey, t, _, _, _, _, ri) in vectors
+    )
+    print(f"int[][] V = {{{triples}}};")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--R", type=int, default=DEV_SPEC["R"])
+    ap.add_argument("--theta", type=int, default=DEV_SPEC["N_THETA"])
+    ap.add_argument("--k", type=int, default=DEV_SPEC["K"])
+    ap.add_argument("--out", default=OUT_DEFAULT)
+    ap.add_argument("--emit-only", action="store_true")
+    ap.add_argument("--debug", action="store_true")
+    ap.add_argument(
+        "--acc", default=None, help="누적 오라클 모드: 'ex,ey' 픽셀의 기대 셀값 출력"
+    )
+    ap.add_argument(
+        "--passes", type=int, default=1, help="누적 투표 패스 수 (셀 기대값)"
+    )
+    ap.add_argument("--edges", default=None, help="D3 엣지셋: 'x,y;x,y;...'")
+    ap.add_argument("--img", type=int, default=8, help="D3 정사각 이미지 한 변")
+    ap.add_argument(
+        "--emit-d3", dest="emit_d3", default=None, help="d3_vote.json 출력 경로"
+    )
+    run(ap.parse_args())
+
+
+if __name__ == "__main__":
+    main()

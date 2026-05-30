@@ -1,12 +1,30 @@
 # circ-gen 작성 가이드
 
-새 회로를 JSON으로 작성할 때 따라할 cookbook. 워크플로우 + 자주 쓰는 패턴 + 알려진 제약.
+새 회로를 JSON으로 작성할 때 따라할 cookbook. 워크플로우 + 자주 쓰는 패턴 + 알려진 제약. AI 에이전트 대상 — 부품 type 빠르게 찾으려면 먼저 [netlist-schema §부품 카탈로그 (SSOT)](netlist-schema.md#부품-카탈로그-ssot).
 
 ---
 
 ## 워크플로우
 
 설계는 **계층적으로**, JSON은 **기계적으로** 옮긴다. 두 단계를 섞지 말 것.
+
+### 0단계 — Logisim 내장 부품부터 점검 (필수)
+
+회로를 짜기 전에 *"이 패턴이 Logisim 표준 부품에 이미 있는가?"* 한 번 확인.
+
+> ❌ **잘못**: "circ-gen에 없네 → 그럼 게이트 조합으로 직접 만들자."
+> ✅ **올바름**: "circ-gen에 없네 → [`netlist-schema 카탈로그`](netlist-schema.md#부품-카탈로그-ssot) 다시 확인 → 진짜 없으면 circ-gen에 추가 ([pipeline-architecture §6.1](pipeline-architecture.md#6-1-새-부품-추가-예-xor3))."
+
+CV 라인버퍼에서 inline `Register` 515개를 `ShiftRegister(64)` 8개로 바꿔 **약 11× 컴포넌트 감축** 실측 ([cv-hardware-plan §9-6](cv-hardware-plan.md)). 자주 빠뜨리는 후보:
+
+- N단 Register 체인 → `ShiftRegister`
+- 비트 카운트(template match) → `BitAdder` (popcount)
+- 부호/0 확장 → `BitExtender` (Splitter+Constant 대신)
+- 비트필드 추출 → `BitSelector`
+- argmax → `PriorityEncoder` (MUX 트리 대신)
+- 절댓값 / 최소·최대 → `Absolute` / `MinMax`
+- 차이 → `Subtractor`
+- 임의 진리표 → `PLA`
 
 ### 1단계 — 모듈 분해 (top-down)
 
@@ -300,6 +318,59 @@ Comparator는 **signed** 기본. `x`가 5-bit unsigned (0~31)일 때, signed로�
 - 자릿수 늘리려면: BCD 카운터를 자릿수만큼 만들고 carry로 다음 자리 enable
 
 여러 자리 점수 표시는 4-bit BCD 카운터 × N개를 carry chain으로 연결.
+
+### 15. ShiftRegister — N단 라인버퍼 / 지연 라인
+
+```json
+{"id":"line0", "type":"ShiftRegister", "width":4,
+ "attrs":{"length":"64", "parallel":"false"},
+ "ports":{"IN":"pix", "SH":"hi", "CK":"tick", "CLR":"rst", "OUT":"line0_out"}}
+```
+
+- `attrs.length` 1~64. parallel 출력은 비활성(serial-only) — 둘 다 필요하면 ShiftRegister 체인.
+- `SH=1`일 때 Clk 상승엣지마다 한 칸 shift. 라인버퍼/픽셀 지연/스트림 정렬 핵심 부품.
+- 포트명은 caps-lock (Logisim 컨벤션). `IN/SH/CK/CLR/OUT`.
+- 3×3 슬라이딩 윈도우 라인버퍼 예: [`examples/cv/line_buffer_3x3.json`](../examples/cv/line_buffer_3x3.json) — ShiftRegister 8개 + Register 7개로 256-stride × 2-line 지연 구현.
+
+### 16. BitAdder — popcount (다입력 1비트 합)
+
+```json
+{"id":"pop", "type":"BitAdder", "inputs":8,
+ "in":["b0","b1","b2","b3","b4","b5","b6","b7"],
+ "out":"count"}
+```
+
+- 다입력 부품 — `inputs` (또는 `in.length`)로 입력 개수 결정. 각 입력은 데이터 폭(`width`).
+- 출력 = sum of 1-bits across inputs. width=1 입력 N개면 출력 폭 = ⌈log2(N+1)⌉.
+- 템플릿 매칭에서 XNOR(픽셀, 템플릿) → BitAdder → 일치 픽셀 수.
+
+### 17. PriorityEncoder — argmax / 인덱스 인코딩
+
+```json
+{"id":"pe", "type":"PriorityEncoder", "select_bits":3,
+ "ports":{"Sel":"_",
+   "In0":"score0","In1":"score1","In2":"score2","In3":"score3",
+   "In4":"score4","In5":"score5","In6":"score6","In7":"score7",
+   "EnIn":"hi", "Out":"top_idx", "EnOut":"_eo", "GS":"any"}}
+```
+
+- 입력 N개 중 가장 높은 인덱스의 1을 골라 그 인덱스를 `Out`으로. `GS`=1 iff 입력 중 하나라도 high (any-button 검출에도 활용).
+- `select_bits` 1~5 (입력 2~32개). `EnIn`/`EnOut`은 캐스케이드용 — 단독 사용 시 EnIn=high, EnOut은 무시(`_eo`).
+- 다중 버튼 → mode 인코딩 + any_btn 검출 동시에 — [`examples/cv/mode_select.json`](../examples/cv/mode_select.json).
+
+### 18. PLA — 임의 진리표 (게이트 더미 대신)
+
+```json
+{"id":"lut", "type":"PLA",
+ "attrs":{
+   "table":"3 2\n000 00\n001 01\n010 01\n011 10\n100 01\n101 10\n110 10\n111 11"
+ },
+ "ports":{"In":"in3", "Out":"out2"}}
+```
+
+- `attrs.table` 첫 줄 `"INBITS OUTBITS"`, 이후 줄마다 `"입력패턴 출력패턴"` (공백 구분). MSB가 첫 문자.
+- 누락된 입력 조합은 출력 0. `-` 와일드카드 가능 (예: `"1-- 11"`).
+- 임의 조합회로(인코더, 디코더 변종, 활성화 LUT)를 게이트 트리 짜지 않고 한 컴포넌트로. `In`/`Out` 폭은 `table` 첫 줄에서 자동 도출.
 
 ---
 

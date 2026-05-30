@@ -50,7 +50,7 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 | **A3** | **3×3 Sobel** 엣지 검출 (gradient magnitude) | 엣지맵이 레퍼런스와 일치 (또는 허용오차 내) |
 
 - **데모 산출물**: 원본 ↔ 블러 ↔ 엣지맵을 Video로 나란히. image→image라 임팩트 강함.
-- **필요 circ-gen 모듈**: `Video`⭐, `ShiftRegister`(라인버퍼), `Multiplier`, `Absolute`, `Adder`(보유), `SquareRoot`/`MinMax`(magnitude), `BitExtender`(폭 맞춤).
+- **필요 circ-gen 모듈**: ✅ 전부 추가 완료 — `Video`, `ShiftRegister`, `Multiplier`, `Absolute`, `Adder`, `SquareRoot`, `MinMax`, `BitExtender`, `Subtractor`. 카탈로그 → [netlist-schema §부품 카탈로그](netlist-schema.md#부품-카탈로그-ssot).
 - **핵심 설계 과제**: 라인버퍼로 3×3 슬라이딩 윈도우 구성 (FPGA 영상처리 정석). 여기가 진짜 하드웨어 엔지니어링.
 - **함정**: ① Comparator/Adder signed — 8비트 픽셀(0~255) 처리 시 폭 +1 또는 0-패딩. ② Counter UNKNOWN-init → RST 토글. ③ Tick Frequency 올리기. (CLAUDE.md Trap 참조)
 
@@ -62,7 +62,7 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 | 색 검출 / 임계 (특정 색 영역 하이라이트) | 마스크가 레퍼런스 일치 |
 
 - **데모 산출물**: 컬러 입력 → 채널 분리 / 흑백 변환 / 색검출 결과를 RGB Video로.
-- **필요 circ-gen 모듈**: Video 컬러모드(24비트 RGB), `Splitter`로 RGB 채널 분리(보유), `Multiplier`(A에서 추가됨), `Comparator`(보유).
+- **필요 circ-gen 모듈**: ✅ 전부 보유 — Video 컬러모드(24비트 RGB), `Splitter`, `Multiplier`, `Comparator`. 추가 필요 0개.
 - A의 파이프라인 재사용 — 데이터 폭과 컬러모드만 확장.
 
 ### Stage C — 초소형 이미지 분류기
@@ -74,48 +74,121 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 
 - **유사도**: 이진 이미지면 XNOR+popcount(일치 픽셀 수), 그레이스케일이면 SAD(절댓값 차 합).
 - **argmax**: `PriorityEncoder` 또는 `MinMax` 트리.
-- **필요 circ-gen 모듈**: `PriorityEncoder`/`MinMax`, `BitAdder`(popcount), `SevenSegment`, (선택) `PLA`/`PlaRom`(비선형 활성화·LUT).
+- **필요 circ-gen 모듈**: ✅ 전부 추가 완료 — `PriorityEncoder`, `MinMax`, `BitAdder`(popcount), `SevenSegment`, `PLA`(비선형 활성화·LUT).
 - **데모 산출물**: 손글씨/도형 이미지 입력 → 7-세그먼트에 클래스 숫자. "회로가 숫자를 읽었다."
+
+### Stage D — Hough 직선검출 (컴퓨터비전 텀프 시연 본편)
+
+> 상태: **설계 확정 (2026-05-30)**. 구현 D1 착수 예정.
+> 컴퓨터비전 과목 텀프 시연용으로 선정. 다각도 브레인스토밍(7렌즈·3심사) 결과 학술·연출 양쪽 1위. "회로는 직선을 *찾지* 않는다 — 점들이 *투표*해서 *뽑는다*, 그 표가 쌓이는 게 화면에 보인다."
+
+**왜 이 주제인가 (시연 임팩트):** 교과서에서 Hough 누적공간(ρ-θ)은 추상 개념 그림 한 장으로만 박혀 있고, 학생도 교수도 그게 *실제로 채워지는 것*을 본 적이 없다. 그걸 CPU 없이 순수 게이트가, 엣지 픽셀마다 사인곡선 한 줄이 날아가 셀이 +1씩 밝아지고 → 진짜 직선 위치에 핫스팟이 솟아오르는 애니메이션으로 물질화한다. CV 교수 관객 직격. 정적 ROM 입력 + 검증된 RAM 골격으로 100% 재현(라이브 카메라 도박 없음).
+
+#### 확정 수치 스펙 (numpy 비트정확 모사로 실증)
+
+| 항목 | 시연(본편) | 개발(반복검증) | 근거 |
+|---|---|---|---|
+| 입력 해상도 | **256×256** | 128×128 | sequential-theta라 해상도↑는 컴포넌트 거의 불변, 시뮬틱만↑(타임랩스로 +임팩트). 256은 §7-ter가 0.3초 스캔 검증한 해상도. |
+| θ 빈 | **180 (1° 간격)** | 180 | OpenCV 기본 해상도, 사인곡선 매끄러움, dθ=0.0° 정확검출. |
+| cos/sin 고정소수점 | **K=8 (scale 256, signed)** | K=8 | K 스윕 실측: K≥6에서 ρ오차 1px 빈 이하, 그 이상은 LUT폭 낭비. |
+| ρ | offset로 비음수화, 누적 셀 **data 8bit** | 동일 | θ>90°에서 ρ<0 → offset(코너 전수로 산출). 256: ρ_idx ~10bit. |
+| 누적공간 | **616×180 ≈ 110K 셀** | 307×180 ≈ 55K | 진짜 Hough viz 크기. RAM 셀은 attr이라 무비용. |
+
+**스펙 스윕 근거(핫스팟 선명도 SNR/p99.9 = 핫스팟이 클러터보다 몇 배 밝은가):** 96/90→3.9, 128/180→6.4, 192/180→8.3, **256/180→10.0**. 사인곡선 수(=엣지px) 401→2088(5×). "임팩트가 전부" 기준에서 클수록 단조 우세, 비용은 시뮬시간뿐(256=~1M틱, 256kHz면 ~4초). 개발은 128로 빠르게(4초→1.2초) 돌리고 시연 직전 256으로 점프 — JSON 숫자만, 커널 불변.
+
+#### 아키텍처 — sequential-theta + 3페이즈 FSM
+
+§7-ter 제어 골격(원샷 스캔/in_scan 게이팅/Counter.Carry 종료/버튼 트리거) **재사용**, scatter 누적 데이터패스는 **신규**.
+
+```
+PHASE1 (EDGE)   ROM→sobel_kernel→threshold→edge_RAM에 엣지맵 굽기 (line_buffer는 여기서만 흐름 → 동결문제 회피)
+PHASE2 (VOTE)   edge_RAM 스캔(외부 카운터) × θ 스윕(내부 카운터)
+                → rho_datapath(PLA cos/sin LUT + Multiplier×2 + Adder + 산술시프트) → acc_RAM[ρ,θ] += 1
+                엣지 아닌 픽셀은 1틱 skip
+PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_idx) → HexDigit
+시각화          좌 Video=엣지맵, 우 Video=누적공간(밝기=셀값)
+```
+
+**병렬-θ(90벌)를 버린 이유:** 누적 RAM이 단일포트라 commit을 직렬화해야 함 → "한 클럭 90표"의 시간이득이 사라지는 구조적 모순. 게이트 90배 쓰고 속도 이득 0. MVP는 단일 데이터패스, 8~16벌 부분병렬만 D6 스트레치.
+
+#### ★적대적 검증 5대 정정 (실제 .circ 빌드·circ-gen 코드로 확정 — 빌드 며칠 절약)
+
+1. **acc_addr 15bit 단일 Splitter 패킹 = 빌드 불가.** circ-gen Splitter는 per-end 비트할당 제어 못 하고 fanout 균등분배만 함(`width 8 here but recorded as 7` 에러 재현). → **θ를 BitExtender로 확장 후 짝수폭 균등 Splitter**(128: 16b=8/8, 256: 20b=10/10). acc_RAM addr_bits 증가는 무비용 attr.
+2. **RAM read 타이밍 — ★실측으로 정정(D2.0, RamProbe).** 소스(`AttrsBuilder`가 `asyncread="false"`, 주석 "동기 read")와 코드추론은 "동기 read → 2틱 RMW 필수"였으나, **`RamProbe`로 실측하니 실제 RAM은 ASYNC(조합) read** — 클럭 없이 주소만 바꿔도 Dout이 즉시 cell 값을 반영(미기록 셀=0, 기록 셀=값). → **1틱 RMW로 충분**(`Din=Dout+1, W=run`, θ 매 틱 advance). 2틱 슬롯·분주 DFF·별도 `acc_cur_latch` **전부 불필요**(RAM이 조합 read라 Adder가 바로 cell+1 산출). **교훈: 코드 읽기보다 실측** — `[[cv-in-circuit-project]]` 메모 #2 정정.
+3. **signed mode 값 = `"twosComplement"`** (`"signed"`는 parse 실패로 빌드 깨짐). Comparator/Multiplier/Adder 전부. x,y는 BitExtender `type="zero"`, cos/sin은 `type="sign"`.
+4. **Multiplier = W×W → Out(저W) + Cout(고W) + Cin(W비트)**. "8×8→16 단일 Out" 가정 틀림. width 통일 + sign/zero-extend, Cin=Constant0, Cout 미사용.
+5. **argmax running-max Register UNKNOWN-init** → PHASE3 진입 시 명시 0리셋 또는 첫 셀 강제로드. (Counter UNKNOWN-init은 §7-ter RST 패턴 그대로.)
+
+#### 모듈 (재사용 7 / 신규·수정 13)
+
+재사용: `scan_controller` `line_buffer_3x3` `sobel_kernel` `threshold_kernel` `Video`×2 `HexDigit` `RgbLed`.
+신규·수정: `trig_lut`(PLA 180행 cos_q‖sin_q — **PLA 첫 CV 실전**) · `rho_datapath` · `acc_addr_pack`(짝수폭 균등 Splitter) · `acc_RAM`(동기, 2틱 RMW) · `edge_RAM` · `pix_addr_counter`(외부) · `theta_counter`(내부, max=179) · `rmw_phase_dff`(2틱 분주) · `acc_increment`(Adder+1) · `acc_cur_latch`(Register) · `argmax_scanner`(running-max: Register×2+Comparator GT) · `acc_aport_mux`(PHASE2/3 시분할) · `phase_fsm`(3페이즈).
+
+#### 단계별 빌드 (테스트-우선: numpy 기대값 → 회로 → SimulateMain 1:1 대조)
+
+| 단계 | 빌드 | 검증 | MVP |
+|---|---|---|---|
+| D1 | `rho_datapath` 단독 (PLA+Mult×2+Adder+Shifter ar) | numpy (ex,ey,θ)→ρ_idx 테이블 ↔ 회로 1:1 (θ>90° 음수 포함) | ✅ |
+| D2 | 2틱 RMW scatter 누적 (단일 엣지픽셀) | 틱단위 스텝 시뮬: read틱 안정→write틱 +1 (**동기 read race 없음 — 최대 리스크 해소**) | ✅ |
+| D3 | 이중루프 FSM + 엣지 skip (전체 투표) | (pix,θ,acc_addr) 전체 틱 시퀀스 덤프 ↔ 회로, 누적공간 오염 0 | ✅ |
+| D4 | argmax 2차 스캔 + HexDigit | numpy top-1 (ρ_idx,θ_idx) ↔ 표시 일치 | ✅ |
+| D5 | dual Video 시각화 (시연 완성) | GUI: 좌 엣지맵, 우 누적공간 핫스팟 도드라짐, Tick Freq 최대 | ✅ |
+| D6 | (스트레치) 부분 θ-병렬 스펙터클 **또는** 역변환 직선 래스터(RGB Video+Divider) | 본편 생존 무관 | ⬜ |
+
+**MVP 본편 생존선 = D1~D5.** 규모 350~430 컴포넌트(§7-ter 298의 1.2~1.5×) → Logisim 라이브 시뮬 확실.
+
+#### 미검증 리스크
+검증이 합성 엣지(0/255)로만 됨 → D5 후 실사진(`img2mem.py` .mem)으로 SNR 재검증. 실엣지는 두께·끊김으로 표 분산 → threshold T 다이얼 튜닝 또는 엣지 thinning(스트레치). data 8bit는 그 여유분.
+
+#### D1 완료 (2026-05-30) — rho_datapath 동작
+
+- **산출물**: [`examples/cv/hough_ref.py`](../examples/cv/hough_ref.py)(numpy 오라클 + PLA 테이블 + 회로 생성기, SSOT) → [`examples/cv/rho_datapath.json`](../examples/cv/rho_datapath.json) 생성. [`RhoDatapathTest`](../src/main/java/circgen/RhoDatapathTest.java) 30 벡터 **PASS**.
+- **구조**: `trig_lut`(PLA 180행, θ→cos_q‖sin_q) → Splitter → Multiplier×2(twosComplement) → Splitter로 Out+Cout 결합(2W product) → Adder → Shifter(ar, >>K) → +offset Adder → Splitter로 하위 비트 추출. rgb_to_gray_kernel 패턴 그대로.
+- **검증**: 개발 스펙 128/180/K8. 경계 커버 — ρ=0(원점→127), max(306), min(0), **음수 rho_scaled(θ>90°, cos<0)** 전부 일치. 적대적 검증 5대 수정(twosComplement·Multiplier Out+Cout·Shifter ar 등) 실증됨.
+- **★6번째 gotcha (D1 빌드 중 발견)**: `BitSelector group=N`이 입력폭의 **비-배수**면(예: 20÷9) Sel 폭이 그룹 수를 못 가려 **출력이 X(ERROR)** — 빌드는 통과하나 시뮬에서 -1. 중간 단계 프로브로 특정(상위 전부 정상, BitSelector만 X). **수정**: 하위 비트 추출은 **even-split Splitter**(width 20→10/10, 하위 end)로. group 추출이 필요하면 group이 입력폭의 약수여야 함(rgb_to_gray의 16/8처럼). → [authoring-guide]의 PLA 헤더(`"3 2"`) 예시도 stale(circ-gen은 헤더 없는 compact 포맷) — 차후 문서 정정 대상.
+
+#### D2 완료 (2026-05-30) — 단일 픽셀 scatter 누적 (1틱 RMW)
+
+- **★D2.0 핵심 발견 — RAM은 ASYNC read (실측, 위 적대적검증 #2 반전)**: 소스는 `asyncread="false"`("동기 read")였으나 임시 프로브(RAM 셀 0 초기화 후 `Din=Dout+1`로 클럭 없이 주소만 바꿔 Dout 확인) 실측 결과 **클럭 없이 주소만 바꿔도 Dout 즉시 cell 반영 = 조합(ASYNC) read**. → **1틱 RMW**(`Din=Dout+1, W=run`)로 충분, 계획서가 말한 2틱 슬롯·분주 DFF·`acc_cur_latch` **전부 불필요**. **교훈: 코드 추론보다 실측.**
+- **산출물**: [`examples/cv/d2_accum.json`](../examples/cv/d2_accum.json) — rho_datapath SUBCIRCUIT import + acc_addr_pack(θ 8→10 zero-ext + 짝수 Splitter 20 → `(θ<<10)|rho_idx`) + acc_RAM[addr20,data8] 1틱 RMW + theta_counter(0..179). [`RhoAccumTest`](../src/main/java/circgen/RhoAccumTest.java) **PASS**.
+- **검증**: 2 스윕 연속 투표 → 투표 직전 dout=완료 스윕 수(0→1) 확인 = **RMW 누적(0→1→2)·read race 없음 확정**. theta 매 틱 정확(k mod 180), rho_idx 오라클(`hough_ref.py --acc "63,40"`) 교차검증. acc_RAM 초기 0(프로브 미기록셀=0).
+- **다음: D3** — 이중 루프(픽셀 외부 × θ 내부) + 엣지 skip + edge_RAM(PHASE1 굽기 → PHASE2 전체 투표). rho·누적 코어는 D1·D2 검증분 그대로 재사용.
+
+#### D3a 완료 (2026-05-30) — 이중 루프 + 엣지 skip 제어 FSM
+
+- **산출물**: [`examples/cv/d3_control.json`](../examples/cv/d3_control.json) (제어만, rho/acc 없이) — edge_ROM(16픽셀, 엣지 0·3·7·8) + pix_counter + theta_counter(0..179) + 게이팅. [`D3ControlTest`](../src/main/java/circgen/D3ControlTest.java) **PASS** — 732틱 lockstep으로 독립 Java FSM과 매 틱 대조.
+- **검증된 제어**: 비엣지 **1틱 skip** / 엣지 **180θ 스윕** / **θ-wrap(179)→pix-advance**(th_carry) / **연속 엣지(7,8) 자연 wrap**.
+- **★조합루프 함정 회피**: θ.Reset을 `pix_adv`(=th_carry 의존)로 async 리셋하면 `th_carry→pix_adv→θ.Reset→θ→th_carry` **조합루프**(oscillation). → **θ.Reset = ¬is_edge**(pix에만 의존, θ 비의존)로 해결, 연속 엣지는 카운터 자연 wrap(179→0)에 위임. circ-gen Counter Reset이 async라 발생하는 일반 함정.
+- **다음: D3b** — 제어(D3a) + 투표 데이터패스(D1 `rho_datapath` + D2 `acc_RAM`) 통합 + readback으로 누적공간 end-to-end 검증(소형 엣지셋 numpy Hough 대조). 이후 PHASE1(Sobel→edge_RAM) 통합 → D4(argmax)·D5(dual Video).
+
+#### D3b 완료 (2026-05-30) — 제어+투표 통합 (PHASE2 end-to-end)
+
+- **산출물**: [`examples/cv/d3_vote.json`](../examples/cv/d3_vote.json) (`hough_ref.py --edges` 생성, `rho_datapath` import) — D3a 제어 + D1 rho_datapath + D2 acc_RAM 1틱 RMW + **readback Mux**(`rb`로 voting/readback 주소 전환). [`D3bVoteTest`](../src/main/java/circgen/D3bVoteTest.java) **PASS**.
+- **검증**: 8×8 edge_ROM(4점 공선 y=3) 한 패스 투표(780틱) → `run=0,rb=1`로 누적 셀 readback → numpy Hough(`acc_oracle_edges`)와 대조 — peak=4(4점 공선)·θ=0 셀=1·빈 셀=0 전부 일치. **제어(D3a lockstep)+누적(D2 1틱 RMW) 통합이 end-to-end로 정확.** 회귀 D1·D2·D3a·D3b 4/4 PASS.
+- **남은 PHASE1 통합**: 현재 edge_ROM은 사전 적재. 실이미지 경로 = 앞에 PHASE1(ROM→`sobel_kernel`→`threshold`→edge_RAM 굽기, 검증된 A3 Sobel + 쓰기 루프 재사용)을 붙이고 페이즈 FSM으로 EDGE→VOTE 전환. 그 후 **D4**(argmax 2차스캔→7세그)·**D5**(dual Video).
+
+#### D4a 완료 (2026-05-30) — argmax 추적기 (peak 찾기)
+
+- **산출물**: [`examples/cv/d4_argmax.json`](../examples/cv/d4_argmax.json) — running-max 추적기: (cur_val,cur_addr) 스트림에서 `cur_val > max_val`(unsigned Comparator)이면 max_val/max_addr Register 갱신(En=gt, strict > → tie=first). [`D4aArgmaxTest`](../src/main/java/circgen/D4aArgmaxTest.java) **PASS**.
+- **검증**: 값 시퀀스로 최댓값 추적·tie=first·0/하강 무시 확인. **★적대적검증 #5(running-max UNKNOWN-init) 해결** — rst로 max_val=0 초기화(테스트가 init=0 assert로 확인). Comparator `mode="unsigned"` 동작 확인.
+- **다음: D4b** — acc_RAM 유효 (θ,ρ) 범위 스캔 카운터 + 이 추적기 연결 → 검출 (θ,ρ_idx)를 HexDigit/7세그로. D3b 누적공간이 입력. (전수 스캔 틱수 큼 → 데모는 고속 틱, 단위테스트는 유효범위·소형 누적공간으로.)
 
 ---
 
 ## 4. circ-gen 확장 백로그
 
-위 ➕ 모듈을 circ-gen에 노출하는 작업. **이게 디지털논리 텀프의 구현 본체.**
-각 모듈 추가는 **테스트-우선**: 먼저 빌드/시뮬 테스트(실패) → FactoryRegistry/PortSpec 등록 → 통과.
+> **상태 (2026-05-28): A/B/C 단계용 필요 부품 전부 추가 완료** — 24개 신규(Video, ShiftRegister, Multiplier, Subtractor, Absolute, MinMax, BitExtender, SquareRoot, Divider, BitSelector, BitAdder, PriorityEncoder, Negator, Demultiplexer, TFlipFlop, JKFlipFlop, SRFlipFlop, PLA, Random, RgbLed, BitFinder, LedBar, DipSwitch, DualRAM). 28개 단위 테스트 통과.
 
-### 정적 포트 (FactoryRegistry + PortSpec 등록, 약 2줄/개)
-우선순위 = 단계 의존성.
+전체 부품 카탈로그 + port/attr/code 앵커 → [netlist-schema §부품 카탈로그 (SSOT)](netlist-schema.md#부품-카탈로그-ssot).
+부품 추가 절차 (정적 2줄 / 동적 W·A·V 분기) → [pipeline-architecture §6.1](pipeline-architecture.md#6-1-새-부품-추가-예-xor3).
 
-| 모듈 | 포트 | 쓰임 | 단계 |
-|---|---|---|---|
-| `Multiplier` | A,B,C(carry),Out | 컨볼루션 MAC, 가중합 | A |
-| `ShiftRegister` | (동적 검토 필요) | 라인버퍼 | A |
-| `Absolute` | In,Out | gradient, SAD | A |
-| `Subtractor` | A,B,Bin,Out,Bout | 차이 | A |
-| `SquareRoot` | In,Out | magnitude | A |
-| `MinMax` | (다입력) | magnitude 근사, argmax | A/C |
-| `BitExtender` | In,Out | 부호/0 확장 | A |
-| `PriorityEncoder` | In…,Out,En | argmax | C |
-| `BitAdder` | (다입력),Out | popcount | C |
-| `SevenSegment` | 세그먼트 입력 | 분류 결과 표시 | C |
-| `Divider` | (필요시) 정규화 | B/C |
-
-> ⚠️ `ShiftRegister`는 길이/병렬출력 attribute에 따라 포트가 가변일 수 있음 — 등록 전 포트 구조 확인 필요(정적/동적 판정).
-
-### 동적 포트 / Emitter 작업 필요 (ROM/RAM 패턴 따름)
+### 향후 추가 후보 (Stage 비범위 또는 보류)
 
 | 모듈 | 난이도 | 비고 |
 |---|---|---|
-| `Video`⭐ | **중** | 포트 인덱스는 **고정**(P_RST=0,P_CLK=1,P_WE=2,P_X=3,P_Y=4,P_DATA=5). 폭만 attr로 결정. → `Wirer`에 6포트 고정 매핑 + `AttrsBuilder`에 width/height/color 설정. RAM보다 단순. |
-| `PLA`/`PlaRom` | 중 | 진리표 내용을 JSON으로 받는 인터페이스 (ROM contents 패턴 참고) |
-| `DualRam` | 중 | 듀얼포트 (파이프라인 필요 시) |
 | FP 라이브러리 | 상 | 실수 CV 필요해질 때만. 당장 비범위. |
-
-### 우선순위
-1. **Video** (A0 데모의 핵심, 임팩트 최대) — 가장 먼저
-2. **Multiplier, ShiftRegister, Absolute, BitExtender** (A2/A3)
-3. **PriorityEncoder, BitAdder, SevenSegment** (C)
+| TTL 74-series | 중 | 교육·디버깅용. CV 회로엔 불필요. |
+| Tier B I/O (Switch/Slider/Probe 등) | 하 | 사용자 입력 다양화 필요 시. |
 
 ---
 
@@ -157,8 +230,7 @@ C는 A·B에서 만든 부품·파이프라인·검증 인프라 위에 쌓는�
 
 - ~~**Video 디스플레이 사이즈**~~ — **검증 완료(2026-05-28).** 256×256에서 강아지 사진 즉시 스캔(204kHz auto-tick, 0.3초). 시각 품질 만족. 컴포넌트 수는 폭에 무관(circ-gen 부품은 attr만, 라인버퍼만 폭에 선형 — `foreach`로 자동). **시연/개발 모두 256×256 고정, 마지막 욕심나면 512로 점프(JSON 숫자 하나).**
 - **회로 규모**: Sobel·분류기는 컴포넌트 수가 큼. `foreach` 매크로 + SUBCIRCUIT 분리 + 파일 분리(`imports`) 필수 (CLAUDE.md 크기별 전략).
-- **signed 산술**: Comparator signed 고정, Adder/Subtractor 부호 처리 — 픽셀 폭 설계에 반영.
-- **ShiftRegister 포트 구조**: 정적/동적 판정 미확인.
+- **signed 산술**: Comparator signed 고정, Adder/Subtractor 부호 처리 — 픽셀 폭 설계에 반영. (Multiplier·MinMax·Divider·Random은 `attrs.mode="signed"`로 변경 가능, 기본은 unsigned.)
 - **C의 학습**: 템플릿 매칭이면 학습 불필요. 퍼셉트론이면 가중치 학습(오프라인 Python) 필요 — 결정 보류.
 - **데모 환경**: 라이브 시연은 Logisim GUI(Clock 자동 틱). Tick Frequency·Counter RST 주의.
 
@@ -259,4 +331,5 @@ RST 1회 → [ROM에 .mem 로드] → INIT 누름 → 0.3초 픽셀 채워짐 �
 5. [x] **SimulateMain 멀티비트 핀 확장 완료** — `setPin`이 핀 `StdAttr.WIDTH`로 폭 인식, `Value.createKnown` 사용. `MultibitPinTest` 16/16 (4비트 0..15 루프백) 통과. 1비트 회귀 깨끗(SimulateTest 8/8). A1 단위 테스트의 전제 인프라.
 6. [x] **A2 박스 블러 완료** — `box_blur_kernel`(9픽셀 → 합 → /8 + sat clamp) + `line_buffer_3x3` SUBCIRCUIT(Logisim `ShiftRegister(64)` ×8 + Register ×7 = 15 컴포넌트, ≈34× 감축 vs 515 inline Register) + `video_blur_256x256` 파이프라인(약 27 컴포넌트, 전체 .circ 3258→298 ≈11× 감축, 470K→48K ≈10×). `BlurKernelTest` 10/10. dog.jpg에 부드러운 블러 시각 검증. Row stride 정확 W=256 (이전 1픽셀 가짜 offset도 해소). **메타 교훈**: Logisim 표준 부품(특히 `ShiftRegister`) 먼저 점검하는 원칙을 [`CLAUDE.md`](../CLAUDE.md) §0 워크플로우에 박음. A3 Sobel 이후도 같은 line_buffer 재사용 가능.
 7. [x] **Placer 디폴트 = threshold 기반 auto-2D 격자** — 같은 (type, of) 그룹 멤버 ≥16이면 명시 `auto_layout:"2d"` 없이도 자동 격자 배치. 515 Register 체인이 일렬 → 23×23 격자로 압축돼 GUI 부하 해소. `LayoutDefaultTest`가 임계값 양쪽 동작 핀. ([`Placer.java`](../src/main/java/circgen/layout/Placer.java) `AUTO_2D_THRESHOLD`)
-8. [ ] A3 Sobel — Multiplier·Absolute·MinMax 추가 + gradient magnitude.
+8. [x] **circ-gen 부품 24개 일괄 추가 (2026-05-28)** — A/B/C 단계의 필요 부품 전부 + 보편 부품(Tier S/A). 28개 단위 테스트 통과. 카탈로그 SSOT를 [netlist-schema](netlist-schema.md#부품-카탈로그-ssot)로 통합, 문서 4곳 stale "지원 부품" 제거.
+9. [ ] A3 Sobel 회로 작성 — 부품은 준비 완료(Multiplier, Subtractor, Absolute, MinMax). gradient magnitude 회로 + Python 레퍼런스 매칭.

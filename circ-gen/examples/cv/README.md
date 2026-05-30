@@ -36,6 +36,14 @@ CV 연산의 핵심 로직 + 시연 컨트롤. 작은 입력으로 단위 테스
 
 설계 배경(왜 SRFlipFlop 1개 / PriorityEncoder 하나로 끝났는가)은 [`../../docs/cv-hardware-plan.md`](../../docs/cv-hardware-plan.md) §7-ter.
 
+### Stage D Hough 직선검출 컴포넌트 (시연 본편 — 진행 중)
+
+| 파일 | I/O | 역할 | 테스트 |
+|---|---|---|---|
+| [`rho_datapath.json`](rho_datapath.json) | `ex`(7) + `ey`(7) + `theta`(8) → `rho_idx`(10) | **D1** — Hough rho 인덱스 계산. `(ex·cos_q[θ]+ey·sin_q[θ])>>K + offset`. PLA(trig LUT) + Multiplier×2(twosComplement) + Adder + Shifter(ar) + Splitter. `hough_ref.py` 생성물. | [RhoDatapathTest](../../src/main/java/circgen/RhoDatapathTest.java) 30/30 |
+
+설계·스펙(256/180/K8 시연, 128/180 개발)·아키텍처(3페이즈 FSM)·적대적 검증은 [`../../docs/cv-hardware-plan.md`](../../docs/cv-hardware-plan.md) §Stage D.
+
 ## 256×256 파이프라인 (시각 검증용)
 
 위 커널을 `ROM → Counter 스캔 → Video` 골격에 끼운 풀 파이프라인. 외부 핀으로 라이브 조작.
@@ -71,6 +79,7 @@ F F . . . . F F    F . . . . . . F    . F F F F F F .    . . F . . F . .
 |---|---|
 | [`img2mem.py`](img2mem.py) | PNG/JPG → Logisim `v2.0 raw` `.mem` 변환. `--color gray`(4비트 양자화, 기본) 또는 `--color rgb888`(24비트 RGB 패킹). ROM의 Load Image용. |
 | [`test_img2mem.py`](test_img2mem.py) | `img2mem.py`의 순수 함수(quantize, pixels_to_mem, pixels_to_mem_rgb) 단위 테스트. PIL 없이 동작. 6 케이스. |
+| [`hough_ref.py`](hough_ref.py) | **Stage D** — Hough rho 데이터패스 numpy 오라클(기대 rho_idx) + PLA 삼각 LUT 테이블 생성 + `rho_datapath.json` 생성. `--R/--theta/--k`로 스펙, `--debug`로 중간단계 핀 노출. 기대값 SSOT. |
 
 ---
 
