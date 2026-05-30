@@ -192,6 +192,12 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - ★Validator가 트랩 #4(Counter label "Phase" ↔ Pin "phase" 충돌) 자동 검출 → "PhaseCnt"로 회피.
 - **남은 것 = 대형 조립 + 시각화**: (1) phase_fsm로 PHASE1+VOTE+SCAN을 단일 회로 연결(공유 edge_RAM/acc_RAM phase별 mux, ~50 컴포넌트 — CLAUDE.md 대형회로 typo 주의). (2) **D5** dual Video — Logisim GUI 시각 검증 중심(단위테스트 비중심).
 
+#### 통합 STEP A 완료 (2026-05-31) — EDGE→VOTE 2페이즈 단일 회로
+
+- **산출물**: [`examples/cv/d_edge_vote.json`](../examples/cv/d_edge_vote.json)(`hough_ref.py --edgevote`, ~45 컴포넌트) — phase Counter(0=EDGE,1=VOTE,2=DONE)+Decoder+done_mux 자동 전환. phase0: PHASE1 edge_RAM 굽기. phase1: edge_RAM 스캔→**interior 게이트(vx,vy∈[1,6])로 경계 line_buffer 랩 garbage 무시**→rho_datapath→acc_RAM 투표. 공유 edge_RAM(EDGE write/VOTE read mux), acc_RAM(rb readback). [`EdgeVoteTest`](../src/main/java/circgen/EdgeVoteTest.java) **PASS**.
+- **검증**: 8×8 수직엣지 → 자동 EDGE→VOTE→DONE(2286틱) → acc readback == numpy Hough(내부 12엣지): peak=7·θ0셀=6·빈=0 일치. **edge_RAM 다리+interior 게이트+페이즈 자동전환 통합이 정확.** 회귀 10/10. (interior 게이트는 edge write가 아닌 VOTE에서 vote_pix의 x,y로 — write_addr 분해 불필요.)
+- **다음: STEP B** — SCAN+argmax 페이즈 추가 → 3페이즈 image→검출(θ,ρ) end-to-end. 그 후 D5 dual Video(GUI).
+
 ---
 
 ## 4. circ-gen 확장 백로그

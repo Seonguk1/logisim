@@ -59,6 +59,14 @@ def run(args):
             print(f"[생성] {args.emit_p1} (PHASE1 {P1_W}×{P1_W})")
         print_phase1_oracle(img, P1_T)
         return
+    # 2f. (STEP A) EDGE→VOTE 통합 회로 + 오라클
+    if args.edgevote:
+        img = make_phase1_image()
+        if args.emit_ev:
+            write_edge_vote_circuit(args.emit_ev, img, P1_T, pla_table, c)
+            print(f"[생성] {args.emit_ev}")
+        print_edge_vote_oracle(img, P1_T, cos_q, sin_q, c)
+        return
     # 3. 기대값 테스트 벡터 (오라클) 생성·출력
     vectors = test_vectors(cos_q, sin_q, c)
     print_summary(c, cos_q, sin_q)
@@ -1086,6 +1094,492 @@ def print_phase1_oracle(img, t):
     return ora
 
 
+def phase1_edge_pixels(img, t):
+    # 내부 엣지 픽셀 (x,y) 리스트 (sobel>T). 경계 제외 — VOTE interior 게이트와 일치.
+    return [
+        (cx, cy)
+        for cy in range(1, P1_W - 1)
+        for cx in range(1, P1_W - 1)
+        if sobel_out_ref(img, cx, cy) > t
+    ]
+
+
+def write_edge_vote_circuit(path, img, t, pla_table, c):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(
+            build_edge_vote_circuit(img, t, pla_table, c),
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+
+def build_edge_vote_circuit(img, t, pla_table, c):
+    flat = [img[y][x] for y in range(P1_W) for x in range(P1_W)]
+    rom = flat + [0] * (128 - len(flat))
+    pw, th, xy, half = c["pw"], c["theta_bits"], c["xy_bits"], c["pw"] // 2
+    comps = [
+        {
+            "id": "high",
+            "type": "Constant",
+            "value": 1,
+            "width": 1,
+            "ports": {"Out": "high"},
+        },
+        {
+            "id": "low1",
+            "type": "Constant",
+            "value": 0,
+            "width": 1,
+            "ports": {"Out": "low1"},
+        },
+        {
+            "id": "one8",
+            "type": "Constant",
+            "value": 1,
+            "width": 8,
+            "ports": {"Out": "one8"},
+        },
+        {
+            "id": "tconst",
+            "type": "Constant",
+            "value": t,
+            "width": 4,
+            "ports": {"Out": "tval"},
+        },
+        {
+            "id": "cd",
+            "type": "Constant",
+            "value": P1_CENTER_DELAY,
+            "width": 7,
+            "ports": {"Out": "cdval"},
+        },
+        {
+            "id": "c9",
+            "type": "Constant",
+            "value": P1_CENTER_DELAY - 1,
+            "width": 7,
+            "ports": {"Out": "c9"},
+        },
+        {
+            "id": "x0",
+            "type": "Constant",
+            "value": 0,
+            "width": 3,
+            "ports": {"Out": "x0"},
+        },
+        {
+            "id": "x7",
+            "type": "Constant",
+            "value": P1_W - 1,
+            "width": 3,
+            "ports": {"Out": "x7"},
+        },
+        # --- 페이즈 FSM (EDGE0→VOTE1→DONE2) ---
+        {
+            "id": "ph",
+            "type": "Counter",
+            "width": 2,
+            "attrs": {"max": "2"},
+            "label": "PhaseCnt",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "advance",
+                "UpDown": "high",
+                "Q": "phase",
+                "Carry": "_pc",
+            },
+        },
+        {
+            "id": "phdec",
+            "type": "Decoder",
+            "select_bits": 2,
+            "ports": {
+                "Sel": "phase",
+                "Out0": "ph_edge",
+                "Out1": "ph_vote",
+                "Out2": "ph_done",
+                "Out3": "_pd3",
+            },
+        },
+        {
+            "id": "dmux",
+            "type": "Multiplexer",
+            "select_bits": 2,
+            "width": 1,
+            "ports": {
+                "Sel": "phase",
+                "In0": "edge_done",
+                "In1": "vote_done",
+                "In2": "low1",
+                "In3": "low1",
+                "Out": "advance",
+            },
+        },
+        # --- EDGE: ROM→line_buffer→sobel→임계→edge_RAM ---
+        {
+            "id": "escan",
+            "type": "Counter",
+            "width": 7,
+            "attrs": {"max": "73"},
+            "label": "EScan",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "ph_edge",
+                "UpDown": "high",
+                "Q": "escan",
+                "Carry": "edge_done",
+            },
+        },
+        {
+            "id": "rom",
+            "type": "ROM",
+            "addr_bits": 7,
+            "data_bits": 4,
+            "contents": rom,
+            "ports": {"A": "escan", "D": "pix_raw"},
+        },
+        {
+            "id": "lb",
+            "type": "SUBCIRCUIT",
+            "of": "line_buffer_aligned_4b",
+            "ports": {
+                "pix": "pix_raw",
+                "tick": "tick",
+                "rst": "rst",
+                "en": "ph_edge",
+                "t0": "t0",
+                "t1": "t1",
+                "t2": "t2",
+                "t3": "t3",
+                "t4": "t4",
+                "t5": "t5",
+                "t6": "t6",
+                "t7": "t7",
+                "t8": "t8",
+            },
+        },
+        {
+            "id": "sob",
+            "type": "SUBCIRCUIT",
+            "of": "sobel_kernel",
+            "ports": {
+                "p0": "t8",
+                "p1": "t7",
+                "p2": "t6",
+                "p3": "t5",
+                "p4": "t4",
+                "p5": "t3",
+                "p6": "t2",
+                "p7": "t1",
+                "p8": "t0",
+                "out": "sob_out",
+            },
+        },
+        {
+            "id": "cmpT",
+            "type": "Comparator",
+            "width": 4,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "sob_out", "B": "tval", "GT": "edge_bin"},
+        },
+        {
+            "id": "subwa",
+            "type": "Subtractor",
+            "width": 7,
+            "ports": {"A": "escan", "B": "cdval", "Out": "write_addr", "Bin": "low1"},
+        },
+        {
+            "id": "cmpge",
+            "type": "Comparator",
+            "width": 7,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "escan", "B": "c9", "GT": "escan_ge"},
+        },
+        {
+            "id": "ewe",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["escan_ge", "ph_edge"],
+            "out": "edge_we",
+        },
+        # --- VOTE: edge_RAM 스캔 + interior 게이트 + 투표 ---
+        {
+            "id": "vpix",
+            "type": "Counter",
+            "width": 6,
+            "attrs": {"max": "63"},
+            "label": "VPix",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "pix_adv",
+                "UpDown": "high",
+                "Q": "vote_pix",
+                "Carry": "vote_done",
+            },
+        },
+        {
+            "id": "vpix7",
+            "type": "BitExtender",
+            "attrs": {"in_width": "6", "out_width": "7", "type": "zero"},
+            "ports": {"In": "vote_pix", "Out": "vote_pix7"},
+        },
+        {
+            "id": "eaddr_mux",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": 7,
+            "ports": {
+                "Sel": "ph_vote",
+                "In0": "write_addr",
+                "In1": "vote_pix7",
+                "Out": "edge_addr",
+            },
+        },
+        {
+            "id": "edge_ram",
+            "type": "RAM",
+            "addr_bits": 7,
+            "data_bits": 1,
+            "attrs": {"asyncread": "true"},
+            "ports": {
+                "A": "edge_addr",
+                "Din": "edge_bin",
+                "Dout": "is_edge_raw",
+                "W": "edge_we",
+                "Clk": "tick",
+            },
+        },
+        {
+            "id": "sp_vpix",
+            "type": "Splitter",
+            "width": 6,
+            "ports": {"Combined": "vote_pix", "0": "vx", "1": "vy"},
+        },
+        {
+            "id": "cx_gt0",
+            "type": "Comparator",
+            "width": 3,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "vx", "B": "x0", "GT": "vx_pos"},
+        },
+        {
+            "id": "cx_lt7",
+            "type": "Comparator",
+            "width": 3,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "vx", "B": "x7", "LT": "vx_lo"},
+        },
+        {
+            "id": "cy_gt0",
+            "type": "Comparator",
+            "width": 3,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "vy", "B": "x0", "GT": "vy_pos"},
+        },
+        {
+            "id": "cy_lt7",
+            "type": "Comparator",
+            "width": 3,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "vy", "B": "x7", "LT": "vy_lo"},
+        },
+        {
+            "id": "ix",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["vx_pos", "vx_lo"],
+            "out": "x_in",
+        },
+        {
+            "id": "iy",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["vy_pos", "vy_lo"],
+            "out": "y_in",
+        },
+        {
+            "id": "inter",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["x_in", "y_in"],
+            "out": "interior",
+        },
+        {
+            "id": "isedge",
+            "type": "AND",
+            "inputs": 3,
+            "in": ["is_edge_raw", "interior", "ph_vote"],
+            "out": "is_edge",
+        },
+        {"id": "n_edge", "type": "NOT", "in": ["is_edge"], "out": "not_edge"},
+        {
+            "id": "threset",
+            "type": "OR",
+            "inputs": 2,
+            "in": ["rst", "not_edge"],
+            "out": "th_reset",
+        },
+        {
+            "id": "eandc",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["is_edge", "th_carry"],
+            "out": "edge_carry",
+        },
+        {
+            "id": "padvpre",
+            "type": "OR",
+            "inputs": 2,
+            "in": ["not_edge", "edge_carry"],
+            "out": "pix_adv_pre",
+        },
+        {
+            "id": "padv",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["pix_adv_pre", "ph_vote"],
+            "out": "pix_adv",
+        },
+        {
+            "id": "thv",
+            "type": "Counter",
+            "width": th,
+            "attrs": {"max": str(c["N_THETA"] - 1)},
+            "label": "ThV",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "th_reset",
+                "En": "is_edge",
+                "UpDown": "high",
+                "Q": "theta_v",
+                "Carry": "th_carry",
+            },
+        },
+        {
+            "id": "ex7",
+            "type": "BitExtender",
+            "attrs": {"in_width": "3", "out_width": str(xy), "type": "zero"},
+            "ports": {"In": "vx", "Out": "exv"},
+        },
+        {
+            "id": "ey7",
+            "type": "BitExtender",
+            "attrs": {"in_width": "3", "out_width": str(xy), "type": "zero"},
+            "ports": {"In": "vy", "Out": "eyv"},
+        },
+        {
+            "id": "rho",
+            "type": "SUBCIRCUIT",
+            "of": "rho_datapath",
+            "ports": {
+                "ex": "exv",
+                "ey": "eyv",
+                "theta": "theta_v",
+                "rho_idx": "rho_idx",
+            },
+        },
+        {
+            "id": "extth",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(th), "out_width": str(half), "type": "zero"},
+            "ports": {"In": "theta_v", "Out": "theta_hi"},
+        },
+        {
+            "id": "spaddr",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "voted_addr", "0": "rho_idx", "1": "theta_hi"},
+        },
+        {
+            "id": "accmux",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": pw,
+            "ports": {
+                "Sel": "rb",
+                "In0": "voted_addr",
+                "In1": "rb_addr",
+                "Out": "acc_addr",
+            },
+        },
+        {
+            "id": "accinc",
+            "type": "Adder",
+            "width": 8,
+            "ports": {"A": "dout", "B": "one8", "S": "din", "Cin": "low1"},
+        },
+        {
+            "id": "acc_ram",
+            "type": "RAM",
+            "addr_bits": pw,
+            "data_bits": 8,
+            "attrs": {"asyncread": "true"},
+            "ports": {
+                "A": "acc_addr",
+                "Din": "din",
+                "Dout": "dout",
+                "W": "is_edge",
+                "Clk": "tick",
+            },
+        },
+    ]
+    return {
+        "name": "d_edge_vote",
+        "main": "main",
+        "imports": [
+            "./line_buffer_aligned_4b.json",
+            "./sobel_kernel.json",
+            "./rho_datapath.json",
+        ],
+        "_comment": (
+            f"Stage D / 통합 STEP A — EDGE→VOTE 2페이즈. phase0=EDGE: ROM→line_buffer→sobel→임계→edge_RAM 굽기. "
+            f"phase1=VOTE: edge_RAM 스캔, ★interior 게이트(vx,vy∈[1,{P1_W - 2}])로 경계 garbage 엣지 무시, "
+            f"rho_datapath→acc_RAM 투표. phase_fsm가 edge_done(escan carry)→VOTE, vote_done(vpix carry)→DONE. "
+            f"acc_RAM은 rb/rb_addr로 readback해 numpy Hough(내부엣지) 대조. {P1_W}×{P1_W} T={t}. EdgeVoteTest 검증."
+        ),
+        "circuits": [
+            {
+                "name": "main",
+                "io": {
+                    "in": ["tick", "rst", "rb", "rb_addr"],
+                    "out": ["phase", "dout"],
+                    "widths": {
+                        "tick": 1,
+                        "rst": 1,
+                        "rb": 1,
+                        "rb_addr": pw,
+                        "phase": 2,
+                        "dout": 8,
+                    },
+                },
+                "components": comps,
+            }
+        ],
+    }
+
+
+def print_edge_vote_oracle(img, t, cos_q, sin_q, c):
+    edges = phase1_edge_pixels(img, t)
+    acc = acc_oracle_edges(edges, cos_q, sin_q, c)
+    targets = d3_readback_targets(edges, acc, cos_q, sin_q, c)
+    vote_ticks = sum(
+        c["N_THETA"] if (x, y) in edges else 1 for x in range(P1_W) for y in range(P1_W)
+    )
+    print(f"=== STEP A (EDGE→VOTE) 오라클 — {P1_W}×{P1_W}, T={t} ===")
+    print(f"  내부 엣지 픽셀 {len(edges)}개: {edges}")
+    print(f"  누적 셀 {len(acc)}개, peak={max(acc.values())}, 투표틱≈{vote_ticks}")
+    print(f"{'flat_addr':>10} {'expect':>7}  (peak / θ=0 / empty)")
+    for fa, cnt in targets:
+        print(f"{fa:>10} {cnt:>7}")
+    arr = ", ".join(f"{{{fa},{cnt}}}" for (fa, cnt) in targets)
+    print(f"\n// Java: int[][] RB={{{arr}}};")
+    return targets
+
+
 def write_circuit(path, pla_table, c, debug=False):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(build_circuit(pla_table, c, debug), f, ensure_ascii=False, indent=2)
@@ -1306,6 +1800,12 @@ def main():
     )
     ap.add_argument(
         "--emit-p1", dest="emit_p1", default=None, help="d_phase1.json 출력 경로"
+    )
+    ap.add_argument(
+        "--edgevote", action="store_true", help="STEP A EDGE→VOTE 통합 회로/오라클"
+    )
+    ap.add_argument(
+        "--emit-ev", dest="emit_ev", default=None, help="d_edge_vote.json 출력 경로"
     )
     run(ap.parse_args())
 
