@@ -575,8 +575,30 @@
           "ports": {
             "A": "dout",
             "B": "one8",
-            "S": "din",
-            "Cin": "low1"
+            "S": "din_raw",
+            "Cin": "low1",
+            "Cout": "din_ov"
+          }
+        },
+        {
+          "id": "c255",
+          "type": "Constant",
+          "value": 255,
+          "width": 8,
+          "ports": {
+            "Out": "c255"
+          }
+        },
+        {
+          "id": "satmux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 8,
+          "ports": {
+            "Sel": "din_ov",
+            "In0": "din_raw",
+            "In1": "c255",
+            "Out": "din"
           }
         },
         {

@@ -70,7 +70,7 @@ def run(args):
     # 2g. (전체) 5페이즈 image→Hough 검출 단일 회로 + 오라클 (R=W=imgw)
     if args.full:
         img, c, cos_q, sin_q, pla_table = derive_for_image(
-            args.imgw, args.theta, args.k
+            args.imgw, args.theta, args.k, args.lines
         )
         ora = d4_detect_oracle(phase1_edge_pixels(img, P1_T), cos_q, sin_q, c)
         if args.emit_full:
@@ -83,7 +83,7 @@ def run(args):
     # 2h. (D5/D) 검출 코어 + dual Video 시각화 단일 회로 + 오라클 (R=W=imgw, --mem면 ROM 비움)
     if args.viz:
         img, c, cos_q, sin_q, pla_table = derive_for_image(
-            args.imgw, args.theta, args.k
+            args.imgw, args.theta, args.k, args.lines
         )
         ora = d4_detect_oracle(phase1_edge_pixels(img, P1_T), cos_q, sin_q, c)
         if args.emit_viz:
@@ -91,6 +91,15 @@ def run(args):
                 args.emit_viz, img, P1_T, ora, pla_table, c, not args.mem
             )
             print(f"[생성] {args.emit_viz}")
+        print_full_oracle(img, P1_T, cos_q, sin_q, c)
+        return
+    # 2i. (E) 시연용 .mem 이미지만 생성 (회로 ROM에 Load Image로 주입). 기본 합성 다중직선.
+    if args.emit_mem:
+        img, c, cos_q, sin_q, pla_table = derive_for_image(
+            args.imgw, args.theta, args.k, lines=not args.edge_img
+        )
+        write_mem_image(args.emit_mem, img)
+        print(f"[생성] {args.emit_mem} ({args.imgw}×{args.imgw} .mem)")
         print_full_oracle(img, P1_T, cos_q, sin_q, c)
         return
     # 3. 기대값 테스트 벡터 (오라클) 생성·출력
@@ -171,11 +180,13 @@ def pla_table_str(cos_q, sin_q, c):
     return "\n".join(rows)
 
 
-def derive_for_image(w, theta, k):
+def derive_for_image(w, theta, k, lines=False):
     # full/viz용: 이미지 크기 w로 R=w 상수·LUT·PLA·이미지 일괄 유도 (좌표계=이미지크기 일치).
+    # lines=True면 합성 다중직선(시연용), 아니면 단일 수직엣지(테스트용).
     c = derive_constants(w, theta, k)
     cos_q, sin_q = build_trig_lut(c)
-    return make_phase1_image(w), c, cos_q, sin_q, pla_table_str(cos_q, sin_q, c)
+    img = make_lines_image(w) if lines else make_phase1_image(w)
+    return img, c, cos_q, sin_q, pla_table_str(cos_q, sin_q, c)
 
 
 def rho_idx_ref(ex, ey, t, cos_q, sin_q, c):
@@ -889,6 +900,39 @@ def make_phase1_image(w=P1_W):
     return [[2 if x < w // 2 else 13 for x in range(w)] for y in range(w)]
 
 
+LINE_BG, LINE_FG = (
+    2,
+    13,
+)  # 합성 직선 이미지 명암 (make_phase1_image 관례와 동일, sobel>3 엣지)
+
+
+def make_lines_image(w):
+    # w×w 4-bit 합성 다중직선: 어두운 배경(2)에 밝은(13) 직선 4개 — 수직·수평·두 대각.
+    # 각 직선 → ρ-θ 누적공간에 사인곡선 → θ=0/90/45/135 부근에 4개 핫스팟 (시연용).
+    img = [[LINE_BG] * w for _ in range(w)]
+
+    def put(x, y):
+        if 0 <= x < w and 0 <= y < w:
+            img[y][x] = LINE_FG
+
+    for i in range(w):
+        put(w // 4, i)  # 수직 (θ=0)   x=w/4
+        put(i, 3 * w // 4)  # 수평 (θ=90)  y=3w/4
+        put(i, i)  # 주대각 (θ=135)
+        put(i, w - 1 - i)  # 반대각 (θ=45)
+    return img
+
+
+def write_mem_image(path, img):
+    # Logisim 'v2.0 raw' 메모리 이미지 — row-major(addr=y*w+x), 4비트 hex. ROM Load Image로 주입.
+    # 값은 이미 0..15라 양자화 없이 그대로 hex화 (img2mem.pixels_to_mem는 0..255 입력용).
+    lines = ["v2.0 raw"]
+    for row in img:
+        lines.append(" ".join(format(v, "x") for v in row))
+    with open(path, "w", encoding="ascii") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def sobel_out_ref(img, cx, cy):
     # sobel_kernel과 동일: Gx=우열-좌열, Gy=하행-상행, out=(|Gx|+|Gy|)>>3 (4-bit).
     def px(x, y):
@@ -1552,7 +1596,34 @@ def build_edge_vote_circuit(img, t, pla_table, c, bake_rom=True):
             "id": "accinc",
             "type": "Adder",
             "width": 8,
-            "ports": {"A": "dout", "B": "one8", "S": "din", "Cin": "low1"},
+            "ports": {
+                "A": "dout",
+                "B": "one8",
+                "S": "din_raw",
+                "Cin": "low1",
+                "Cout": "din_ov",
+            },
+        },
+        # ★8비트 포화: dout=255에서 +1 오버플로(Cout)면 255 고정 → wrap 방지.
+        # (256 긴 직선/실사진은 한 셀 표수가 255 초과 가능; 검출은 피크만 보므로 255 cap 무해.)
+        {
+            "id": "c255",
+            "type": "Constant",
+            "value": 255,
+            "width": 8,
+            "ports": {"Out": "c255"},
+        },
+        {
+            "id": "satmux",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": 8,
+            "ports": {
+                "Sel": "din_ov",
+                "In0": "din_raw",
+                "In1": "c255",
+                "Out": "din",
+            },
         },
         {
             "id": "acc_ram",
@@ -2389,6 +2460,23 @@ def main():
         "--mem",
         action="store_true",
         help="full/viz ROM 비움(이미지는 Logisim Load Image로 .mem 주입). 큰 이미지 JSON 비대화 방지",
+    )
+    ap.add_argument(
+        "--lines",
+        action="store_true",
+        help="full/viz 입력을 합성 다중직선(시연용)으로. 기본은 단일 수직엣지(테스트용)",
+    )
+    ap.add_argument(
+        "--emit-mem",
+        dest="emit_mem",
+        default=None,
+        help="시연용 .mem 이미지 출력 경로 (Logisim ROM Load Image용). 기본 합성 다중직선",
+    )
+    ap.add_argument(
+        "--edge-img",
+        dest="edge_img",
+        action="store_true",
+        help="--emit-mem 시 단일 수직엣지 이미지로(기본은 다중직선)",
     )
     ap.add_argument(
         "--viz", action="store_true", help="D5 검출+dual Video 시각화 회로/오라클"

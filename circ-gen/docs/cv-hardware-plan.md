@@ -242,6 +242,15 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **검증**: w=8 viz 회귀(크롭 분기·포화) 빌드+FullHoughTest PASS / 256 빌드 PASS / 회귀 11/11. 256 행동검증은 ~444k틱이라 헤드리스 비실용 → **W=128 헤드리스 PASS(Phase C)가 동일 생성기 행동 보증** + 256 빌드(Validator)+GUI로 마감. 검증용 d_hough_viz_256.circ는 build/(gitignore).
 - **다음 = Phase E (시연 재료)**: 합성 다중직선 .mem(`img2mem` 또는 전용 생성) + 실사진→.mem. GUI: 256 회로 열기→Load Image .mem→RST→Ctrl+K→좌=엣지맵, 우=사인곡선 다발 차오르며 교점 점등→det 핀. .mem 교체+재실행으로 범용 시연. (현재 256 회로는 ROM 빈 상태라 .mem 없이는 검출 없음.)
 
+#### ★스케일업 Phase E 완료 (2026-06-01) — 시연 재료(.mem) + 8비트 누적 포화 + GUI 플로우 = 256 데모 가동
+
+- **합성 다중직선 이미지 + .mem 생성기**: [`make_lines_image(w)`](../examples/cv/hough_ref.py)(어두운 배경 2에 밝은 13 직선 4개: 수직 x=w/4·수평 y=3w/4·두 대각) + `write_mem_image`(Logisim `v2.0 raw`, **row-major addr=y·w+x**, 4비트 hex). CLI `--emit-mem PATH [--imgw 256] [--edge-img]`, `--lines`(full/viz 입력을 합성직선으로). 누적 오라클: **4직선 → θ=0/45/90/135 부근 4개 핫스팟**(top 피크 (135,255),(45,436),(90,448),(0,320)).
+- **★8비트 누적 포화(255 cap)**: 256 긴 대각선은 한 셀 표수가 **257표 > 255**(acc_RAM 8비트) → 무대책이면 din=dout+1이 256→0 **wrap**으로 피크 소실. accinc Adder **Cout(오버플로)**로 `din = Cout?255:dout+1` 포화(Constant 255 + Mux 2부품). 표 255 cap은 검출(피크 argmax)에 무해, 어떤 이미지·실사진(dog.mem)에도 안전. w≤128(표<255)은 동작 불변 → 회귀 그대로.
+- **.mem 포맷/주소 정밀근거(이해 워크플로 3병렬)**: HexFile.java — `v2.0 raw` 헤더, 공백구분 hex, RLE `count*hex`(count 10진), 주소 0부터 순차·나머지 0. `img2mem.py.pixels_to_mem`(순수, PIL 무관)가 동일 포맷. **기존 `build/dog_256x256.mem`(256² 4비트 실사진) 이미 존재** = 실사진 옵션 즉시 사용 가능.
+- **검증**: ① .mem 라운드트립+주소정합(addr i==img[i//w][i%w], 65536값) ② 다중피크 오라클(4직선 4피크) ③ **w=64 다중직선 end-to-end 헤드리스 run-twice PASS (det θ=45,ρ=106,65표)** — 합성직선 생성기+전체 파이프라인+CLEAR 실증 ④ w=8 satmux 무영향(FullHoughTest+viz PASS) ⑤ 회귀 11/11. 256 빌드 성공.
+- **★GUI 시연 플로우 (256, 범용 증명)**: `build/d_hough_viz_256.circ` 열기 → main → **Load Image**로 ROM(rom)에 `.mem` 주입(합성 `build/synth_lines_256.mem` 또는 실사진 `build/dog_256x256.mem`) → Tick Freq↑ → **RST** → **Ctrl+K(Auto-Tick)** → CLEAR(누적공간 0)→EDGE(좌 Video에 엣지맵)→VOTE(우 Video에 사인곡선 다발 차오르며 직선마다 핫스팟 점등)→SCAN→DONE(det_theta/det_rho 핀). **다른 .mem로 교체 후 RST 재실행 → 회로 손 안 대고 다른 이미지도 검출**(CLEAR가 자동 초기화). .mem 재생성: `python examples/cv/hough_ref.py --emit-mem build/synth_lines_256.mem --imgw 256`, 실사진: `python examples/cv/img2mem.py photo.png build/photo.mem --width 256 --height 256 --bits 4`.
+- **스케일업 A~E 완료** = 시연 본편(256×256 image→Hough 직선검출, 순수 게이트, dual Video, .mem 교체 범용 시연) 가동 준비 완료.
+
 ---
 
 ## 4. circ-gen 확장 백로그
