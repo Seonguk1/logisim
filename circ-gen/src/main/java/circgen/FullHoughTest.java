@@ -26,22 +26,24 @@ public final class FullHoughTest {
 
   /** 본체 — 리셋 → 클럭으로 EDGE→VOTE→SCAN→DONE 자동 진행 → 검출(θ,ρ) 대조 → PASS. */
   public static int run(String[] args) throws Exception {
+    // 0. 회로 경로 (기본 d_hough; D5 viz 회로 회귀에 args[0]=d_hough_viz.json 전달 가능)
+    String path = args.length > 0 ? args[0] : JSON_PATH;
     // 1. 빌드 + 리셋
-    CircuitState st = setupAndReset();
+    CircuitState st = setupAndReset(path);
     // 2. DONE까지 클럭 (image → 검출 전 과정 자동)
     int ticks = runToDone(st);
     // 3. 검출 (theta, rho, max) == 오라클
     assertEquals(DET_THETA, SimulateMain.readPin(st, "det_theta"), "det_theta");
     assertEquals(DET_RHO, SimulateMain.readPin(st, "det_rho"), "det_rho");
     assertEquals(MAX_VAL, SimulateMain.readPin(st, "max_val"), "max_val");
-    System.out.println("PASS - Stage D 완성: " + ticks + "틱에 image→검출 (theta=" + DET_THETA + ", rho=" + DET_RHO + "), votes=" + MAX_VAL + " (순수 게이트 Hough)");
+    System.out.println("PASS - " + path + ": " + ticks + "틱에 image→검출 (theta=" + DET_THETA + ", rho=" + DET_RHO + "), votes=" + MAX_VAL + " (순수 게이트 Hough)");
     return 0;
   }
 
   // === 헬퍼 ===
 
-  private static CircuitState setupAndReset() throws Exception {
-    LogisimFile lf = SimulateMain.buildFromJson(JSON_PATH);
+  private static CircuitState setupAndReset(String jsonPath) throws Exception {
+    LogisimFile lf = SimulateMain.buildFromJson(jsonPath);
     CircuitState st = SimulateMain.newState(lf, lf.getCircuit("main"));
     SimulateMain.setPin(st, "rb", 0);
     SimulateMain.setPin(st, "rb_addr", 0);

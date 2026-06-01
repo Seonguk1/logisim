@@ -204,6 +204,17 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **검증**: 8×8 이미지 → 클럭만 4435틱 → 검출 **(θ=167, ρ_idx=124, votes=7)** = numpy 오라클(인회로 Sobel 엣지→Hough→argmax) 일치. **CPU·소프트웨어 0, 순수 게이트로 image→edge→vote→scan→직선(θ,ρ) 전 과정 자동.** 회귀 **11/11 PASS**.
 - **남은 것 = D5 시각화만**: dual Video(좌 엣지맵 edge_RAM / 우 ρ-θ 누적공간 acc_RAM 핫스팟) 붙여 "투표가 쌓이는" 시연 영상. **Logisim GUI 시각 검증 중심**(헤드리스 단위테스트로는 Video 프레임버퍼 못 읽음, plan §6) → GUI 띄워 확인. 256×256 데모는 스펙 수만 키움(커널 불변).
 
+#### ★D5 완료 (2026-06-01) — dual Video 시연 시각화 (시연 본편 완성)
+
+- **산출물**: [`examples/cv/d_hough_viz.json`](../examples/cv/d_hough_viz.json)(`hough_ref.py --viz`) — d_hough **검출 코어 + dual Video를 sink로 부착**(6 컴포넌트: Video×2, MUX, Subtractor, Splitter×2, Constant×2). VOTE 동안 라이브 갱신:
+  - **좌 Video(8×8 엣지맵)**: X=vx, Y=vy(vote_pix 분해), DATA=`is_edge?15:0`, WE=ph_vote → 투표하는 내부 엣지점(x=3,4 수직선)이 흰색으로.
+  - **우 Video(180×32 ρ-θ 누적공간)**: X=theta_v, Y=`rho_idx−rho_min`(Subtractor→10비트 짝수분할 하위 5비트, span=12≤32 무손실), DATA=din 하위니블(밝기=표수), WE=is_edge → **각 엣지점이 사인곡선 ρ(θ)를 그리고, 교점(검출 직선 θ=167)이 가장 밝아진다** = Hough "투표" 시연.
+- **★핵심 설계 결정 — viz를 검출 코어와 분리(별도 파일)**: Video는 헤드리스로 프레임버퍼를 못 읽으므로(plan §6), 검증 가능한 코어 `d_hough.json`은 **불변**으로 두고 `d_hough_viz.json`을 별도 생성물로. Video는 전부 **기존 net 읽기만(redrive 0)** → 검출 데이터패스 무영향. 따라서 검출 핀(det_theta/rho)이 코어와 동일함을 헤드리스로 회귀 확인 가능.
+- **★Video 좌표 매핑 — circ-gen Splitter 균등분할 제약 회피**: circ-gen Splitter는 균등(2-way half) 분할만 지원 → 임의 비트폭 narrowing 불가. 해법은 **Video 해상도를 좌표의 자연 비트폭에 맞춤**: 우 X=theta_v(8b)↔cols=180(⌈log2⌉=8), 우 Y는 `rho_idx−rho_min`(10b)을 10→5/5 짝수분할 하위 5비트↔rows=32. din(8b)→8→4/4 분할 하위니블↔DATA(4b grayscale). 좌 vx/vy(3b)↔8×8(3b). 전부 폭 일치 → 글루 최소.
+- **검증**: `circgen.Main`으로 `build/d_hough_viz.circ` **빌드 성공**(Validator가 배선/폭/라벨 통과, 경고는 d_hough에도 있던 기존 p4·ph_done dangling만). [`FullHoughTest`](../src/main/java/circgen/FullHoughTest.java)를 경로 인자화해 **viz 회로도 4435틱에 (θ=167, ρ=124, votes=7) 동일 검출** — Video sink가 검출 무영향임을 헤드리스로 입증. 헤드리스 시뮬에서 Video 컴포넌트 propagate도 크래시 없음(프레임버퍼는 데이터모델, 렌더는 GUI paint만). 회귀 **11/11 PASS**.
+- **프레임버퍼 시각 검증은 GUI 한정**: `build/d_hough_viz.circ` 열기 → main → Tick Freq↑ → RST 1회 → Auto-Tick(Ctrl+K) → VOTE 동안 좌=수직 엣지선, 우=사인곡선 다발이 교점(θ=167, y=ρ−123=1)에서 가장 밝게. SCAN 진입 시 양 Video 동결, det 핀 = 답.
+- **다음 = 256×256 데모 스케일업**: `hough_ref.py --viz --R 256` + 실이미지 ROM(8×8 하드코딩 → 256 .mem) + 우 Video rows 재산정(span>32이면 ROWS·분할 재설계; din 포화 ×2/saturate로 핫스팟 대비↑). 커널 불변.
+
 ---
 
 ## 4. circ-gen 확장 백로그
