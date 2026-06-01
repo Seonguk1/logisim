@@ -67,18 +67,22 @@ def run(args):
             print(f"[생성] {args.emit_ev}")
         print_edge_vote_oracle(img, P1_T, cos_q, sin_q, c)
         return
-    # 2g. (전체) 3페이즈 image→Hough 검출 단일 회로 + 오라클
+    # 2g. (전체) 5페이즈 image→Hough 검출 단일 회로 + 오라클 (R=W=imgw)
     if args.full:
-        img = make_phase1_image()
+        img, c, cos_q, sin_q, pla_table = derive_for_image(
+            args.imgw, args.theta, args.k
+        )
         ora = d4_detect_oracle(phase1_edge_pixels(img, P1_T), cos_q, sin_q, c)
         if args.emit_full:
             write_full_hough_circuit(args.emit_full, img, P1_T, ora, pla_table, c)
             print(f"[생성] {args.emit_full}")
         print_full_oracle(img, P1_T, cos_q, sin_q, c)
         return
-    # 2h. (D5) 검출 코어 + dual Video 시각화 단일 회로 + 오라클
+    # 2h. (D5) 검출 코어 + dual Video 시각화 단일 회로 + 오라클 (R=W=imgw)
     if args.viz:
-        img = make_phase1_image()
+        img, c, cos_q, sin_q, pla_table = derive_for_image(
+            args.imgw, args.theta, args.k
+        )
         ora = d4_detect_oracle(phase1_edge_pixels(img, P1_T), cos_q, sin_q, c)
         if args.emit_viz:
             write_full_hough_viz_circuit(args.emit_viz, img, P1_T, ora, pla_table, c)
@@ -161,6 +165,13 @@ def pla_table_str(cos_q, sin_q, c):
         out_pat = format(pack, f"0{c['pw']}b")
         rows.append(f"{in_pat} {out_pat}")
     return "\n".join(rows)
+
+
+def derive_for_image(w, theta, k):
+    # full/viz용: 이미지 크기 w로 R=w 상수·LUT·PLA·이미지 일괄 유도 (좌표계=이미지크기 일치).
+    c = derive_constants(w, theta, k)
+    cos_q, sin_q = build_trig_lut(c)
+    return make_phase1_image(w), c, cos_q, sin_q, pla_table_str(cos_q, sin_q, c)
 
 
 def rho_idx_ref(ex, ey, t, cos_q, sin_q, c):
@@ -869,10 +880,9 @@ P1_CENTER_DELAY = P1_W + 2  # 정렬 line_buffer 중심탭(t4) 지연 = W+2 (Lin
 P1_T = 3  # Sobel 엣지 임계
 
 
-def make_phase1_image():
-    # 8×8 4-bit: 수직 엣지 (좌측 어두움 2, 우측 밝음 13) → x=3/4 경계에 엣지.
-    img = [[2 if x < 4 else 13 for x in range(P1_W)] for y in range(P1_W)]
-    return img
+def make_phase1_image(w=P1_W):
+    # w×w 4-bit: 수직 엣지 (좌측 어두움 2, 우측 밝음 13) → x=w//2 경계에 엣지. (w=8이면 x=4)
+    return [[2 if x < w // 2 else 13 for x in range(w)] for y in range(w)]
 
 
 def sobel_out_ref(img, cx, cy):
@@ -1113,11 +1123,12 @@ def print_phase1_oracle(img, t):
 
 
 def phase1_edge_pixels(img, t):
-    # 내부 엣지 픽셀 (x,y) 리스트 (sobel>T). 경계 제외 — VOTE interior 게이트와 일치.
+    # 내부 엣지 픽셀 (x,y) 리스트 (sobel>T). 경계 제외 — VOTE interior 게이트와 일치. w=len(img).
+    w = len(img)
     return [
         (cx, cy)
-        for cy in range(1, P1_W - 1)
-        for cx in range(1, P1_W - 1)
+        for cy in range(1, w - 1)
+        for cx in range(1, w - 1)
         if sobel_out_ref(img, cx, cy) > t
     ]
 
@@ -1133,8 +1144,16 @@ def write_edge_vote_circuit(path, img, t, pla_table, c):
 
 
 def build_edge_vote_circuit(img, t, pla_table, c):
-    flat = [img[y][x] for y in range(P1_W) for x in range(P1_W)]
-    rom = flat + [0] * (128 - len(flat))
+    # 모든 버스폭을 이미지 한 변 w에서 유도 (w는 2의 거듭제곱 가정 → vote_pix 짝수분할이 vx/vy로 정확).
+    w = len(img)
+    n = w * w  # 픽셀 수
+    cd = w + 2  # 중심탭 지연 (정렬 line_buffer)
+    scan_max = n + cd - 1  # EDGE escan 0..scan_max
+    ebits = scan_max.bit_length()  # escan/write_addr/edge_addr 폭
+    vbits = (n - 1).bit_length()  # vote_pix 폭 (= 2*xyb, w가 2^k이면)
+    xyb = (w - 1).bit_length()  # x/y 좌표 비트
+    flat = [img[y][x] for y in range(w) for x in range(w)]
+    rom = flat + [0] * ((1 << ebits) - n)
     pw, th, xy, half = c["pw"], c["theta_bits"], c["xy_bits"], c["pw"] // 2
     comps = [
         {
@@ -1168,29 +1187,29 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "cd",
             "type": "Constant",
-            "value": P1_CENTER_DELAY,
-            "width": 7,
+            "value": cd,
+            "width": ebits,
             "ports": {"Out": "cdval"},
         },
         {
             "id": "c9",
             "type": "Constant",
-            "value": P1_CENTER_DELAY - 1,
-            "width": 7,
+            "value": cd - 1,
+            "width": ebits,
             "ports": {"Out": "c9"},
         },
         {
             "id": "x0",
             "type": "Constant",
             "value": 0,
-            "width": 3,
+            "width": xyb,
             "ports": {"Out": "x0"},
         },
         {
             "id": "x7",
             "type": "Constant",
-            "value": P1_W - 1,
-            "width": 3,
+            "value": w - 1,
+            "width": xyb,
             "ports": {"Out": "x7"},
         },
         # --- 페이즈 FSM (EDGE0→VOTE1→DONE2) ---
@@ -1239,8 +1258,8 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "escan",
             "type": "Counter",
-            "width": 7,
-            "attrs": {"max": "73"},
+            "width": ebits,
+            "attrs": {"max": str(scan_max)},
             "label": "EScan",
             "ports": {
                 "Clk": "tick",
@@ -1254,7 +1273,7 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "rom",
             "type": "ROM",
-            "addr_bits": 7,
+            "addr_bits": ebits,
             "data_bits": 4,
             "contents": rom,
             "ports": {"A": "escan", "D": "pix_raw"},
@@ -1306,13 +1325,13 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "subwa",
             "type": "Subtractor",
-            "width": 7,
+            "width": ebits,
             "ports": {"A": "escan", "B": "cdval", "Out": "write_addr", "Bin": "low1"},
         },
         {
             "id": "cmpge",
             "type": "Comparator",
-            "width": 7,
+            "width": ebits,
             "attrs": {"mode": "unsigned"},
             "ports": {"A": "escan", "B": "c9", "GT": "escan_ge"},
         },
@@ -1327,8 +1346,8 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "vpix",
             "type": "Counter",
-            "width": 6,
-            "attrs": {"max": "63"},
+            "width": vbits,
+            "attrs": {"max": str(n - 1)},
             "label": "VPix",
             "ports": {
                 "Clk": "tick",
@@ -1342,14 +1361,14 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "vpix7",
             "type": "BitExtender",
-            "attrs": {"in_width": "6", "out_width": "7", "type": "zero"},
+            "attrs": {"in_width": str(vbits), "out_width": str(ebits), "type": "zero"},
             "ports": {"In": "vote_pix", "Out": "vote_pix7"},
         },
         {
             "id": "eaddr_mux",
             "type": "Multiplexer",
             "select_bits": 1,
-            "width": 7,
+            "width": ebits,
             "ports": {
                 "Sel": "ph_vote",
                 "In0": "write_addr",
@@ -1360,7 +1379,7 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "edge_ram",
             "type": "RAM",
-            "addr_bits": 7,
+            "addr_bits": ebits,
             "data_bits": 1,
             "attrs": {"asyncread": "true"},
             "ports": {
@@ -1374,34 +1393,34 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "sp_vpix",
             "type": "Splitter",
-            "width": 6,
+            "width": vbits,
             "ports": {"Combined": "vote_pix", "0": "vx", "1": "vy"},
         },
         {
             "id": "cx_gt0",
             "type": "Comparator",
-            "width": 3,
+            "width": xyb,
             "attrs": {"mode": "unsigned"},
             "ports": {"A": "vx", "B": "x0", "GT": "vx_pos"},
         },
         {
             "id": "cx_lt7",
             "type": "Comparator",
-            "width": 3,
+            "width": xyb,
             "attrs": {"mode": "unsigned"},
             "ports": {"A": "vx", "B": "x7", "LT": "vx_lo"},
         },
         {
             "id": "cy_gt0",
             "type": "Comparator",
-            "width": 3,
+            "width": xyb,
             "attrs": {"mode": "unsigned"},
             "ports": {"A": "vy", "B": "x0", "GT": "vy_pos"},
         },
         {
             "id": "cy_lt7",
             "type": "Comparator",
-            "width": 3,
+            "width": xyb,
             "attrs": {"mode": "unsigned"},
             "ports": {"A": "vy", "B": "x7", "LT": "vy_lo"},
         },
@@ -1480,13 +1499,13 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         {
             "id": "ex7",
             "type": "BitExtender",
-            "attrs": {"in_width": "3", "out_width": str(xy), "type": "zero"},
+            "attrs": {"in_width": str(xyb), "out_width": str(xy), "type": "zero"},
             "ports": {"In": "vx", "Out": "exv"},
         },
         {
             "id": "ey7",
             "type": "BitExtender",
-            "attrs": {"in_width": "3", "out_width": str(xy), "type": "zero"},
+            "attrs": {"in_width": str(xyb), "out_width": str(xy), "type": "zero"},
             "ports": {"In": "vy", "Out": "eyv"},
         },
         {
@@ -1555,9 +1574,9 @@ def build_edge_vote_circuit(img, t, pla_table, c):
         ],
         "_comment": (
             f"Stage D / 통합 STEP A — EDGE→VOTE 2페이즈. phase0=EDGE: ROM→line_buffer→sobel→임계→edge_RAM 굽기. "
-            f"phase1=VOTE: edge_RAM 스캔, ★interior 게이트(vx,vy∈[1,{P1_W - 2}])로 경계 garbage 엣지 무시, "
+            f"phase1=VOTE: edge_RAM 스캔, ★interior 게이트(vx,vy∈[1,{w - 2}])로 경계 garbage 엣지 무시, "
             f"rho_datapath→acc_RAM 투표. phase_fsm가 edge_done(escan carry)→VOTE, vote_done(vpix carry)→DONE. "
-            f"acc_RAM은 rb/rb_addr로 readback해 numpy Hough(내부엣지) 대조. {P1_W}×{P1_W} T={t}. EdgeVoteTest 검증."
+            f"acc_RAM은 rb/rb_addr로 readback해 numpy Hough(내부엣지) 대조. {w}×{w} T={t} (버스폭 w 유도). EdgeVoteTest 검증."
         ),
         "circuits": [
             {
@@ -1596,6 +1615,71 @@ def print_edge_vote_oracle(img, t, cos_q, sin_q, c):
     arr = ", ".join(f"{{{fa},{cnt}}}" for (fa, cnt) in targets)
     print(f"\n// Java: int[][] RB={{{arr}}};")
     return targets
+
+
+def build_aligned_line_buffer_circuit(w, dwidth):
+    # 축정렬 3×3 라인버퍼 (stride=w). 행간 지연선 = w단 ShiftRegister 체인(각 ≤64, w>64면 분할).
+    # 구조: pix→[지연선1=w단]→m1, m1→[지연선2=w단]→m2. 각 행(pix/m1/m2)에서 3-tap Register.
+    def reg(rid, d, q):
+        return {
+            "id": rid,
+            "type": "Register",
+            "width": dwidth,
+            "ports": {"D": d, "Q": q, "Clk": "tick", "Reset": "rst", "En": "en"},
+        }
+
+    def sr_chain(prefix, src, dst):
+        segs = []
+        rem = w
+        while rem > 0:
+            seg = min(64, rem)
+            segs.append(seg)
+            rem -= seg
+        out = []
+        cur = src
+        for i, seg in enumerate(segs):
+            o = dst if i == len(segs) - 1 else f"{prefix}_m{i}"
+            out.append(
+                {
+                    "id": f"{prefix}{i}",
+                    "type": "ShiftRegister",
+                    "width": dwidth,
+                    "attrs": {"length": str(seg), "parallel": "false"},
+                    "ports": {
+                        "IN": cur,
+                        "SH": "en",
+                        "CK": "tick",
+                        "CLR": "rst",
+                        "OUT": o,
+                    },
+                }
+            )
+            cur = o
+        return out
+
+    tnames = [f"t{i}" for i in range(9)]
+    comps = (
+        [reg("a0", "pix", "t0"), reg("a1", "t0", "t1"), reg("a2", "t1", "t2")]
+        + sr_chain("sr1", "pix", "m1")
+        + [reg("b0", "m1", "t3"), reg("b1", "t3", "t4"), reg("b2", "t4", "t5")]
+        + sr_chain("sr2", "m1", "m2")
+        + [reg("c0", "m2", "t6"), reg("c1", "t6", "t7"), reg("c2", "t7", "t8")]
+    )
+    return {
+        "name": "line_buffer_aligned_4b",
+        "io": {
+            "in": ["pix", "tick", "rst", "en"],
+            "out": tnames,
+            "widths": {
+                "pix": dwidth,
+                "tick": 1,
+                "rst": 1,
+                "en": 1,
+                **{t: dwidth for t in tnames},
+            },
+        },
+        "components": comps,
+    }
 
 
 def write_full_hough_circuit(path, img, t, ora, pla_table, c):
@@ -1883,9 +1967,13 @@ def build_full_hough_circuit(img, t, ora, pla_table, c):
             "max_val": 8,
         },
     }
-    # rho_datapath를 형제 회로로 인라인 (R=이미지크기 자기완결, 공유 import 충돌 회피)
-    base["imports"] = [p for p in base["imports"] if "rho_datapath" not in p]
+    # rho_datapath + line_buffer를 형제 회로로 인라인 (R/W=이미지크기 자기완결, 공유 import 충돌 회피).
+    # line_buffer는 stride=w라 w>64면 ShiftRegister 체인으로 자동 생성.
+    base["imports"] = [
+        p for p in base["imports"] if "rho_datapath" not in p and "line_buffer" not in p
+    ]
     base["circuits"].append(build_circuit(pla_table, c)["circuits"][0])
+    base["circuits"].append(build_aligned_line_buffer_circuit(len(img), 4))
     return base
 
 
@@ -2007,21 +2095,26 @@ def build_full_hough_viz_circuit(img, t, ora, pla_table, c):
 
 
 def print_full_oracle(img, t, cos_q, sin_q, c):
+    w = len(img)
     edges = phase1_edge_pixels(img, t)
     ora = d4_detect_oracle(edges, cos_q, sin_q, c)
     vote_ticks = sum(
-        c["N_THETA"] if (x, y) in edges else 1 for x in range(P1_W) for y in range(P1_W)
+        c["N_THETA"] if (x, y) in edges else 1 for x in range(w) for y in range(w)
     )
-    print(f"=== Stage D 완성 (image→검출) 오라클 — {P1_W}×{P1_W}, T={t} ===")
+    full_scan = c["N_THETA"] * c["n_rho"]  # 전체범위 SCAN/CLEAR 각 (임의 이미지 대응)
+    edge_ticks = w * w + (w + 2)
+    print(f"=== Stage D 완성 (image→검출) 오라클 — {w}×{w} (R={w}), T={t} ===")
     print(
-        f"  내부엣지 {len(edges)}개, ρ범위[{ora['rho_min']},{ora['rho_max']}] span={ora['span']}"
+        f"  내부엣지 {len(edges)}개, ρ범위[{ora['rho_min']},{ora['rho_max']}] span={ora['span']}, n_rho={c['n_rho']}"
     )
     print(
         f"  검출: det_theta={ora['det_theta']}, det_rho={ora['det_rho']}, max_val={ora['max_val']}"
     )
-    print(f"  틱: EDGE 74 + VOTE≈{vote_ticks} + SCAN {ora['scan_ticks']}")
     print(
-        f"\n// Java: int DET_THETA={ora['det_theta']}, DET_RHO={ora['det_rho']}, MAX_VAL={ora['max_val']};"
+        f"  틱: CLEAR {full_scan} + EDGE {edge_ticks} + VOTE≈{vote_ticks} + SCAN {full_scan} (run당 ≈{full_scan * 2 + edge_ticks + vote_ticks})"
+    )
+    print(
+        f"\n// Java: FullHoughTest <json> {ora['det_theta']} {ora['det_rho']} {ora['max_val']} 4 <max_ticks>"
     )
     return ora
 
@@ -2258,6 +2351,12 @@ def main():
     )
     ap.add_argument(
         "--emit-full", dest="emit_full", default=None, help="d_hough.json 출력 경로"
+    )
+    ap.add_argument(
+        "--imgw",
+        type=int,
+        default=P1_W,
+        help="full/viz 입력이미지 한 변(=R, 2의 거듭제곱). 기본 8, 데모 256",
     )
     ap.add_argument(
         "--viz", action="store_true", help="D5 검출+dual Video 시각화 회로/오라클"

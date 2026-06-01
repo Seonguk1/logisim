@@ -2,7 +2,6 @@
   "name": "d_hough_viz",
   "main": "main",
   "imports": [
-    "./line_buffer_aligned_4b.json",
     "./sobel_kernel.json"
   ],
   "_comment": "Stage D / D5 — d_hough 검출 코어 + dual Video 시연 시각화. EDGE→VOTE→SCAN→DONE 자동(d_hough와 동일). VOTE 동안 좌 Video=8×8 엣지맵(밝기=엣지), 우 Video=180×32 ρ-θ 누적공간(X=θ, Y=ρ-3, 밝기=표수)이 라이브로 채워진다 — 각 엣지점이 사인곡선을 그리고 교점(검출 직선)이 가장 밝아진다. Video는 전부 sink(기존 net 읽기만)라 검출 데이터패스 불변 → det_theta/det_rho는 d_hough와 동일. hough_ref.py --viz 생성. ★GUI 시각 검증(헤드리스로 프레임버퍼 못 읽음); 검출 핀은 FullHoughTest로 회귀 확인.",
@@ -1283,6 +1282,185 @@
             "Combined": "rho_idx_full",
             "0": "rho_idx",
             "1": "_rhi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "line_buffer_aligned_4b",
+      "io": {
+        "in": [
+          "pix",
+          "tick",
+          "rst",
+          "en"
+        ],
+        "out": [
+          "t0",
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6",
+          "t7",
+          "t8"
+        ],
+        "widths": {
+          "pix": 4,
+          "tick": 1,
+          "rst": 1,
+          "en": 1,
+          "t0": 4,
+          "t1": 4,
+          "t2": 4,
+          "t3": 4,
+          "t4": 4,
+          "t5": 4,
+          "t6": 4,
+          "t7": 4,
+          "t8": 4
+        }
+      },
+      "components": [
+        {
+          "id": "a0",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "pix",
+            "Q": "t0",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
+          }
+        },
+        {
+          "id": "a1",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "t0",
+            "Q": "t1",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
+          }
+        },
+        {
+          "id": "a2",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "t1",
+            "Q": "t2",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
+          }
+        },
+        {
+          "id": "sr10",
+          "type": "ShiftRegister",
+          "width": 4,
+          "attrs": {
+            "length": "8",
+            "parallel": "false"
+          },
+          "ports": {
+            "IN": "pix",
+            "SH": "en",
+            "CK": "tick",
+            "CLR": "rst",
+            "OUT": "m1"
+          }
+        },
+        {
+          "id": "b0",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "m1",
+            "Q": "t3",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
+          }
+        },
+        {
+          "id": "b1",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "t3",
+            "Q": "t4",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
+          }
+        },
+        {
+          "id": "b2",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "t4",
+            "Q": "t5",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
+          }
+        },
+        {
+          "id": "sr20",
+          "type": "ShiftRegister",
+          "width": 4,
+          "attrs": {
+            "length": "8",
+            "parallel": "false"
+          },
+          "ports": {
+            "IN": "m1",
+            "SH": "en",
+            "CK": "tick",
+            "CLR": "rst",
+            "OUT": "m2"
+          }
+        },
+        {
+          "id": "c0",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "m2",
+            "Q": "t6",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
+          }
+        },
+        {
+          "id": "c1",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "t6",
+            "Q": "t7",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
+          }
+        },
+        {
+          "id": "c2",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "t7",
+            "Q": "t8",
+            "Clk": "tick",
+            "Reset": "rst",
+            "En": "en"
           }
         }
       ]

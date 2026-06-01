@@ -225,6 +225,15 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **★테스트-우선 검증**: [`FullHoughTest`](../src/main/java/circgen/FullHoughTest.java)를 **run-twice**(RST→재실행)로 확장. CLEAR 없이 돌리면 `FAIL [run2 max_val] expected=7 got=14`(표 2배) — 실패를 먼저 확인 → CLEAR 추가 → **2회 연속 동일 검출(167,4,7) PASS**. 회귀 **11/11 + viz run-twice PASS**.
 - **다음 = Phase B**: 이미지 크기 W를 파라메트릭으로(라인버퍼 SR체인 자동생성 W>64, 좌표폭 일반화) → C(8×8+128 헤드리스 검증) → D(256 빌드+GUI) → E(.mem 합성/실사진).
 
+#### 스케일업 Phase B+C 완료 (2026-06-01) — 이미지 크기 파라메트릭(W=R=imgw) + W=128 체인 행동검증
+
+- **build_edge_vote_circuit 완전 파라메트릭화**: 모든 버스폭을 이미지 한 변 `w=len(img)`에서 유도 — `ebits=bitlen(w²+w+1)`(escan/edge_addr), `vbits=bitlen(w²−1)`(vote_pix), `xyb=bitlen(w−1)`(x/y). W=8 리터럴(7/6/3/73/63/10) 전부 변수화. **w가 2의 거듭제곱**이면 vote_pix 짝수분할이 vx/vy(xyb)로 정확(vbits=2·xyb).
+- **파라메트릭 정렬 라인버퍼 + SR체인**: [`build_aligned_line_buffer_circuit(w,dwidth)`](../examples/cv/hough_ref.py) — stride=w 지연선을 **ShiftRegister 체인(각 ≤64, w>64면 ⌈w/64⌉개 분할)** 으로 생성(circ-gen SR length 최대 64 제약 회피). W=256 → 4×SR(64). d_hough에 **인라인**(rho_datapath와 함께 자기완결, line_buffer import 제거).
+- **R=W 통일 + CLI**: `--imgw`(기본 8, 데모 256) 추가, full/viz에서 `derive_for_image(w)`로 R=w 상수·LUT·이미지 일괄 유도. `make_phase1_image(w)`/`phase1_edge_pixels`도 w 파라메트릭(수직엣지 x=w//2).
+- **FullHoughTest 인자 일반화**: `<json> <det_theta> <det_rho> <max_val> <done_phase> <max_ticks>`로 크기별 기대값 주입 가능.
+- **검증**: ① **W=8 회귀** 재생성 → 라인버퍼 인라인본으로도 11/11 + viz run-twice PASS(불변). ② **W=128 빌드** — SR체인(2×SR64)+큰 폭(ebits15/vbits14/xyb7) Validator 통과. ③ **W=128 헤드리스 행동검증** — 187914틱 run-twice **PASS (θ=0[수직선], ρ=190, votes=126)**, numpy 오라클 일치. **체인 라인버퍼가 128 지연을 정확 수행 + CLEAR가 큰 규모 재실행도 클린**을 실증. → W=256(같은 코드, 4×SR64)은 빌드+GUI로 마감(헤드리스는 ~1M틱이라 비실용, plan §6). 검증용 d_hough_128.json은 산출 후 정리(재생성 `--imgw 128`).
+- **다음 = Phase D/E**: D=`--viz --imgw 256` 생성+빌드+GUI(우 Video rows 재산정: span>32라 Subtractor 크롭 대신 Y=rho_idx 전체, rows=2^rho_bits; din 포화로 핫스팟 대비). E=합성 다중직선 .mem + 실사진 img2mem(.mem 교체로 재실행 시연).
+
 ---
 
 ## 4. circ-gen 확장 백로그

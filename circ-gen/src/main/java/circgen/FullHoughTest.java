@@ -24,28 +24,39 @@ public final class FullHoughTest {
 
   private FullHoughTest() {}
 
-  /** 본체 — 리셋 → 1회 검출 대조 → RST 재실행 → ★재실행도 동일 검출(CLEAR 검증). */
+  /**
+   * 본체 — 리셋 → 1회 검출 대조 → RST 재실행 → ★재실행도 동일 검출(CLEAR 검증).
+   *
+   * <p>인자(전부 선택): args[0]=회로 경로, [1]=det_theta, [2]=det_rho, [3]=max_val,
+   * [4]=done_phase, [5]=max_ticks. 기본은 w=8/R=8 d_hough. 다른 크기(예: w=128) 검증에
+   * {@code d_hough_128.json 0 190 126 4 450000}처럼 전달.
+   */
   public static int run(String[] args) throws Exception {
-    // 0. 회로 경로 (기본 d_hough; D5 viz 회로 회귀에 args[0]=d_hough_viz.json 전달 가능)
+    // 0. 회로 경로 + 기대 검출값(인자로 크기별 오버라이드)
     String path = args.length > 0 ? args[0] : JSON_PATH;
-    // 1. 빌드 + 리셋 → 1회차: 클럭으로 (CLEAR→)EDGE→VOTE→SCAN→DONE 자동 → 검출 대조
+    int theta = args.length > 1 ? Integer.parseInt(args[1]) : DET_THETA;
+    int rho = args.length > 2 ? Integer.parseInt(args[2]) : DET_RHO;
+    int val = args.length > 3 ? Integer.parseInt(args[3]) : MAX_VAL;
+    int done = args.length > 4 ? Integer.parseInt(args[4]) : DONE_PHASE;
+    int maxt = args.length > 5 ? Integer.parseInt(args[5]) : MAX_TICKS;
+    // 1. 빌드 + 리셋 → 1회차: 클럭으로 CLEAR→EDGE→VOTE→SCAN→DONE 자동 → 검출 대조
     CircuitState st = setupAndReset(path);
-    int t1 = runToDone(st);
-    assertDetect(st, "run1");
+    int t1 = runToDone(st, done, maxt);
+    assertDetect(st, "run1", theta, rho, val);
     // 2. RST 재실행 → 2회차도 동일 검출 (CLEAR가 누적공간을 비워야 통과; 없으면 표 2배로 FAIL)
     resetPulse(st);
-    int t2 = runToDone(st);
-    assertDetect(st, "run2");
-    System.out.println("PASS - " + path + ": 재실행 OK (run1=" + t1 + "틱, run2=" + t2 + "틱, theta=" + DET_THETA + ", rho=" + DET_RHO + ", votes=" + MAX_VAL + ")");
+    int t2 = runToDone(st, done, maxt);
+    assertDetect(st, "run2", theta, rho, val);
+    System.out.println("PASS - " + path + ": 재실행 OK (run1=" + t1 + "틱, run2=" + t2 + "틱, theta=" + theta + ", rho=" + rho + ", votes=" + val + ")");
     return 0;
   }
 
   // === 헬퍼 ===
 
-  private static void assertDetect(CircuitState st, String label) {
-    assertEquals(DET_THETA, SimulateMain.readPin(st, "det_theta"), label + " det_theta");
-    assertEquals(DET_RHO, SimulateMain.readPin(st, "det_rho"), label + " det_rho");
-    assertEquals(MAX_VAL, SimulateMain.readPin(st, "max_val"), label + " max_val");
+  private static void assertDetect(CircuitState st, String label, int theta, int rho, int val) {
+    assertEquals(theta, SimulateMain.readPin(st, "det_theta"), label + " det_theta");
+    assertEquals(rho, SimulateMain.readPin(st, "det_rho"), label + " det_rho");
+    assertEquals(val, SimulateMain.readPin(st, "max_val"), label + " max_val");
   }
 
   private static void resetPulse(CircuitState st) {
@@ -67,12 +78,12 @@ public final class FullHoughTest {
     return st;
   }
 
-  private static int runToDone(CircuitState st) {
-    for (int k = 1; k <= MAX_TICKS; k++) {
+  private static int runToDone(CircuitState st, int donePhase, int maxTicks) {
+    for (int k = 1; k <= maxTicks; k++) {
       pulse(st);
-      if (SimulateMain.readPin(st, "phase") == DONE_PHASE) return k;
+      if (SimulateMain.readPin(st, "phase") == donePhase) return k;
     }
-    throw new AssertionError("FAIL: DONE 미도달 (" + MAX_TICKS + "틱), phase=" + SimulateMain.readPin(st, "phase"));
+    throw new AssertionError("FAIL: DONE 미도달 (" + maxTicks + "틱), phase=" + SimulateMain.readPin(st, "phase"));
   }
 
   private static void pulse(CircuitState st) {
