@@ -234,6 +234,14 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **검증**: ① **W=8 회귀** 재생성 → 라인버퍼 인라인본으로도 11/11 + viz run-twice PASS(불변). ② **W=128 빌드** — SR체인(2×SR64)+큰 폭(ebits15/vbits14/xyb7) Validator 통과. ③ **W=128 헤드리스 행동검증** — 187914틱 run-twice **PASS (θ=0[수직선], ρ=190, votes=126)**, numpy 오라클 일치. **체인 라인버퍼가 128 지연을 정확 수행 + CLEAR가 큰 규모 재실행도 클린**을 실증. → W=256(같은 코드, 4×SR64)은 빌드+GUI로 마감(헤드리스는 ~1M틱이라 비실용, plan §6). 검증용 d_hough_128.json은 산출 후 정리(재생성 `--imgw 128`).
 - **다음 = Phase D/E**: D=`--viz --imgw 256` 생성+빌드+GUI(우 Video rows 재산정: span>32라 Subtractor 크롭 대신 Y=rho_idx 전체, rows=2^rho_bits; din 포화로 핫스팟 대비). E=합성 다중직선 .mem + 실사진 img2mem(.mem 교체로 재실행 시연).
 
+#### 스케일업 Phase D 완료 (2026-06-01) — 256×256 데모 회로 생성 + 빌드 검증
+
+- **산출물**: [`examples/cv/d_hough_viz_256.json`](../examples/cv/d_hough_viz_256.json)(`hough_ref.py --viz --imgw 256 --mem`, **38KB**) — 256×256 풀 파이프라인 + dual Video. 빌드 `build/d_hough_viz_256.circ`(116KB) **성공**(Validator 통과: 4×SR64 라인버퍼, 256×256 좌 Video, 180×1024 우 Video, 포화 DATA, 전 폭 일치). 오라클: 508엣지, n_rho=616, span=413, 검출(θ=0[수직선], ρ=382, votes=254), run당 ≈444k틱.
+- **★빈 ROM(.mem 주입)으로 JSON 비대화 회피**: 256² 이미지를 JSON ROM에 베이크하면 ~1.5MB(2^17 패딩). circ-gen이 **빈 contents면 ROM을 0으로 채운 정상 크기**로 만듦(AttrsBuilder `if contents!=null && !isEmpty()` 건너뜀)을 활용 → `--mem`(bake_rom=False)로 ROM 비우고 **이미지는 Logisim Load Image로 .mem 주입**. JSON 38KB로 커밋 가능. 데모 의도(.mem 교체 재실행)와도 정합.
+- **viz 우 Video span 분기**: span≤32(dev)는 rho_idx 하위5비트 크롭(rows=32, 밴드 채움); span>32(데모)는 **Y=rho_idx 전체(10b)·rows=2^half=1024**(크롭 불필요). DATA는 **min(din,15) 포화**(Comparator+Mux)로 큰 표수(데모 254표)가 wrap 않고 핫스팟=흰색. 좌 Video는 cols/rows=w. 전부 파라메트릭.
+- **검증**: w=8 viz 회귀(크롭 분기·포화) 빌드+FullHoughTest PASS / 256 빌드 PASS / 회귀 11/11. 256 행동검증은 ~444k틱이라 헤드리스 비실용 → **W=128 헤드리스 PASS(Phase C)가 동일 생성기 행동 보증** + 256 빌드(Validator)+GUI로 마감. 검증용 d_hough_viz_256.circ는 build/(gitignore).
+- **다음 = Phase E (시연 재료)**: 합성 다중직선 .mem(`img2mem` 또는 전용 생성) + 실사진→.mem. GUI: 256 회로 열기→Load Image .mem→RST→Ctrl+K→좌=엣지맵, 우=사인곡선 다발 차오르며 교점 점등→det 핀. .mem 교체+재실행으로 범용 시연. (현재 256 회로는 ROM 빈 상태라 .mem 없이는 검출 없음.)
+
 ---
 
 ## 4. circ-gen 확장 백로그

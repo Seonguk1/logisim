@@ -74,18 +74,22 @@ def run(args):
         )
         ora = d4_detect_oracle(phase1_edge_pixels(img, P1_T), cos_q, sin_q, c)
         if args.emit_full:
-            write_full_hough_circuit(args.emit_full, img, P1_T, ora, pla_table, c)
+            write_full_hough_circuit(
+                args.emit_full, img, P1_T, ora, pla_table, c, not args.mem
+            )
             print(f"[생성] {args.emit_full}")
         print_full_oracle(img, P1_T, cos_q, sin_q, c)
         return
-    # 2h. (D5) 검출 코어 + dual Video 시각화 단일 회로 + 오라클 (R=W=imgw)
+    # 2h. (D5/D) 검출 코어 + dual Video 시각화 단일 회로 + 오라클 (R=W=imgw, --mem면 ROM 비움)
     if args.viz:
         img, c, cos_q, sin_q, pla_table = derive_for_image(
             args.imgw, args.theta, args.k
         )
         ora = d4_detect_oracle(phase1_edge_pixels(img, P1_T), cos_q, sin_q, c)
         if args.emit_viz:
-            write_full_hough_viz_circuit(args.emit_viz, img, P1_T, ora, pla_table, c)
+            write_full_hough_viz_circuit(
+                args.emit_viz, img, P1_T, ora, pla_table, c, not args.mem
+            )
             print(f"[생성] {args.emit_viz}")
         print_full_oracle(img, P1_T, cos_q, sin_q, c)
         return
@@ -1143,7 +1147,7 @@ def write_edge_vote_circuit(path, img, t, pla_table, c):
         )
 
 
-def build_edge_vote_circuit(img, t, pla_table, c):
+def build_edge_vote_circuit(img, t, pla_table, c, bake_rom=True):
     # 모든 버스폭을 이미지 한 변 w에서 유도 (w는 2의 거듭제곱 가정 → vote_pix 짝수분할이 vx/vy로 정확).
     w = len(img)
     n = w * w  # 픽셀 수
@@ -1153,7 +1157,8 @@ def build_edge_vote_circuit(img, t, pla_table, c):
     vbits = (n - 1).bit_length()  # vote_pix 폭 (= 2*xyb, w가 2^k이면)
     xyb = (w - 1).bit_length()  # x/y 좌표 비트
     flat = [img[y][x] for y in range(w) for x in range(w)]
-    rom = flat + [0] * ((1 << ebits) - n)
+    # bake_rom=False면 ROM 비움(0 채워진 정상 크기) → 큰 이미지는 .mem Load Image로 주입(JSON 작게).
+    rom = (flat + [0] * ((1 << ebits) - n)) if bake_rom else []
     pw, th, xy, half = c["pw"], c["theta_bits"], c["xy_bits"], c["pw"] // 2
     comps = [
         {
@@ -1682,19 +1687,19 @@ def build_aligned_line_buffer_circuit(w, dwidth):
     }
 
 
-def write_full_hough_circuit(path, img, t, ora, pla_table, c):
+def write_full_hough_circuit(path, img, t, ora, pla_table, c, bake_rom=True):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(
-            build_full_hough_circuit(img, t, ora, pla_table, c),
+            build_full_hough_circuit(img, t, ora, pla_table, c, bake_rom),
             f,
             ensure_ascii=False,
             indent=2,
         )
 
 
-def build_full_hough_circuit(img, t, ora, pla_table, c):
-    # STEP A(edge_vote) + SCAN/argmax(d4_detect) = 3페이즈 image→검출(θ,ρ).
-    base = build_edge_vote_circuit(img, t, pla_table, c)
+def build_full_hough_circuit(img, t, ora, pla_table, c, bake_rom=True):
+    # STEP A(edge_vote) + CLEAR/SCAN/argmax = 5페이즈 image→검출(θ,ρ).
+    base = build_edge_vote_circuit(img, t, pla_table, c, bake_rom)
     comps = base["circuits"][0]["components"]
     pw, th, half = c["pw"], c["theta_bits"], c["pw"] // 2
     # 페이즈 5단계로 확장 (0=CLEAR,1=EDGE,2=VOTE,3=SCAN,4=DONE). CLEAR가 재실행 시 누적공간 0초기화.
@@ -1977,31 +1982,27 @@ def build_full_hough_circuit(img, t, ora, pla_table, c):
     return base
 
 
-def write_full_hough_viz_circuit(path, img, t, ora, pla_table, c):
+def write_full_hough_viz_circuit(path, img, t, ora, pla_table, c, bake_rom=True):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(
-            build_full_hough_viz_circuit(img, t, ora, pla_table, c),
+            build_full_hough_viz_circuit(img, t, ora, pla_table, c, bake_rom),
             f,
             ensure_ascii=False,
             indent=2,
         )
 
 
-def build_full_hough_viz_circuit(img, t, ora, pla_table, c):
-    # D5 — d_hough(검출 코어)에 dual Video 시각화를 sink로 부착. 검출 데이터패스는 불변
-    # (전부 기존 net을 읽기만; redrive 없음 → FullHoughTest 검출값 동일). VOTE 중 라이브 갱신:
-    #   좌 Video(8×8 엣지맵): X,Y=vote_pix 분해(vx,vy), DATA=is_edge?15:0, WE=ph_vote.
-    #   우 Video(180×ROWS ρ-θ 누적공간): X=theta_v, Y=(rho_idx-rho_min) 하위비트, DATA=din 하위니블, WE=is_edge.
-    # 우 Video Y: Subtractor로 rho_idx-rho_min(∈[0,span-1]) → 10비트 짝수분할 하위 5비트(span≤32 정확).
-    base = build_full_hough_circuit(img, t, ora, pla_table, c)
+def build_full_hough_viz_circuit(img, t, ora, pla_table, c, bake_rom=True):
+    # D5/D — d_hough(검출 코어)에 dual Video 시각화를 sink로 부착. 검출 데이터패스 불변
+    # (기존 net 읽기만, redrive 0 → 검출값 동일). VOTE 중 라이브:
+    #   좌 Video(w×w 엣지맵): X=vx,Y=vy, DATA=is_edge?15:0, WE=ph_vote.
+    #   우 Video(180×ROWS ρ-θ 누적공간): X=theta_v, Y=ρ_idx, DATA=min(din,15), WE=is_edge.
+    base = build_full_hough_circuit(img, t, ora, pla_table, c, bake_rom)
     comps = base["circuits"][0]["components"]
+    w = len(img)
     half = c["pw"] // 2
-    # span이 5비트(0..31)에 들어가야 하위니블 추출이 무손실 (8×8 dev span=12). 256 데모는 ROWS 재산정.
-    assert ora["span"] <= 32, (
-        f"viz Y 5비트 초과: span={ora['span']} (rows/분할 재설계 필요)"
-    )
     comps += [
-        # --- 좌 Video: edge_RAM 엣지맵 (8×8) ---
+        # --- 좌 Video: edge_RAM 엣지맵 (w×w) ---
         {
             "id": "viz_z4",
             "type": "Constant",
@@ -2031,8 +2032,8 @@ def build_full_hough_viz_circuit(img, t, ora, pla_table, c):
         {
             "id": "viz_lvid",
             "type": "Video",
-            "cols": P1_W,
-            "rows": P1_W,
+            "cols": w,
+            "rows": w,
             "attrs": {"color": "Grayscale (4 bit)"},
             "ports": {
                 "RST": "rst",
@@ -2043,53 +2044,79 @@ def build_full_hough_viz_circuit(img, t, ora, pla_table, c):
                 "DATA": "viz_edge_disp",
             },
         },
-        # --- 우 Video: acc_RAM ρ-θ 누적공간 (180×32), 밝기=표수 ---
+        # --- 우 Video DATA: min(din,15) 4비트 (큰 표수 포화 → 핫스팟 흰색) ---
         {
-            "id": "viz_rsub",
-            "type": "Subtractor",
-            "width": half,
-            "ports": {
-                "A": "rho_idx",
-                "B": "rho_min",
-                "Out": "viz_rho_disp",
-                "Bin": "low1",
-            },
+            "id": "viz_c15",
+            "type": "Constant",
+            "value": 15,
+            "width": 8,
+            "ports": {"Out": "viz_c15"},
         },
         {
-            "id": "viz_rsp",
-            "type": "Splitter",
-            "width": half,
-            "ports": {"Combined": "viz_rho_disp", "0": "viz_rho_y", "1": "_viz_rhi"},
+            "id": "viz_sat",
+            "type": "Comparator",
+            "width": 8,
+            "attrs": {"mode": "unsigned"},
+            "ports": {"A": "din", "B": "viz_c15", "GT": "viz_din_hi"},
         },
         {
             "id": "viz_accsp",
             "type": "Splitter",
             "width": 8,
-            "ports": {"Combined": "din", "0": "viz_acc_disp", "1": "_viz_dhi"},
+            "ports": {"Combined": "din", "0": "viz_din_lo", "1": "_viz_dhi"},
         },
+        {
+            "id": "viz_datamux",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": 4,
+            "ports": {
+                "Sel": "viz_din_hi",
+                "In0": "viz_din_lo",
+                "In1": "viz_w4",
+                "Out": "viz_acc_disp",
+            },
+        },
+    ]
+    # 우 Video Y: span≤32(dev)는 rho_idx 하위5비트(rows=32, 밴드 채움), 그 외(데모)는 rho_idx 전체(rows=2^half).
+    if ora["span"] <= 32:
+        rows = 32
+        comps.append(
+            {
+                "id": "viz_rsp",
+                "type": "Splitter",
+                "width": half,
+                "ports": {"Combined": "rho_idx", "0": "viz_rho_y", "1": "_viz_rhi"},
+            }
+        )
+        y_net = "viz_rho_y"
+    else:
+        rows = 1 << half
+        y_net = "rho_idx"
+    comps.append(
         {
             "id": "viz_rvid",
             "type": "Video",
             "cols": c["N_THETA"],
-            "rows": 32,
+            "rows": rows,
             "attrs": {"color": "Grayscale (4 bit)"},
             "ports": {
                 "RST": "rst",
                 "CLK": "tick",
                 "WE": "is_edge",
                 "X": "theta_v",
-                "Y": "viz_rho_y",
+                "Y": y_net,
                 "DATA": "viz_acc_disp",
             },
-        },
-    ]
+        }
+    )
     base["name"] = "d_hough_viz"
     base["_comment"] = (
-        f"Stage D / D5 — d_hough 검출 코어 + dual Video 시연 시각화. EDGE→VOTE→SCAN→DONE 자동(d_hough와 동일). "
-        f"VOTE 동안 좌 Video={P1_W}×{P1_W} 엣지맵(밝기=엣지), 우 Video={c['N_THETA']}×32 ρ-θ 누적공간(X=θ, Y=ρ-{ora['rho_min']}, "
-        f"밝기=표수)이 라이브로 채워진다 — 각 엣지점이 사인곡선을 그리고 교점(검출 직선)이 가장 밝아진다. "
+        f"Stage D / D5+D — d_hough 검출 코어 + dual Video 시연 시각화 (W={w}). CLEAR→EDGE→VOTE→SCAN→DONE 자동(d_hough와 동일). "
+        f"VOTE 동안 좌 Video={w}×{w} 엣지맵(밝기=엣지), 우 Video={c['N_THETA']}×{rows} ρ-θ 누적공간(X=θ, Y=ρ_idx, "
+        f"DATA=min(din,15) 포화)이 라이브로 채워진다 — 각 엣지점이 사인곡선을 그리고 교점(검출 직선)이 가장 밝아진다. "
         f"Video는 전부 sink(기존 net 읽기만)라 검출 데이터패스 불변 → det_theta/det_rho는 d_hough와 동일. "
-        f"hough_ref.py --viz 생성. ★GUI 시각 검증(헤드리스로 프레임버퍼 못 읽음); 검출 핀은 FullHoughTest로 회귀 확인."
+        f"hough_ref.py --viz --imgw {w} 생성. ★GUI 시각 검증(헤드리스로 프레임버퍼 못 읽음); 검출 핀은 FullHoughTest로 회귀 확인."
     )
     return base
 
@@ -2357,6 +2384,11 @@ def main():
         type=int,
         default=P1_W,
         help="full/viz 입력이미지 한 변(=R, 2의 거듭제곱). 기본 8, 데모 256",
+    )
+    ap.add_argument(
+        "--mem",
+        action="store_true",
+        help="full/viz ROM 비움(이미지는 Logisim Load Image로 .mem 주입). 큰 이미지 JSON 비대화 방지",
     )
     ap.add_argument(
         "--viz", action="store_true", help="D5 검출+dual Video 시각화 회로/오라클"

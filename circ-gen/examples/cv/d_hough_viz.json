@@ -4,7 +4,7 @@
   "imports": [
     "./sobel_kernel.json"
   ],
-  "_comment": "Stage D / D5 — d_hough 검출 코어 + dual Video 시연 시각화. EDGE→VOTE→SCAN→DONE 자동(d_hough와 동일). VOTE 동안 좌 Video=8×8 엣지맵(밝기=엣지), 우 Video=180×32 ρ-θ 누적공간(X=θ, Y=ρ-3, 밝기=표수)이 라이브로 채워진다 — 각 엣지점이 사인곡선을 그리고 교점(검출 직선)이 가장 밝아진다. Video는 전부 sink(기존 net 읽기만)라 검출 데이터패스 불변 → det_theta/det_rho는 d_hough와 동일. hough_ref.py --viz 생성. ★GUI 시각 검증(헤드리스로 프레임버퍼 못 읽음); 검출 핀은 FullHoughTest로 회귀 확인.",
+  "_comment": "Stage D / D5+D — d_hough 검출 코어 + dual Video 시연 시각화 (W=8). CLEAR→EDGE→VOTE→SCAN→DONE 자동(d_hough와 동일). VOTE 동안 좌 Video=8×8 엣지맵(밝기=엣지), 우 Video=180×32 ρ-θ 누적공간(X=θ, Y=ρ_idx, DATA=min(din,15) 포화)이 라이브로 채워진다 — 각 엣지점이 사인곡선을 그리고 교점(검출 직선)이 가장 밝아진다. Video는 전부 sink(기존 net 읽기만)라 검출 데이터패스 불변 → det_theta/det_rho는 d_hough와 동일. hough_ref.py --viz --imgw 8 생성. ★GUI 시각 검증(헤드리스로 프레임버퍼 못 읽음); 검출 핀은 FullHoughTest로 회귀 확인.",
   "circuits": [
     {
       "name": "main",
@@ -1038,24 +1038,25 @@
           }
         },
         {
-          "id": "viz_rsub",
-          "type": "Subtractor",
-          "width": 10,
+          "id": "viz_c15",
+          "type": "Constant",
+          "value": 15,
+          "width": 8,
           "ports": {
-            "A": "rho_idx",
-            "B": "rho_min",
-            "Out": "viz_rho_disp",
-            "Bin": "low1"
+            "Out": "viz_c15"
           }
         },
         {
-          "id": "viz_rsp",
-          "type": "Splitter",
-          "width": 10,
+          "id": "viz_sat",
+          "type": "Comparator",
+          "width": 8,
+          "attrs": {
+            "mode": "unsigned"
+          },
           "ports": {
-            "Combined": "viz_rho_disp",
-            "0": "viz_rho_y",
-            "1": "_viz_rhi"
+            "A": "din",
+            "B": "viz_c15",
+            "GT": "viz_din_hi"
           }
         },
         {
@@ -1064,8 +1065,30 @@
           "width": 8,
           "ports": {
             "Combined": "din",
-            "0": "viz_acc_disp",
+            "0": "viz_din_lo",
             "1": "_viz_dhi"
+          }
+        },
+        {
+          "id": "viz_datamux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 4,
+          "ports": {
+            "Sel": "viz_din_hi",
+            "In0": "viz_din_lo",
+            "In1": "viz_w4",
+            "Out": "viz_acc_disp"
+          }
+        },
+        {
+          "id": "viz_rsp",
+          "type": "Splitter",
+          "width": 10,
+          "ports": {
+            "Combined": "rho_idx",
+            "0": "viz_rho_y",
+            "1": "_viz_rhi"
           }
         },
         {
