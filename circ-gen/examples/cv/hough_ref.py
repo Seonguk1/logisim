@@ -1613,30 +1613,49 @@ def build_full_hough_circuit(img, t, ora, pla_table, c):
     base = build_edge_vote_circuit(img, t, pla_table, c)
     comps = base["circuits"][0]["components"]
     pw, th, half = c["pw"], c["theta_bits"], c["pw"] // 2
-    # 페이즈 4단계로 확장 (0=EDGE,1=VOTE,2=SCAN,3=DONE)
+    # 페이즈 5단계로 확장 (0=CLEAR,1=EDGE,2=VOTE,3=SCAN,4=DONE). CLEAR가 재실행 시 누적공간 0초기화.
     for x in comps:
         if x["id"] == "ph":
-            x["attrs"]["max"] = "3"
+            x["width"] = 3
+            x["attrs"]["max"] = "4"
         if x["id"] == "phdec":
+            x["select_bits"] = 3
             x["ports"] = {
                 "Sel": "phase",
-                "Out0": "ph_edge",
-                "Out1": "ph_vote",
-                "Out2": "ph_scan",
-                "Out3": "ph_done",
+                "Out0": "ph_clear",
+                "Out1": "ph_edge",
+                "Out2": "ph_vote",
+                "Out3": "ph_scan",
+                "Out4": "ph_done",
+                "Out5": "_pd5",
+                "Out6": "_pd6",
+                "Out7": "_pd7",
             }
         if x["id"] == "dmux":
-            x["ports"]["In2"] = "scan_done"
-        if (
-            x["id"] == "accmux"
-        ):  # acc_addr = rb ? rb_addr : (ph_scan ? scan_addr : voted_addr)
+            x["select_bits"] = 3
+            x["ports"] = {
+                "Sel": "phase",
+                "In0": "clear_done",
+                "In1": "edge_done",
+                "In2": "vote_done",
+                "In3": "scan_done",
+                "In4": "low1",
+                "In5": "low1",
+                "In6": "low1",
+                "In7": "low1",
+                "Out": "advance",
+            }
+        if x["id"] == "accmux":  # acc_addr = rb ? rb_addr : acc_src
             x["ports"]["In0"] = "acc_src"
+        if x["id"] == "acc_ram":  # CLEAR=0 굽기 / VOTE=din. W도 CLEAR에서 활성.
+            x["ports"]["Din"] = "acc_din"
+            x["ports"]["W"] = "acc_we"
     # SCAN + argmax + 디코드 추가
     comps += [
         {
             "id": "rmin",
             "type": "Constant",
-            "value": ora["rho_min"],
+            "value": 0,
             "width": half,
             "ports": {"Out": "rho_min"},
         },
@@ -1644,7 +1663,7 @@ def build_full_hough_circuit(img, t, ora, pla_table, c):
             "id": "rhoscan",
             "type": "Counter",
             "width": half,
-            "attrs": {"max": str(ora["span"] - 1)},
+            "attrs": {"max": str(c["n_rho"] - 1)},
             "label": "RhoScan",
             "ports": {
                 "Clk": "tick",
@@ -1704,7 +1723,7 @@ def build_full_hough_circuit(img, t, ora, pla_table, c):
                 "Sel": "ph_scan",
                 "In0": "voted_addr",
                 "In1": "scan_addr",
-                "Out": "acc_src",
+                "Out": "acc_vs",
             },
         },
         {
@@ -1752,11 +1771,102 @@ def build_full_hough_circuit(img, t, ora, pla_table, c):
             "ports": {"Combined": "max_addr", "0": "det_rho", "1": "det_theta"},
         },
     ]
+    # CLEAR(phase0): (clr_theta,clr_rho) 전체 누적셀 스윕하며 0 굽기 → 재실행 시 깨끗.
+    comps += [
+        {
+            "id": "zero8",
+            "type": "Constant",
+            "value": 0,
+            "width": 8,
+            "ports": {"Out": "zero8"},
+        },
+        {
+            "id": "clrrho",
+            "type": "Counter",
+            "width": half,
+            "attrs": {"max": str(c["n_rho"] - 1)},
+            "label": "ClrRho",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "ph_clear",
+                "UpDown": "high",
+                "Q": "clr_rho",
+                "Carry": "clr_rho_carry",
+            },
+        },
+        {
+            "id": "clrthen",
+            "type": "AND",
+            "inputs": 2,
+            "in": ["ph_clear", "clr_rho_carry"],
+            "out": "clr_th_en",
+        },
+        {
+            "id": "clrtheta",
+            "type": "Counter",
+            "width": th,
+            "attrs": {"max": str(c["N_THETA"] - 1)},
+            "label": "ClrTheta",
+            "ports": {
+                "Clk": "tick",
+                "Reset": "rst",
+                "En": "clr_th_en",
+                "UpDown": "high",
+                "Q": "clr_theta",
+                "Carry": "clear_done",
+            },
+        },
+        {
+            "id": "clrthhi",
+            "type": "BitExtender",
+            "attrs": {"in_width": str(th), "out_width": str(half), "type": "zero"},
+            "ports": {"In": "clr_theta", "Out": "clr_theta_hi"},
+        },
+        {
+            "id": "clraddr",
+            "type": "Splitter",
+            "width": pw,
+            "ports": {"Combined": "clr_addr", "0": "clr_rho", "1": "clr_theta_hi"},
+        },
+        {
+            "id": "clrsrc",  # acc_src = ph_clear ? clr_addr : acc_vs(vote/scan)
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": pw,
+            "ports": {
+                "Sel": "ph_clear",
+                "In0": "acc_vs",
+                "In1": "clr_addr",
+                "Out": "acc_src",
+            },
+        },
+        {
+            "id": "clrdin",  # acc_din = ph_clear ? 0 : din
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": 8,
+            "ports": {
+                "Sel": "ph_clear",
+                "In0": "din",
+                "In1": "zero8",
+                "Out": "acc_din",
+            },
+        },
+        {
+            "id": "clrwe",  # acc_we = ph_clear OR is_edge
+            "type": "OR",
+            "inputs": 2,
+            "in": ["ph_clear", "is_edge"],
+            "out": "acc_we",
+        },
+    ]
     base["name"] = "d_hough"
     base["_comment"] = (
-        f"Stage D 완성 — 3페이즈 image→Hough 직선검출 단일 회로. EDGE(ROM→sobel→edge_RAM) "
-        f"→ VOTE(interior 게이트 투표→acc_RAM) → SCAN(acc 스캔 argmax→max_addr 분해 det_theta/det_rho). "
-        f"phase_fsm 자동 전환. {P1_W}×{P1_W} T={t}. hough_ref.py --full 생성. FullHoughTest로 검출(θ,ρ) 대조."
+        f"Stage D 완성 — 5페이즈 image→Hough 직선검출 단일 회로. CLEAR(누적공간 0초기화)→EDGE(ROM→sobel→edge_RAM) "
+        f"→ VOTE(interior 게이트 투표→acc_RAM) → SCAN(전체범위 argmax→max_addr 분해 det_theta/det_rho)→DONE. "
+        f"CLEAR로 RST 재실행마다 깨끗(다른 이미지 .mem 교체 후 재검출 가능), SCAN은 전체 ρ범위라 임의 이미지 대응. "
+        f"R=이미지크기(rho_datapath 인라인). phase_fsm 자동 전환. {P1_W}×{P1_W} T={t}. hough_ref.py --full 생성. FullHoughTest 검증."
     )
     base["circuits"][0]["io"] = {
         "in": ["tick", "rst", "rb", "rb_addr"],
@@ -1766,13 +1876,16 @@ def build_full_hough_circuit(img, t, ora, pla_table, c):
             "rst": 1,
             "rb": 1,
             "rb_addr": pw,
-            "phase": 2,
+            "phase": 3,
             "dout": 8,
             "det_theta": half,
             "det_rho": half,
             "max_val": 8,
         },
     }
+    # rho_datapath를 형제 회로로 인라인 (R=이미지크기 자기완결, 공유 import 충돌 회피)
+    base["imports"] = [p for p in base["imports"] if "rho_datapath" not in p]
+    base["circuits"].append(build_circuit(pla_table, c)["circuits"][0])
     return base
 
 

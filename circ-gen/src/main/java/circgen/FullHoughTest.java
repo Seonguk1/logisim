@@ -16,31 +16,44 @@ import com.cburch.logisim.file.LogisimFile;
  */
 public final class FullHoughTest {
   private static final String JSON_PATH = "examples/cv/d_hough.json";
-  private static final int MAX_TICKS = 6000;   // EDGE 74 + VOTE ~2212 + SCAN 2160 여유
-  private static final int DONE_PHASE = 3;
+  private static final int MAX_TICKS = 12000;  // R=8: CLEAR(3060)+EDGE 74+VOTE ~2212+SCAN(180×17=3060) 여유
+  private static final int DONE_PHASE = 4;      // 5페이즈: 0=CLEAR,1=EDGE,2=VOTE,3=SCAN,4=DONE
   private static final int DET_THETA = 167;
-  private static final int DET_RHO = 124;
+  private static final int DET_RHO = 4;        // R=8: 절대 rho_idx (offset=7, 전체범위 SCAN이라 rho_min=0)
   private static final int MAX_VAL = 7;
 
   private FullHoughTest() {}
 
-  /** 본체 — 리셋 → 클럭으로 EDGE→VOTE→SCAN→DONE 자동 진행 → 검출(θ,ρ) 대조 → PASS. */
+  /** 본체 — 리셋 → 1회 검출 대조 → RST 재실행 → ★재실행도 동일 검출(CLEAR 검증). */
   public static int run(String[] args) throws Exception {
     // 0. 회로 경로 (기본 d_hough; D5 viz 회로 회귀에 args[0]=d_hough_viz.json 전달 가능)
     String path = args.length > 0 ? args[0] : JSON_PATH;
-    // 1. 빌드 + 리셋
+    // 1. 빌드 + 리셋 → 1회차: 클럭으로 (CLEAR→)EDGE→VOTE→SCAN→DONE 자동 → 검출 대조
     CircuitState st = setupAndReset(path);
-    // 2. DONE까지 클럭 (image → 검출 전 과정 자동)
-    int ticks = runToDone(st);
-    // 3. 검출 (theta, rho, max) == 오라클
-    assertEquals(DET_THETA, SimulateMain.readPin(st, "det_theta"), "det_theta");
-    assertEquals(DET_RHO, SimulateMain.readPin(st, "det_rho"), "det_rho");
-    assertEquals(MAX_VAL, SimulateMain.readPin(st, "max_val"), "max_val");
-    System.out.println("PASS - " + path + ": " + ticks + "틱에 image→검출 (theta=" + DET_THETA + ", rho=" + DET_RHO + "), votes=" + MAX_VAL + " (순수 게이트 Hough)");
+    int t1 = runToDone(st);
+    assertDetect(st, "run1");
+    // 2. RST 재실행 → 2회차도 동일 검출 (CLEAR가 누적공간을 비워야 통과; 없으면 표 2배로 FAIL)
+    resetPulse(st);
+    int t2 = runToDone(st);
+    assertDetect(st, "run2");
+    System.out.println("PASS - " + path + ": 재실행 OK (run1=" + t1 + "틱, run2=" + t2 + "틱, theta=" + DET_THETA + ", rho=" + DET_RHO + ", votes=" + MAX_VAL + ")");
     return 0;
   }
 
   // === 헬퍼 ===
+
+  private static void assertDetect(CircuitState st, String label) {
+    assertEquals(DET_THETA, SimulateMain.readPin(st, "det_theta"), label + " det_theta");
+    assertEquals(DET_RHO, SimulateMain.readPin(st, "det_rho"), label + " det_rho");
+    assertEquals(MAX_VAL, SimulateMain.readPin(st, "max_val"), label + " max_val");
+  }
+
+  private static void resetPulse(CircuitState st) {
+    SimulateMain.setPin(st, "rst", 1);
+    SimulateMain.propagate(st);
+    SimulateMain.setPin(st, "rst", 0);
+    SimulateMain.propagate(st);
+  }
 
   private static CircuitState setupAndReset(String jsonPath) throws Exception {
     LogisimFile lf = SimulateMain.buildFromJson(jsonPath);

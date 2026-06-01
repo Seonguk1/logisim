@@ -215,6 +215,16 @@ PHASE3 (ARGMAX) acc_RAM 전수 스캔 → running-max로 최댓셀 (ρ_idx,θ_id
 - **프레임버퍼 시각 검증은 GUI 한정**: `build/d_hough_viz.circ` 열기 → main → Tick Freq↑ → RST 1회 → Auto-Tick(Ctrl+K) → VOTE 동안 좌=수직 엣지선, 우=사인곡선 다발이 교점(θ=167, y=ρ−123=1)에서 가장 밝게. SCAN 진입 시 양 Video 동결, det 핀 = 답.
 - **다음 = 256×256 데모 스케일업**: `hough_ref.py --viz --R 256` + 실이미지 ROM(8×8 하드코딩 → 256 .mem) + 우 Video rows 재산정(span>32이면 ROWS·분할 재설계; din 포화 ×2/saturate로 핫스팟 대비↑). 커널 불변.
 
+#### 스케일업 Phase A 완료 (2026-06-01) — 범용화(전체범위 SCAN) + CLEAR(재실행 초기화) + R=이미지크기
+
+> 시연 의도: **회로 하나로 ROM의 .mem만 갈아끼우고 RST 재실행하면 다른 이미지도 검출**(범용 회로 증명). 이를 위한 일반화 3가지 (8×8/R=8에서 검증).
+
+- **① SCAN 전체범위 일반화**: 기존 SCAN은 그 이미지의 `[rho_min,rho_max]`만(빠르게). → **ρ 0..n_rho−1 전체** 스캔(`rhoscan max=n_rho-1`, `rho_min const=0` → scan ρ=절대 rho_idx)으로 **임의 이미지의 직선이 어디 있든 검출**. det_rho도 절대 rho_idx로(R=8: 124→**4**, offset 7).
+- **② CLEAR 페이즈(phase0)**: FSM을 **5단계 CLEAR→EDGE→VOTE→SCAN→DONE**로(phase Counter 3bit, Decoder/done_mux select_bits 3). CLEAR가 (clr_theta 0..179, clr_rho 0..n_rho−1) 전체 누적셀을 스윕하며 0 굽기(`acc_we=ph_clear∨is_edge`, `acc_din=ph_clear?0:din`, `acc_src=ph_clear?clr_addr:…`). → **RST 재실행마다 누적공간이 깨끗** = .mem 교체 후 재검출 OK. (CLEAR 9컴포넌트: clr Counter×2, AND, BitExtender, Splitter, Mux×2, OR, Const0.)
+- **③ R=이미지크기 + rho_datapath 인라인**: 기존 R=128 datapath에 8×8 이미지(불일치)를 → **R=W로 통일**, rho_datapath를 d_hough에 **형제 회로로 인라인**(공유 `rho_datapath.json` import 충돌 회피, 자기완결). circ-gen이 같은 파일 SUBCIRCUIT 형제 참조를 해소함을 빌드로 확인.
+- **★테스트-우선 검증**: [`FullHoughTest`](../src/main/java/circgen/FullHoughTest.java)를 **run-twice**(RST→재실행)로 확장. CLEAR 없이 돌리면 `FAIL [run2 max_val] expected=7 got=14`(표 2배) — 실패를 먼저 확인 → CLEAR 추가 → **2회 연속 동일 검출(167,4,7) PASS**. 회귀 **11/11 + viz run-twice PASS**.
+- **다음 = Phase B**: 이미지 크기 W를 파라메트릭으로(라인버퍼 SR체인 자동생성 W>64, 좌표폭 일반화) → C(8×8+128 헤드리스 검증) → D(256 빌드+GUI) → E(.mem 합성/실사진).
+
 ---
 
 ## 4. circ-gen 확장 백로그
