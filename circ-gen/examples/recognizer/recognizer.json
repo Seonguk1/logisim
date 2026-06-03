@@ -1,0 +1,805 @@
+{
+  "_comment": "\uac8c\uc774\ud2b8 \uc2e0\uacbd\ub9dd \uc778\uc2dd\uae30 (\uc21c\ucc28). img(64bit) 1\ud53d\uc140/\ud074\ub7ed \uc2a4\uce94\u2192\ud074\ub798\uc2a4\ubcc4 \ub204\uc0b0\u2192+bias=score\u2192argmax=class. rst \ud1a0\uae00 \ud6c4 64\ud074\ub7ed, score/class \uc77d\uae30.",
+  "name": "recognizer",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": [
+          "img",
+          "clk",
+          "rst"
+        ],
+        "out": [
+          "score0",
+          "score1",
+          "score2",
+          "score3",
+          "class"
+        ],
+        "widths": {
+          "img": 64,
+          "clk": 1,
+          "rst": 1,
+          "class": 2,
+          "score0": 16,
+          "score1": 16,
+          "score2": 16,
+          "score3": 16
+        }
+      },
+      "components": [
+        {
+          "id": "zero16",
+          "type": "Constant",
+          "value": 0,
+          "width": 16,
+          "ports": {
+            "Out": "zero16"
+          }
+        },
+        {
+          "id": "zero1",
+          "type": "Constant",
+          "value": 0,
+          "width": 1,
+          "ports": {
+            "Out": "zero1"
+          }
+        },
+        {
+          "id": "one1",
+          "type": "Constant",
+          "value": 1,
+          "width": 1,
+          "ports": {
+            "Out": "one1"
+          }
+        },
+        {
+          "id": "scan",
+          "type": "Counter",
+          "width": 6,
+          "label": "ScanCnt",
+          "ports": {
+            "Clk": "clk",
+            "Reset": "rst",
+            "En": "one1",
+            "UpDown": "one1",
+            "Q": "scan"
+          }
+        },
+        {
+          "id": "bitsel",
+          "type": "BitSelector",
+          "width": 64,
+          "attrs": {
+            "group": "1"
+          },
+          "ports": {
+            "In": "img",
+            "Sel": "scan",
+            "Out": "x"
+          }
+        },
+        {
+          "id": "rom0",
+          "type": "ROM",
+          "addr_bits": 6,
+          "data_bits": 8,
+          "contents": [
+            218,
+            252,
+            3,
+            226,
+            226,
+            0,
+            1,
+            218,
+            211,
+            40,
+            73,
+            48,
+            48,
+            77,
+            38,
+            212,
+            2,
+            122,
+            221,
+            225,
+            231,
+            216,
+            121,
+            254,
+            179,
+            49,
+            181,
+            140,
+            138,
+            181,
+            46,
+            182,
+            225,
+            91,
+            227,
+            187,
+            187,
+            228,
+            90,
+            229,
+            211,
+            78,
+            171,
+            181,
+            177,
+            172,
+            75,
+            211,
+            0,
+            84,
+            127,
+            93,
+            92,
+            122,
+            83,
+            1,
+            216,
+            0,
+            254,
+            224,
+            227,
+            0,
+            4,
+            214
+          ],
+          "ports": {
+            "A": "scan",
+            "D": "w0raw"
+          }
+        },
+        {
+          "id": "ext0",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "16",
+            "type": "sign"
+          },
+          "ports": {
+            "In": "w0raw",
+            "Out": "w0ext"
+          }
+        },
+        {
+          "id": "gate0",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 16,
+          "ports": {
+            "Sel": "x",
+            "In0": "zero16",
+            "In1": "w0ext",
+            "Out": "gated0"
+          }
+        },
+        {
+          "id": "acc0",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "accq0",
+            "B": "gated0",
+            "Cin": "zero1",
+            "S": "accsum0",
+            "Cout": "_aco0"
+          }
+        },
+        {
+          "id": "accr0",
+          "type": "Register",
+          "width": 16,
+          "ports": {
+            "D": "accsum0",
+            "Clk": "clk",
+            "En": "one1",
+            "Reset": "rst",
+            "Q": "accq0"
+          }
+        },
+        {
+          "id": "biasc0",
+          "type": "Constant",
+          "value": 8,
+          "width": 16,
+          "ports": {
+            "Out": "biasc0"
+          }
+        },
+        {
+          "id": "score0add",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "accq0",
+            "B": "biasc0",
+            "Cin": "zero1",
+            "S": "score0",
+            "Cout": "_bco0"
+          }
+        },
+        {
+          "id": "rom1",
+          "type": "ROM",
+          "addr_bits": 6,
+          "data_bits": 8,
+          "contents": [
+            218,
+            0,
+            0,
+            96,
+            97,
+            254,
+            254,
+            221,
+            212,
+            138,
+            175,
+            13,
+            14,
+            174,
+            139,
+            212,
+            254,
+            218,
+            220,
+            92,
+            94,
+            219,
+            218,
+            255,
+            51,
+            13,
+            53,
+            17,
+            17,
+            50,
+            14,
+            52,
+            95,
+            58,
+            94,
+            58,
+            60,
+            96,
+            57,
+            92,
+            214,
+            178,
+            174,
+            52,
+            51,
+            178,
+            177,
+            210,
+            0,
+            181,
+            217,
+            56,
+            56,
+            219,
+            184,
+            254,
+            221,
+            0,
+            1,
+            95,
+            94,
+            255,
+            0,
+            221
+          ],
+          "ports": {
+            "A": "scan",
+            "D": "w1raw"
+          }
+        },
+        {
+          "id": "ext1",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "16",
+            "type": "sign"
+          },
+          "ports": {
+            "In": "w1raw",
+            "Out": "w1ext"
+          }
+        },
+        {
+          "id": "gate1",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 16,
+          "ports": {
+            "Sel": "x",
+            "In0": "zero16",
+            "In1": "w1ext",
+            "Out": "gated1"
+          }
+        },
+        {
+          "id": "acc1",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "accq1",
+            "B": "gated1",
+            "Cin": "zero1",
+            "S": "accsum1",
+            "Cout": "_aco1"
+          }
+        },
+        {
+          "id": "accr1",
+          "type": "Register",
+          "width": 16,
+          "ports": {
+            "D": "accsum1",
+            "Clk": "clk",
+            "En": "one1",
+            "Reset": "rst",
+            "Q": "accq1"
+          }
+        },
+        {
+          "id": "biasc1",
+          "type": "Constant",
+          "value": -23,
+          "width": 16,
+          "ports": {
+            "Out": "biasc1"
+          }
+        },
+        {
+          "id": "score1add",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "accq1",
+            "B": "biasc1",
+            "Cin": "zero1",
+            "S": "score1",
+            "Cout": "_bco1"
+          }
+        },
+        {
+          "id": "rom2",
+          "type": "ROM",
+          "addr_bits": 6,
+          "data_bits": 8,
+          "contents": [
+            124,
+            7,
+            0,
+            236,
+            233,
+            3,
+            4,
+            119,
+            225,
+            53,
+            192,
+            168,
+            167,
+            192,
+            55,
+            223,
+            2,
+            223,
+            119,
+            234,
+            233,
+            127,
+            223,
+            1,
+            203,
+            167,
+            199,
+            70,
+            68,
+            204,
+            169,
+            202,
+            233,
+            201,
+            237,
+            102,
+            102,
+            230,
+            200,
+            235,
+            222,
+            190,
+            91,
+            199,
+            202,
+            89,
+            190,
+            223,
+            1,
+            91,
+            224,
+            201,
+            205,
+            223,
+            92,
+            2,
+            119,
+            2,
+            3,
+            233,
+            238,
+            1,
+            1,
+            126
+          ],
+          "ports": {
+            "A": "scan",
+            "D": "w2raw"
+          }
+        },
+        {
+          "id": "ext2",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "16",
+            "type": "sign"
+          },
+          "ports": {
+            "In": "w2raw",
+            "Out": "w2ext"
+          }
+        },
+        {
+          "id": "gate2",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 16,
+          "ports": {
+            "Sel": "x",
+            "In0": "zero16",
+            "In1": "w2ext",
+            "Out": "gated2"
+          }
+        },
+        {
+          "id": "acc2",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "accq2",
+            "B": "gated2",
+            "Cin": "zero1",
+            "S": "accsum2",
+            "Cout": "_aco2"
+          }
+        },
+        {
+          "id": "accr2",
+          "type": "Register",
+          "width": 16,
+          "ports": {
+            "D": "accsum2",
+            "Clk": "clk",
+            "En": "one1",
+            "Reset": "rst",
+            "Q": "accq2"
+          }
+        },
+        {
+          "id": "biasc2",
+          "type": "Constant",
+          "value": 37,
+          "width": 16,
+          "ports": {
+            "Out": "biasc2"
+          }
+        },
+        {
+          "id": "score2add",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "accq2",
+            "B": "biasc2",
+            "Cin": "zero1",
+            "S": "score2",
+            "Cout": "_bco2"
+          }
+        },
+        {
+          "id": "rom3",
+          "type": "ROM",
+          "addr_bits": 6,
+          "data_bits": 8,
+          "contents": [
+            208,
+            253,
+            253,
+            210,
+            212,
+            255,
+            253,
+            210,
+            120,
+            24,
+            71,
+            26,
+            27,
+            70,
+            24,
+            121,
+            254,
+            205,
+            208,
+            218,
+            210,
+            207,
+            206,
+            2,
+            79,
+            27,
+            79,
+            29,
+            33,
+            78,
+            28,
+            77,
+            214,
+            162,
+            210,
+            165,
+            163,
+            214,
+            165,
+            212,
+            122,
+            66,
+            76,
+            79,
+            81,
+            74,
+            70,
+            124,
+            0,
+            156,
+            200,
+            162,
+            160,
+            204,
+            153,
+            255,
+            211,
+            253,
+            254,
+            216,
+            210,
+            0,
+            252,
+            207
+          ],
+          "ports": {
+            "A": "scan",
+            "D": "w3raw"
+          }
+        },
+        {
+          "id": "ext3",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "16",
+            "type": "sign"
+          },
+          "ports": {
+            "In": "w3raw",
+            "Out": "w3ext"
+          }
+        },
+        {
+          "id": "gate3",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 16,
+          "ports": {
+            "Sel": "x",
+            "In0": "zero16",
+            "In1": "w3ext",
+            "Out": "gated3"
+          }
+        },
+        {
+          "id": "acc3",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "accq3",
+            "B": "gated3",
+            "Cin": "zero1",
+            "S": "accsum3",
+            "Cout": "_aco3"
+          }
+        },
+        {
+          "id": "accr3",
+          "type": "Register",
+          "width": 16,
+          "ports": {
+            "D": "accsum3",
+            "Clk": "clk",
+            "En": "one1",
+            "Reset": "rst",
+            "Q": "accq3"
+          }
+        },
+        {
+          "id": "biasc3",
+          "type": "Constant",
+          "value": -22,
+          "width": 16,
+          "ports": {
+            "Out": "biasc3"
+          }
+        },
+        {
+          "id": "score3add",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "accq3",
+            "B": "biasc3",
+            "Cin": "zero1",
+            "S": "score3",
+            "Cout": "_bco3"
+          }
+        },
+        {
+          "id": "cl0",
+          "type": "Constant",
+          "value": 0,
+          "width": 2,
+          "ports": {
+            "Out": "cl0"
+          }
+        },
+        {
+          "id": "cl1",
+          "type": "Constant",
+          "value": 1,
+          "width": 2,
+          "ports": {
+            "Out": "cl1"
+          }
+        },
+        {
+          "id": "cl2",
+          "type": "Constant",
+          "value": 2,
+          "width": 2,
+          "ports": {
+            "Out": "cl2"
+          }
+        },
+        {
+          "id": "cl3",
+          "type": "Constant",
+          "value": 3,
+          "width": 2,
+          "ports": {
+            "Out": "cl3"
+          }
+        },
+        {
+          "id": "cmp01",
+          "type": "Comparator",
+          "width": 16,
+          "ports": {
+            "A": "score0",
+            "B": "score1",
+            "LT": "lt01",
+            "GT": "_gcmp01",
+            "EQ": "_ecmp01"
+          }
+        },
+        {
+          "id": "m01",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 16,
+          "ports": {
+            "Sel": "lt01",
+            "In0": "score0",
+            "In1": "score1",
+            "Out": "mx01"
+          }
+        },
+        {
+          "id": "i01",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 2,
+          "ports": {
+            "Sel": "lt01",
+            "In0": "cl0",
+            "In1": "cl1",
+            "Out": "ix01"
+          }
+        },
+        {
+          "id": "cmp23",
+          "type": "Comparator",
+          "width": 16,
+          "ports": {
+            "A": "score2",
+            "B": "score3",
+            "LT": "lt23",
+            "GT": "_gcmp23",
+            "EQ": "_ecmp23"
+          }
+        },
+        {
+          "id": "m23",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 16,
+          "ports": {
+            "Sel": "lt23",
+            "In0": "score2",
+            "In1": "score3",
+            "Out": "mx23"
+          }
+        },
+        {
+          "id": "i23",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 2,
+          "ports": {
+            "Sel": "lt23",
+            "In0": "cl2",
+            "In1": "cl3",
+            "Out": "ix23"
+          }
+        },
+        {
+          "id": "cmpF",
+          "type": "Comparator",
+          "width": 16,
+          "ports": {
+            "A": "mx01",
+            "B": "mx23",
+            "LT": "ltF",
+            "GT": "_gcmpF",
+            "EQ": "_ecmpF"
+          }
+        },
+        {
+          "id": "idxmux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 2,
+          "ports": {
+            "Sel": "ltF",
+            "In0": "ix01",
+            "In1": "ix23",
+            "Out": "class"
+          }
+        }
+      ]
+    }
+  ]
+}

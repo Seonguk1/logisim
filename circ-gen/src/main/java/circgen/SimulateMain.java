@@ -67,7 +67,7 @@ public final class SimulateMain {
    * 읽어 {@link Value#createKnown(BitWidth, long)}로 채움 — 1비트 핀은 0/1, 4비트
    * 핀은 0..15, 8비트는 0..255 등 폭에 맞게 동작. (이전엔 1비트 고정이었음.)
    */
-  public static void setPin(CircuitState state, String label, int value) {
+  public static void setPin(CircuitState state, String label, long value) {
     InstanceState pinState = findInputPinState(state, label);
     BitWidth width = pinState.getAttributeValue(StdAttr.WIDTH);
     Value driveValue = Value.createKnown(width, value);
