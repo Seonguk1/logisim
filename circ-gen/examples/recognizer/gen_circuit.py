@@ -1,22 +1,25 @@
-"""인식기 회로 생성기 (S4.3/S4.4) — recognizer_data.json → recognizer.json
+"""인식기 회로 생성기 — recognizer_data.json → recognizer.json [/ recognizer_demo.json]
 
-순차 데이터패스: scan 카운터(0..63)가 매 클럭 한 픽셀씩 훑으며,
-클래스별로 (x_i ? W[c,i] : 0) 를 누산한다. 64클럭 후 score_c = acc_c + bias_c,
-argmax(score0..3) → class. 가중치는 클래스별 ROM(8bit, 부호확장), 입력 이미지는
-64bit 핀 img(bit i = 픽셀 i). circ-gen JSON의 SSOT — 손으로 ROM 256칸 못 쓰니 생성.
+순차 데이터패스: scan 카운터(0..63)가 매 클럭 한 픽셀씩 훑으며, 클래스별로
+(x_i ? W[c,i] : 0) 를 누산한다. 64클럭 후 score_c = acc_c + bias_c, argmax → class.
+가중치는 클래스별 ROM(8bit, 부호확장), 입력은 64bit img(bit i = 픽셀 i).
 
-실행: PYTHONUTF8=1 python gen_circuit.py   (recognizer.json 출력)
+  기본:    PYTHONUTF8=1 python gen_circuit.py          → recognizer.json (img/clk/rst 핀, 헤드리스 테스트용)
+  데모:    PYTHONUTF8=1 python gen_circuit.py --demo   → recognizer_demo.json
+           (DipSwitch 8×8 그리기 + Clock + RST 버튼 + 원샷스캔 래치 + HexDigit 클래스 표시 — GUI 시연용)
 """
 
 import json
 import os
+import sys
 
 SCORE_W = 16
 HERE = os.path.dirname(__file__)
 
 
 def run():
-    # 1. 학습 결과(가중치/바이어스/oracle) 로드
+    demo = "--demo" in sys.argv
+    # 1. 학습 결과(가중치/바이어스) 로드
     data = json.load(open(os.path.join(HERE, "recognizer_data.json")))
     W, B, K, N = (
         data["weights"],
@@ -24,19 +27,33 @@ def run():
         len(data["classes"]),
         data["w"] * data["h"],
     )
-    # 2. 공유 부품(상수·스캔 카운터·비트선택) + 클래스별 스코어러 + argmax 트리
-    comps = shared(N)
+    en = "run" if demo else "one1"  # 데모는 원샷스캔 래치로 게이팅, 기본은 항상 동작
+    # 2. 공유 부품 + 클래스별 스코어러 + argmax + (데모면 입력/제어/표시)
+    comps = shared(N, en, demo)
     for c in range(K):
-        comps += scorer(c, W[c], B[c], N)
+        comps += scorer(c, W[c], B[c], en)
     comps += argmax(K)
+    if demo:
+        comps += demo_io(data["w"], data["h"])
     # 3. 회로 묶고 JSON 저장
-    circuit = wrap(comps, K)
-    path = os.path.join(HERE, "recognizer.json")
-    json.dump(circuit, open(path, "w"), indent=2)
-    print(f"wrote {path}  (K={K} classes, N={N} pixels, {len(comps)} components)")
+    name = "recognizer_demo.json" if demo else "recognizer.json"
+    path = os.path.join(HERE, name)
+    json.dump(wrap(comps, K, demo), open(path, "w"), indent=2)
+    print(
+        f"wrote {path}  (K={K}, N={N}, {len(comps)} components{', demo' if demo else ''})"
+    )
 
 
-def shared(N):
+def shared(N, en, demo):
+    counter_ports = {
+        "Clk": "clk",
+        "Reset": "rst",
+        "En": en,
+        "UpDown": "one1",
+        "Q": "scan",
+    }
+    if demo:
+        counter_ports["Carry"] = "carry"  # 한 바퀴 돌면 래치 reset → 동결
     return [
         const("zero16", 0, 16),
         const("zero1", 0, 1),
@@ -46,13 +63,7 @@ def shared(N):
             "type": "Counter",
             "width": 6,
             "label": "ScanCnt",
-            "ports": {
-                "Clk": "clk",
-                "Reset": "rst",
-                "En": "one1",
-                "UpDown": "one1",
-                "Q": "scan",
-            },
+            "ports": counter_ports,
         },
         {
             "id": "bitsel",
@@ -64,7 +75,7 @@ def shared(N):
     ]
 
 
-def scorer(c, w, b, N):
+def scorer(c, w, b, en):
     """클래스 c: ROM(가중치) → 부호확장 → x로 게이팅 → 누산 → +bias = score{c}."""
     return [
         {
@@ -112,7 +123,7 @@ def scorer(c, w, b, N):
             "ports": {
                 "D": f"accsum{c}",
                 "Clk": "clk",
-                "En": "one1",
+                "En": en,
                 "Reset": "rst",
                 "Q": f"accq{c}",
             },
@@ -149,25 +160,78 @@ def argmax(K):
     ]
 
 
-def wrap(comps, K):
-    widths = {"img": 64, "clk": 1, "rst": 1, "class": 2}
-    for c in range(K):
-        widths[f"score{c}"] = SCORE_W
+def demo_io(w, h):
+    """GUI 입력/제어/표시: 행별 DipSwitch(8×8 그리기) → img, Clock, RST 버튼, 원샷스캔 래치, HexDigit(class).
+
+    원샷: RST 누름 → 카운터·누산기 0 + 래치 set(run=1) → 64클럭 누산 → scan wrap(carry)에
+    래치 reset(run=0) → 동결, HexDigit에 클래스. (래치가 클럭형이라 동결이 1클럭 늦어 가장자리
+    픽셀 1개가 한 번 더 누산될 수 있음 — argmax 결과엔 보통 무영향. 정밀 동결 타이밍은 GUI 튜닝.)
+    DipSwitch는 최대 32출력이라 행(폭 w)마다 하나씩 두고 Splitter로 img(w*h bit)로 합친다.
+    """
+    N = w * h
+    rows = [
+        {
+            "id": f"row{r}",
+            "type": "DipSwitch",
+            "width": w,
+            "label": f"R{r}",
+            "ports": {f"Out{c}": f"sw{r * w + c}" for c in range(w)},
+        }
+        for r in range(h)
+    ]
+    join_ports = {"Combined": "img"}
+    join_ports.update({str(k): f"sw{k}" for k in range(N)})
+    return rows + [
+        {"id": "join", "type": "Splitter", "width": N, "ports": join_ports},
+        {"id": "clk0", "type": "Clock", "ports": {"Out": "clk"}},
+        {"id": "rstbtn", "type": "Button", "label": "RST", "ports": {"Out": "rst"}},
+        {
+            "id": "runff",
+            "type": "SRFlipFlop",
+            "ports": {
+                "S": "rst",
+                "R": "carry",
+                "Clk": "clk",
+                "Q": "run",
+                "Qn": "_runn",
+            },
+        },
+        {
+            "id": "clsext",
+            "type": "BitExtender",
+            "attrs": {"in_width": "2", "out_width": "4", "type": "zero"},
+            "ports": {"In": "class", "Out": "clsh4"},
+        },
+        {
+            "id": "disp",
+            "type": "HexDigit",
+            "ports": {"Hex": "clsh4", "DecPoint": "zero1"},
+        },
+    ]
+
+
+def wrap(comps, K, demo):
+    if demo:
+        io = {
+            "in": [],
+            "out": [],
+        }  # 입력=DipSwitch/Clock/Button, 출력=HexDigit (핀 없음)
+        comment = "인식기 GUI 데모. DipSwitch로 8×8 그림 → RST 누름 → 64클럭 스캔 → HexDigit에 클래스(0~3). 시각 검증은 Logisim에서."
+    else:
+        widths = {"img": 64, "clk": 1, "rst": 1, "class": 2}
+        for c in range(K):
+            widths[f"score{c}"] = SCORE_W
+        io = {
+            "in": ["img", "clk", "rst"],
+            "out": [f"score{c}" for c in range(K)] + ["class"],
+            "widths": widths,
+        }
+        comment = "게이트 신경망 인식기 (순차). img(64bit) 1픽셀/클럭 스캔→누산→+bias=score→argmax=class. rst 토글 후 64클럭, score/class 읽기."
     return {
-        "_comment": "게이트 신경망 인식기 (순차). img(64bit) 1픽셀/클럭 스캔→클래스별 누산→+bias=score→argmax=class. rst 토글 후 64클럭, score/class 읽기.",
+        "_comment": comment,
         "name": "recognizer",
         "main": "main",
-        "circuits": [
-            {
-                "name": "main",
-                "io": {
-                    "in": ["img", "clk", "rst"],
-                    "out": [f"score{c}" for c in range(K)] + ["class"],
-                    "widths": widths,
-                },
-                "components": comps,
-            }
-        ],
+        "circuits": [{"name": "main", "io": io, "components": comps}],
     }
 
 

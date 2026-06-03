@@ -1,5 +1,5 @@
 {
-  "_comment": "\uac8c\uc774\ud2b8 \uc2e0\uacbd\ub9dd \uc778\uc2dd\uae30 (\uc21c\ucc28). img(64bit) 1\ud53d\uc140/\ud074\ub7ed \uc2a4\uce94\u2192\ud074\ub798\uc2a4\ubcc4 \ub204\uc0b0\u2192+bias=score\u2192argmax=class. rst \ud1a0\uae00 \ud6c4 64\ud074\ub7ed, score/class \uc77d\uae30.",
+  "_comment": "\uac8c\uc774\ud2b8 \uc2e0\uacbd\ub9dd \uc778\uc2dd\uae30 (\uc21c\ucc28). img(64bit) 1\ud53d\uc140/\ud074\ub7ed \uc2a4\uce94\u2192\ub204\uc0b0\u2192+bias=score\u2192argmax=class. rst \ud1a0\uae00 \ud6c4 64\ud074\ub7ed, score/class \uc77d\uae30.",
   "name": "recognizer",
   "main": "main",
   "circuits": [
