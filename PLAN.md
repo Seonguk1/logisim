@@ -14,6 +14,10 @@
 - (S2) circ-gen 검증 — 재작성 불필요 확인(코어 유지). Java25 클린 빌드 + full_adder/jkff/ALU(57KB) 생성 OK | status: done
 - (S2b) Hough/CV-실험 잔재 정리 — examples/cv·video_* + Hough/CV 파이프라인 테스트 삭제(컴파일러/부품 테스트는 유지) | status: done (60파일 삭제; 컴파일러+MultiplierTest 검증)
 - (S3) Verilog 백엔드(간단 구조 회로) + 동치성 테스트(예: ALU, 양쪽 testbench 통과) | status: pending
-- (S4) 게이트 신경망 인식기 — 오프라인 학습 → 가중치 ROM → MAC → argmax → 표시 + 라이브 확신도 | status: pending [순서: S3보다 먼저 착수]
+- (S4) 게이트 신경망 인식기 — 오프라인 학습 → 가중치 ROM → MAC → argmax → 표시 | status: in_progress [S3보다 먼저]
+  - S4.1 오프라인 트레이너 + oracle (8×8 이진, 4 도형, 단층 선형, holdout 100%) | done
+  - S4.2 argmax4 커널 + 테스트 (12/12 oracle) | done
+  - S4.3+4.4 순차 인식기(scan+MAC+argmax) + e2e 테스트 (12/12 score+class) | done — 헤드리스 검증 완료
+  - S4.5 GUI 데모 회로(DipSwitch 입력·HexDigit·원샷스캔) + 화면 시각검증 | 진행 — 빌드는 헤드리스, 시각검증은 사용자 GUI 필요
 - (S5) 시연 폴리시 + 화면녹화 + 2-독자 README(DL/CV) | status: pending
 - (스트레치) A — 인식기 Verilog 합성 / 라이브 비전 스테이션 | status: pending
