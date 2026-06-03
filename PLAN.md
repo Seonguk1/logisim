@@ -11,8 +11,9 @@
 
 ## 단계
 - (S1) 설계 문서 작성 — circ-gen 파이프라인(IR·단계·백엔드 분리·어려움/해결/메트릭) + 게이트 신경망 인식기 설계 | status: done (docs/pipeline-design.md + docs/recognizer-design.md)
-- (S2) circ-gen 재작성 — 타겟 비종속 IR + Parse/Validate/Elaborate + Logisim 백엔드 | status: pending
+- (S2) circ-gen 검증 — 재작성 불필요 확인(코어 유지). Java25 클린 빌드 + full_adder/jkff/ALU(57KB) 생성 OK | status: done
+- (S2b) Hough/CV-실험 잔재 정리 — examples/cv·video_* + Hough/CV 파이프라인 테스트 삭제(컴파일러/부품 테스트는 유지) | status: done (60파일 삭제; 컴파일러+MultiplierTest 검증)
 - (S3) Verilog 백엔드(간단 구조 회로) + 동치성 테스트(예: ALU, 양쪽 testbench 통과) | status: pending
-- (S4) 게이트 신경망 인식기 — 오프라인 학습 → 가중치 ROM → MAC → argmax → 표시 + 라이브 확신도 | status: pending
+- (S4) 게이트 신경망 인식기 — 오프라인 학습 → 가중치 ROM → MAC → argmax → 표시 + 라이브 확신도 | status: pending [순서: S3보다 먼저 착수]
 - (S5) 시연 폴리시 + 화면녹화 + 2-독자 README(DL/CV) | status: pending
 - (스트레치) A — 인식기 Verilog 합성 / 라이브 비전 스테이션 | status: pending
