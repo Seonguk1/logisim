@@ -1,0 +1,40 @@
+{
+  "_comment": "argmax4 — 4개 signed 점수(s0..s3, 16bit) 중 최댓값의 인덱스(idx, 2bit). 동점은 낮은 인덱스. 토너먼트: max(s0,s1)·max(s2,s3) 후 결승. Comparator signed 기본.",
+  "name": "argmax4",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": ["s0", "s1", "s2", "s3"],
+        "out": ["idx"],
+        "widths": {"s0": 16, "s1": 16, "s2": 16, "s3": 16, "idx": 2}
+      },
+      "components": [
+        {"id": "c0", "type": "Constant", "value": 0, "width": 2, "ports": {"Out": "c0"}},
+        {"id": "c1", "type": "Constant", "value": 1, "width": 2, "ports": {"Out": "c1"}},
+        {"id": "c2", "type": "Constant", "value": 2, "width": 2, "ports": {"Out": "c2"}},
+        {"id": "c3", "type": "Constant", "value": 3, "width": 2, "ports": {"Out": "c3"}},
+
+        {"id": "cmp01", "type": "Comparator", "width": 16,
+         "ports": {"A": "s0", "B": "s1", "LT": "lt01", "GT": "_gt01", "EQ": "_eq01"}},
+        {"id": "m01", "type": "Multiplexer", "select_bits": 1, "width": 16,
+         "ports": {"Sel": "lt01", "In0": "s0", "In1": "s1", "Out": "m01"}},
+        {"id": "i01", "type": "Multiplexer", "select_bits": 1, "width": 2,
+         "ports": {"Sel": "lt01", "In0": "c0", "In1": "c1", "Out": "i01"}},
+
+        {"id": "cmp23", "type": "Comparator", "width": 16,
+         "ports": {"A": "s2", "B": "s3", "LT": "lt23", "GT": "_gt23", "EQ": "_eq23"}},
+        {"id": "m23", "type": "Multiplexer", "select_bits": 1, "width": 16,
+         "ports": {"Sel": "lt23", "In0": "s2", "In1": "s3", "Out": "m23"}},
+        {"id": "i23", "type": "Multiplexer", "select_bits": 1, "width": 2,
+         "ports": {"Sel": "lt23", "In0": "c2", "In1": "c3", "Out": "i23"}},
+
+        {"id": "cmpF", "type": "Comparator", "width": 16,
+         "ports": {"A": "m01", "B": "m23", "LT": "ltF", "GT": "_gtF", "EQ": "_eqF"}},
+        {"id": "idxmux", "type": "Multiplexer", "select_bits": 1, "width": 2,
+         "ports": {"Sel": "ltF", "In0": "i01", "In1": "i23", "Out": "idx"}}
+      ]
+    }
+  ]
+}
