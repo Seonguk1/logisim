@@ -19,7 +19,11 @@ import com.cburch.logisim.std.memory.MemContents;
 import com.cburch.logisim.std.memory.Rom;
 import com.cburch.logisim.std.wiring.Pin;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Step 9 PoC entry — headless로 Logisim 시뮬 호출 가능성 검증.
@@ -81,6 +85,24 @@ public final class SimulateMain {
       romCount++;
     }
     if (romCount == 0) throw new RuntimeException("ROM 없음: 회로 " + circuitName);
+  }
+
+  /**
+   * Logisim v2.0 raw `.mem` 파일(asm.py 출력)을 읽어 {@link #loadRom}으로 주입.
+   * asm → .mem → ROM 적재 파이프라인이 GUI의 "Load Image"와 동일 경로다. 헤더 토큰
+   * (v2.0/raw)은 건너뛰고 나머지를 16진 워드로 파싱.
+   */
+  public static void loadRomFromMem(LogisimFile lf, String circuitName, Path memPath)
+      throws IOException {
+    String text = Files.readString(memPath);
+    List<Long> vals = new ArrayList<>();
+    for (String tok : text.trim().split("\\s+")) {
+      if (tok.equalsIgnoreCase("v2.0") || tok.equalsIgnoreCase("raw")) continue;
+      vals.add(Long.parseLong(tok, 16));
+    }
+    long[] program = new long[vals.size()];
+    for (int i = 0; i < program.length; i++) program[i] = vals.get(i);
+    loadRom(lf, circuitName, program);
   }
 
   /**
