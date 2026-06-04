@@ -1,0 +1,24 @@
+{
+  "_comment": "발표용 데모 회로 — cpu를 import하고 자동 클럭(Clock)·리셋 버튼(Button)·터미널(TTY)을 붙인다. Logisim에서 열고 Reset 한 번 누른 뒤 Tick(자동 클럭)을 켜면 CPU가 돌며 TTY에 글자가 뜬다. cpu의 tty_we/tty_data 출력을 TTY에 연결. 나머지 관찰출력(opcode·pc·레지스터 등)은 미사용(_접두사). BuildDemo로 프로그램을 ROM에 구워 .circ 생성.",
+  "name": "cpu_demo",
+  "main": "main",
+  "imports": ["./cpu.json"],
+  "circuits": [
+    {
+      "name": "main",
+      "io": {"in": [], "out": [], "widths": {}},
+      "components": [
+        {"id": "clkgen", "type": "Clock", "ports": {"Out": "clk"}},
+        {"id": "rstbtn", "type": "Button", "ports": {"Out": "rst"}},
+        {"id": "cpu", "type": "SUBCIRCUIT", "of": "cpu",
+         "ports": {"clk": "clk", "rst": "rst",
+                   "opcode": "_opcode", "zf": "_zf", "cf": "_cf",
+                   "pc": "_pc", "sp": "_sp",
+                   "r0": "_r0", "r1": "_r1", "r2": "_r2", "r3": "_r3",
+                   "tty_we": "tty_we", "tty_data": "tty_data"}},
+        {"id": "term", "type": "TTY",
+         "ports": {"Clear": "rst", "Clk": "clk", "WE": "tty_we", "Data": "tty_data"}}
+      ]
+    }
+  ]
+}

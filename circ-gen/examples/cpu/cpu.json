@@ -25,9 +25,6 @@
                    "pc": "pc", "sp": "sp", "r0": "r0", "r1": "r1", "r2": "r2", "r3": "r3",
                    "tty_we": "tty_we", "tty_data": "tty_data"}},
 
-        {"id": "term", "type": "TTY",
-         "ports": {"Clear": "rst", "Clk": "clk", "WE": "tty_we", "Data": "tty_data"}},
-
         {"id": "split_op", "type": "Splitter", "width": 5,
          "ports": {"Combined": "opcode", "0": "op0", "1": "op1", "2": "op2",
                    "3": "op3", "4": "op4"}},
