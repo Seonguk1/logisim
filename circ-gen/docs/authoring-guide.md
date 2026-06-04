@@ -15,7 +15,7 @@
 > ❌ **잘못**: "circ-gen에 없네 → 그럼 게이트 조합으로 직접 만들자."
 > ✅ **올바름**: "circ-gen에 없네 → [`netlist-schema 카탈로그`](netlist-schema.md#부품-카탈로그-ssot) 다시 확인 → 진짜 없으면 circ-gen에 추가 ([pipeline-architecture §6.1](pipeline-architecture.md#6-1-새-부품-추가-예-xor3))."
 
-CV 라인버퍼에서 inline `Register` 515개를 `ShiftRegister(64)` 8개로 바꿔 **약 11× 컴포넌트 감축** 실측 ([cv-hardware-plan §9-6](cv-hardware-plan.md)). 자주 빠뜨리는 후보:
+CV 라인버퍼에서 inline `Register` 515개를 `ShiftRegister(64)` 8개로 바꿔 **약 11× 컴포넌트 감축**을 실측한 사례가 있다. 자주 빠뜨리는 후보:
 
 - N단 Register 체인 → `ShiftRegister`
 - 비트 카운트(template match) → `BitAdder` (popcount)
@@ -30,7 +30,7 @@ CV 라인버퍼에서 inline `Register` 515개를 `ShiftRegister(64)` 8개로 �
 
 만들 회로를 큰 덩어리부터 잘게 쪼갠다.
 
-> 예: "다이노 게임" → (장애물 이동, 공룡 점프, 충돌 판정, 화면 합성, 상태 머신) 의 5개 모듈
+> 예: 8비트 ALU → (산술 유닛, 논리 유닛, 결과 선택 MUX, 플래그 생성) 의 모듈들
 
 각 모듈이 **무슨 역할을 하는지** 한 문장으로 적을 수 있어야 한다.
 
@@ -39,9 +39,9 @@ CV 라인버퍼에서 inline `Register` 515개를 `ShiftRegister(64)` 8개로 �
 각 모듈의 **입력**과 **출력**을 라벨로 명시.
 
 ```
-obstacle_motion:
+counter_unit:
   in:  tick (1), start (1), en (1)
-  out: obs_x (5)
+  out: count (5)
 ```
 
 비트폭(width)까지 적어둔다. 모듈 사이를 연결할 때 폭이 안 맞으면 빌드 에러.
@@ -51,9 +51,9 @@ obstacle_motion:
 각 모듈을 어떤 부품으로 구성할지, 부품 간 net 이름을 어떻게 정할지 결정.
 
 ```
-obstacle_motion 내부:
+counter_unit 내부:
   - Constant "low" (값=0) → net "low"
-  - Counter (Clk=tick, Reset=start, En=en, UpDown=low, Q=obs_x)
+  - Counter (Clk=tick, Reset=start, En=en, UpDown=low, Q=count)
 ```
 
 ### 4단계 — JSON 작성 (transcription)
@@ -62,16 +62,16 @@ obstacle_motion 내부:
 
 ```json
 {
-  "name": "obstacle_motion",
+  "name": "counter_unit",
   "io": {
     "in":  ["tick", "start", "en"],
-    "out": ["obs_x"],
-    "widths": {"tick":1, "start":1, "en":1, "obs_x":5}
+    "out": ["count"],
+    "widths": {"tick":1, "start":1, "en":1, "count":5}
   },
   "components": [
     {"id":"low", "type":"Constant", "value":0, "ports":{"Out":"low"}},
-    {"id":"cnt", "type":"Counter", "width":5, "label":"ObsCnt",
-     "ports":{"Clk":"tick", "Reset":"start", "En":"en", "UpDown":"low", "Q":"obs_x"}}
+    {"id":"cnt", "type":"Counter", "width":5, "label":"MyCnt",
+     "ports":{"Clk":"tick", "Reset":"start", "En":"en", "UpDown":"low", "Q":"count"}}
   ]
 }
 ```
@@ -124,11 +124,11 @@ Validator가 거르는 에러는 다 잡고 → 빌드 → Logisim에서 열어 
 ### 2. 다중 비트 데이터 경로
 
 ```json
-{"id":"or_r7", "type":"OR", "inputs":2, "width":8,
- "in":["obs_mask","dino_b"], "out":"row7"}
+{"id":"or8", "type":"OR", "inputs":2, "width":8,
+ "in":["mask_a","mask_b"], "out":"result"}
 ```
 
-`obs_mask`와 `dino_b`가 둘 다 8-bit net이면 8-bit OR이 비트별로 수행.
+`mask_a`와 `mask_b`가 둘 다 8-bit net이면 8-bit OR이 비트별로 수행.
 
 ### 3. Counter
 
@@ -224,12 +224,12 @@ Comparator는 **signed** 기본. `x`가 5-bit unsigned (0~31)일 때, signed로�
 정의된 회로를 다른 회로 안에서 사용:
 
 ```json
-{"id":"sub", "type":"SUBCIRCUIT", "of":"obstacle_motion",
+{"id":"sub", "type":"SUBCIRCUIT", "of":"counter_unit",
  "ports":{
    "tick":"global_tick",
    "start":"start_signal",
    "en":"keep_run",
-   "obs_x":"obs_x_net"
+   "count":"count_net"
  }}
 ```
 
@@ -300,7 +300,7 @@ Comparator는 **signed** 기본. `x`가 5-bit unsigned (0~31)일 때, signed로�
 - 256바이트(8-bit addr × 8-bit data) 메모리
 - 시뮬레이션 시작 시 내용은 0이거나 random (preferences에 따라)
 
-활용: 픽셀 버퍼, 게임 상태 (예: Tetris 보드 10×20 → 200셀 = 8-bit addr RAM), 데이터 큐.
+활용: 픽셀 버퍼, 보드 상태 (예: 10×20 격자 → 200셀 = 8-bit addr RAM), 데이터 큐.
 
 ### 14. BCD 카운터 + HexDigit — 10진수 표시
 
@@ -330,7 +330,7 @@ Comparator는 **signed** 기본. `x`가 5-bit unsigned (0~31)일 때, signed로�
 - `attrs.length` 1~64. parallel 출력은 비활성(serial-only) — 둘 다 필요하면 ShiftRegister 체인.
 - `SH=1`일 때 Clk 상승엣지마다 한 칸 shift. 라인버퍼/픽셀 지연/스트림 정렬 핵심 부품.
 - 포트명은 caps-lock (Logisim 컨벤션). `IN/SH/CK/CLR/OUT`.
-- 3×3 슬라이딩 윈도우 라인버퍼 예: [`examples/cv/line_buffer_3x3.json`](../examples/cv/line_buffer_3x3.json) — ShiftRegister 8개 + Register 7개로 256-stride × 2-line 지연 구현.
+- 여러 단의 지연(라인버퍼 등)이 필요하면 ShiftRegister를 체인으로 잇는다.
 
 ### 16. BitAdder — popcount (다입력 1비트 합)
 
@@ -356,7 +356,7 @@ Comparator는 **signed** 기본. `x`가 5-bit unsigned (0~31)일 때, signed로�
 
 - 입력 N개 중 가장 높은 인덱스의 1을 골라 그 인덱스를 `Out`으로. `GS`=1 iff 입력 중 하나라도 high (any-button 검출에도 활용).
 - `select_bits` 1~5 (입력 2~32개). `EnIn`/`EnOut`은 캐스케이드용 — 단독 사용 시 EnIn=high, EnOut은 무시(`_eo`).
-- 다중 버튼 → mode 인코딩 + any_btn 검출 동시에 — [`examples/cv/mode_select.json`](../examples/cv/mode_select.json).
+- 다중 버튼을 mode로 인코딩하면서 any_btn 검출을 동시에 할 수 있다.
 
 ### 18. PLA — 임의 진리표 (게이트 더미 대신)
 
@@ -465,8 +465,8 @@ with Pin label 'x'. ...
 ```
 my_design/
 ├── main.json          ← entry (imports + top-level main 회로)
-├── game_core.json     ← 게임 로직
-├── board.json         ← 메모리 어레이
+├── datapath.json      ← 데이터패스
+├── regfile.json       ← 레지스터 파일
 └── lib/
     ├── edge_det.json
     └── reduce_or16.json
@@ -477,8 +477,8 @@ my_design/
 {
   "name": "my_design", "main": "main",
   "imports": [
-    "./game_core.json",
-    "./board.json",
+    "./datapath.json",
+    "./regfile.json",
     "./lib/edge_det.json",
     "./lib/reduce_or16.json"
   ],
@@ -501,7 +501,7 @@ my_design/
 WARNING: circuit 'game_core': net 'sifted_r1' is driven by ... but has no consumer
 ```
 
-→ "sifted_r1"이 typo (의도는 "shifted_r1")일 가능성. 빌드 성공해도 회로 동작 안 함. **이 경고가 큰 회로 디버깅에서 P2-1 같은 버그 사전 차단**.
+→ "sifted_r1"이 typo (의도는 "shifted_r1")일 가능성. 빌드 성공해도 회로 동작 안 함. **이 경고가 큰 회로에서 배선 typo로 인한 버그를 사전 차단**.
 
 진짜 미사용이면 net 이름을 `_` 시작 또는 `*nc<숫자>` 패턴으로 (예: `nc20`, `_carry_unused`). 그러면 경고 안 뜸.
 

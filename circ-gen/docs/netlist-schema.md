@@ -253,7 +253,7 @@ Constant 값은 `Long`으로 파싱. 32-bit all-ones은 `4294967295` 또는 `-1`
 {"id":"add", "type":"Adder", "width":8,
  "ports":{"A":"x", "B":"y", "Cin":"low", "S":"sum", "Cout":"co"}},
 {"id":"cmp", "type":"Comparator", "width":5,
- "ports":{"A":"obs_x", "B":"five5", "LT":"below_five"}}
+ "ports":{"A":"x", "B":"five5", "LT":"below_five"}}
 ```
 
 ### 플렉서
@@ -267,7 +267,7 @@ Constant 값은 `Long`으로 파싱. 32-bit all-ones은 `4294967295` 또는 `-1`
 
 ```json
 {"id":"mux", "type":"Multiplexer", "select_bits":1, "width":8,
- "ports":{"Sel":"jumping", "In0":"zero8", "In1":"dino_mask", "Out":"row5"}},
+ "ports":{"Sel":"sel", "In0":"zero8", "In1":"val", "Out":"out"}},
 {"id":"dec", "type":"Decoder", "select_bits":3,
  "ports":{"Sel":"x",
    "Out0":"o0","Out1":"o1","Out2":"o2","Out3":"o3",
@@ -367,7 +367,7 @@ DotMatrix 포트:
           "X":"vx", "Y":"vy", "DATA":"pix"}}
 ```
 
-전체 예: [`examples/video_gradient.json`](../examples/video_gradient.json) (ROM 이미지 → Counter 래스터 스캔 → Video).
+ROM 이미지를 Counter로 래스터 스캔해 Video에 그리는 식으로 쓴다.
 
 ### 구조
 
