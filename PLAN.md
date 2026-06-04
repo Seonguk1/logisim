@@ -21,7 +21,16 @@
 - (P3) 스택·함수 (call/ret 재귀) + 다중 프로그램 검증 인프라(런타임 ROM 주입) | status: done — SimulateMain.loadRom + CpuRecursionTest, 재귀 f(5)=15 깊이5 자율 실행 오라클 일치 PASS
 - (P4) 어셈블러 (Python, asm→기계어) — 오라클·하드웨어 양쪽 일치 | status: done — asm.py(2-pass, 전체 ISA, .mem), 자기검증(손인코딩 비트일치+오라클) + CpuAsmTest e2e(asm→.mem→하드웨어 f(5)=15) PASS
 - (P5) 컴파일러 (Python, 고수준 언어→asm; 함수·재귀) | status: done — cc.py(렉서·파서·코드젠, ISA무변경 R3=FP규약). 자기검증 sum/fib/gcd 오라클 일치 + CpuCompiledTest(fib.c→하드웨어 fib(10)=55) PASS. C소스→게이트 툴체인 닫힘.
-- (P6) MMIO(터미널/디스플레이) + 데모(REPL·프로그램 교체) + README 쇼피스 | pending
+- (P6) MMIO 터미널 출력 "Hello, World!" — 고급코드→ROM→화면 텍스트 시연 | status: done — 13개 테스트(Python3+Java10) PASS, hello.circ 즉시실행 데모
+  - (P6a) circ-gen TTY 부품 (FactoryRegistry+PortSpec) | done
+  - (P6b) datapath MMIO: mem_addr==0xFF00 → tty_we·tty_data 출력 | done
+  - (P6c) cpu.json tty 신호 출력 노출 (TTY 표시는 데모로 이동) | done
+  - (P6d) 오라클 isa_sim out 버퍼 캡처 | done
+  - (P6e) cc.py print("...") 빌트인 | done
+  - (P6f) hello.c→hello.mem, CpuHelloTest e2e == "Hello, World!\n" | done
+  - (P6g) cpu_demo.json(Clock+버튼+TTY)+BuildDemo+hello.circ+DEMO.md 시연가이드 | done
+- (P6later) MMIO 입력(키보드)·숫자출력(print_int)·실행 시각화 | pending [보너스]
+- (P7) README 쇼피스 + cpu/ 문서 | pending [먼저 상의]
 
 ## C. Verilog 백엔드 — 스트레치
 - (C1) Netlist→`.v` emitter + Main 확장자 분기 + ALU 동치성 테스트(Logisim 시뮬 ↔ Verilog 시뮬) | pending [iverilog/verilator 설치 필요]
