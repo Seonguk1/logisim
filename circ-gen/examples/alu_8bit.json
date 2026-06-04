@@ -1,0 +1,204 @@
+{
+  "name": "alu_8bit",
+  "main": "main",
+  "_comment": "8-bit ALU (HW#08, 12_practice.pdf 절차 그대로). 계층: HalfAdd -> FullAdd -> Adder8Sub, Comp1 -> Comp1C -> Comp4C -> Comp8, MUX2, ALU(top). 입력 A(8),B(8),OPCODE(4); 출력 Y(8),OVERFLOW(1). OPCODE=OP3 OP2 OP1 OP0. OP3=0 가감산기(OP0=0 덧셈/1 뺄셈), OP3=1 비교기. 비교결과비트=(AEBO·OP0)|(ALBO·OP1)|(AGBO·OP2)를 zero-extend. 비교기는 unsigned magnitude(1->4->8비트 캐스케이드). OVERFLOW=가감산기 최상위 캐리아웃. 논리연산(!A/A&B/A|B)은 명세 취소선이라 제외.",
+  "circuits": [
+    {
+      "name": "HalfAdd",
+      "io": {"in": ["A", "B"], "out": ["S", "C"]},
+      "components": [
+        {"id": "x", "type": "XOR", "in": ["A", "B"], "out": "S"},
+        {"id": "a", "type": "AND", "in": ["A", "B"], "out": "C"}
+      ]
+    },
+    {
+      "name": "FullAdd",
+      "io": {"in": ["A", "B", "Cin"], "out": ["S", "Cout"]},
+      "components": [
+        {"id": "ha1", "type": "SUBCIRCUIT", "of": "HalfAdd",
+         "ports": {"A": "A", "B": "B", "S": "s1", "C": "c1"}},
+        {"id": "ha2", "type": "SUBCIRCUIT", "of": "HalfAdd",
+         "ports": {"A": "s1", "B": "Cin", "S": "S", "C": "c2"}},
+        {"id": "orc", "type": "OR", "in": ["c1", "c2"], "out": "Cout"}
+      ]
+    },
+    {
+      "name": "Adder8Sub",
+      "io": {
+        "in": ["A", "B", "SUBTRACT"],
+        "out": ["S", "OVERFLOW"],
+        "widths": {"A": 8, "B": 8, "SUBTRACT": 1, "S": 8, "OVERFLOW": 1}
+      },
+      "components": [
+        {"id": "spA", "type": "Splitter", "width": 8,
+         "ports": {"Combined": "A", "0": "a0", "1": "a1", "2": "a2", "3": "a3",
+                   "4": "a4", "5": "a5", "6": "a6", "7": "a7"}},
+        {"id": "spB", "type": "Splitter", "width": 8,
+         "ports": {"Combined": "B", "0": "b0", "1": "b1", "2": "b2", "3": "b3",
+                   "4": "b4", "5": "b5", "6": "b6", "7": "b7"}},
+
+        {"id": "bx0", "type": "XOR", "in": ["b0", "SUBTRACT"], "out": "bx0"},
+        {"id": "bx1", "type": "XOR", "in": ["b1", "SUBTRACT"], "out": "bx1"},
+        {"id": "bx2", "type": "XOR", "in": ["b2", "SUBTRACT"], "out": "bx2"},
+        {"id": "bx3", "type": "XOR", "in": ["b3", "SUBTRACT"], "out": "bx3"},
+        {"id": "bx4", "type": "XOR", "in": ["b4", "SUBTRACT"], "out": "bx4"},
+        {"id": "bx5", "type": "XOR", "in": ["b5", "SUBTRACT"], "out": "bx5"},
+        {"id": "bx6", "type": "XOR", "in": ["b6", "SUBTRACT"], "out": "bx6"},
+        {"id": "bx7", "type": "XOR", "in": ["b7", "SUBTRACT"], "out": "bx7"},
+
+        {"id": "fa0", "type": "SUBCIRCUIT", "of": "FullAdd",
+         "ports": {"A": "a0", "B": "bx0", "Cin": "SUBTRACT", "S": "s0", "Cout": "c0"}},
+        {"id": "fa1", "type": "SUBCIRCUIT", "of": "FullAdd",
+         "ports": {"A": "a1", "B": "bx1", "Cin": "c0", "S": "s1", "Cout": "c1"}},
+        {"id": "fa2", "type": "SUBCIRCUIT", "of": "FullAdd",
+         "ports": {"A": "a2", "B": "bx2", "Cin": "c1", "S": "s2", "Cout": "c2"}},
+        {"id": "fa3", "type": "SUBCIRCUIT", "of": "FullAdd",
+         "ports": {"A": "a3", "B": "bx3", "Cin": "c2", "S": "s3", "Cout": "c3"}},
+        {"id": "fa4", "type": "SUBCIRCUIT", "of": "FullAdd",
+         "ports": {"A": "a4", "B": "bx4", "Cin": "c3", "S": "s4", "Cout": "c4"}},
+        {"id": "fa5", "type": "SUBCIRCUIT", "of": "FullAdd",
+         "ports": {"A": "a5", "B": "bx5", "Cin": "c4", "S": "s5", "Cout": "c5"}},
+        {"id": "fa6", "type": "SUBCIRCUIT", "of": "FullAdd",
+         "ports": {"A": "a6", "B": "bx6", "Cin": "c5", "S": "s6", "Cout": "c6"}},
+        {"id": "fa7", "type": "SUBCIRCUIT", "of": "FullAdd",
+         "ports": {"A": "a7", "B": "bx7", "Cin": "c6", "S": "s7", "Cout": "OVERFLOW"}},
+
+        {"id": "spS", "type": "Splitter", "width": 8,
+         "ports": {"Combined": "S", "0": "s0", "1": "s1", "2": "s2", "3": "s3",
+                   "4": "s4", "5": "s5", "6": "s6", "7": "s7"}}
+      ]
+    },
+    {
+      "name": "Comp1",
+      "io": {"in": ["A", "B"], "out": ["AEB", "ALB", "AGB"]},
+      "components": [
+        {"id": "na", "type": "NOT", "in": ["A"], "out": "nA"},
+        {"id": "nb", "type": "NOT", "in": ["B"], "out": "nB"},
+        {"id": "eq", "type": "XNOR", "in": ["A", "B"], "out": "AEB"},
+        {"id": "lt", "type": "AND", "in": ["nA", "B"], "out": "ALB"},
+        {"id": "gt", "type": "AND", "in": ["A", "nB"], "out": "AGB"}
+      ]
+    },
+    {
+      "name": "Comp1C",
+      "io": {"in": ["A", "B", "AEBI", "ALBI", "AGBI"], "out": ["AEBO", "ALBO", "AGBO"]},
+      "components": [
+        {"id": "c1", "type": "SUBCIRCUIT", "of": "Comp1",
+         "ports": {"A": "A", "B": "B", "AEB": "aeb", "ALB": "alb", "AGB": "agb"}},
+        {"id": "aeo", "type": "AND", "in": ["aeb", "AEBI"], "out": "AEBO"},
+        {"id": "alt", "type": "AND", "in": ["aeb", "ALBI"], "out": "eq_and_lti"},
+        {"id": "alo", "type": "OR", "in": ["alb", "eq_and_lti"], "out": "ALBO"},
+        {"id": "agt", "type": "AND", "in": ["aeb", "AGBI"], "out": "eq_and_gti"},
+        {"id": "ago", "type": "OR", "in": ["agb", "eq_and_gti"], "out": "AGBO"}
+      ]
+    },
+    {
+      "name": "Comp4C",
+      "io": {
+        "in": ["A", "B", "AEBI", "ALBI", "AGBI"],
+        "out": ["AEBO", "ALBO", "AGBO"],
+        "widths": {"A": 4, "B": 4, "AEBI": 1, "ALBI": 1, "AGBI": 1,
+                   "AEBO": 1, "ALBO": 1, "AGBO": 1}
+      },
+      "components": [
+        {"id": "spA", "type": "Splitter", "width": 4,
+         "ports": {"Combined": "A", "0": "a0", "1": "a1", "2": "a2", "3": "a3"}},
+        {"id": "spB", "type": "Splitter", "width": 4,
+         "ports": {"Combined": "B", "0": "b0", "1": "b1", "2": "b2", "3": "b3"}},
+        {"id": "c0", "type": "SUBCIRCUIT", "of": "Comp1C",
+         "ports": {"A": "a0", "B": "b0", "AEBI": "AEBI", "ALBI": "ALBI", "AGBI": "AGBI",
+                   "AEBO": "e0", "ALBO": "l0", "AGBO": "g0"}},
+        {"id": "c1", "type": "SUBCIRCUIT", "of": "Comp1C",
+         "ports": {"A": "a1", "B": "b1", "AEBI": "e0", "ALBI": "l0", "AGBI": "g0",
+                   "AEBO": "e1", "ALBO": "l1", "AGBO": "g1"}},
+        {"id": "c2", "type": "SUBCIRCUIT", "of": "Comp1C",
+         "ports": {"A": "a2", "B": "b2", "AEBI": "e1", "ALBI": "l1", "AGBI": "g1",
+                   "AEBO": "e2", "ALBO": "l2", "AGBO": "g2"}},
+        {"id": "c3", "type": "SUBCIRCUIT", "of": "Comp1C",
+         "ports": {"A": "a3", "B": "b3", "AEBI": "e2", "ALBI": "l2", "AGBI": "g2",
+                   "AEBO": "AEBO", "ALBO": "ALBO", "AGBO": "AGBO"}}
+      ]
+    },
+    {
+      "name": "Comp8",
+      "io": {
+        "in": ["A", "B"],
+        "out": ["AEBO", "ALBO", "AGBO"],
+        "widths": {"A": 8, "B": 8, "AEBO": 1, "ALBO": 1, "AGBO": 1}
+      },
+      "components": [
+        {"id": "spA", "type": "Splitter", "width": 8,
+         "ports": {"Combined": "A", "0": "a0", "1": "a1", "2": "a2", "3": "a3",
+                   "4": "a4", "5": "a5", "6": "a6", "7": "a7"}},
+        {"id": "spB", "type": "Splitter", "width": 8,
+         "ports": {"Combined": "B", "0": "b0", "1": "b1", "2": "b2", "3": "b3",
+                   "4": "b4", "5": "b5", "6": "b6", "7": "b7"}},
+        {"id": "spAlo", "type": "Splitter", "width": 4,
+         "ports": {"Combined": "Alo", "0": "a0", "1": "a1", "2": "a2", "3": "a3"}},
+        {"id": "spAhi", "type": "Splitter", "width": 4,
+         "ports": {"Combined": "Ahi", "0": "a4", "1": "a5", "2": "a6", "3": "a7"}},
+        {"id": "spBlo", "type": "Splitter", "width": 4,
+         "ports": {"Combined": "Blo", "0": "b0", "1": "b1", "2": "b2", "3": "b3"}},
+        {"id": "spBhi", "type": "Splitter", "width": 4,
+         "ports": {"Combined": "Bhi", "0": "b4", "1": "b5", "2": "b6", "3": "b7"}},
+
+        {"id": "one", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
+        {"id": "zero", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "zero0"}},
+
+        {"id": "clo", "type": "SUBCIRCUIT", "of": "Comp4C",
+         "ports": {"A": "Alo", "B": "Blo", "AEBI": "one1", "ALBI": "zero0", "AGBI": "zero0",
+                   "AEBO": "elo", "ALBO": "llo", "AGBO": "glo"}},
+        {"id": "chi", "type": "SUBCIRCUIT", "of": "Comp4C",
+         "ports": {"A": "Ahi", "B": "Bhi", "AEBI": "elo", "ALBI": "llo", "AGBI": "glo",
+                   "AEBO": "AEBO", "ALBO": "ALBO", "AGBO": "AGBO"}}
+      ]
+    },
+    {
+      "name": "MUX2",
+      "io": {
+        "in": ["D0", "D1", "S"],
+        "out": ["Q"],
+        "widths": {"D0": 8, "D1": 8, "S": 1, "Q": 8}
+      },
+      "components": [
+        {"id": "ext", "type": "BitExtender",
+         "attrs": {"in_width": "1", "out_width": "8", "type": "sign"},
+         "ports": {"In": "S", "Out": "Sext"}},
+        {"id": "nsel", "type": "NOT", "width": 8, "in": ["Sext"], "out": "nSext"},
+        {"id": "g0", "type": "AND", "width": 8, "in": ["D0", "nSext"], "out": "t0"},
+        {"id": "g1", "type": "AND", "width": 8, "in": ["D1", "Sext"], "out": "t1"},
+        {"id": "orq", "type": "OR", "width": 8, "in": ["t0", "t1"], "out": "Q"}
+      ]
+    },
+    {
+      "name": "main",
+      "io": {
+        "in": ["A", "B", "OPCODE"],
+        "out": ["Y", "OVERFLOW"],
+        "widths": {"A": 8, "B": 8, "OPCODE": 4, "Y": 8, "OVERFLOW": 1}
+      },
+      "components": [
+        {"id": "spOp", "type": "Splitter", "width": 4,
+         "ports": {"Combined": "OPCODE", "0": "OP0", "1": "OP1", "2": "OP2", "3": "OP3"}},
+
+        {"id": "add", "type": "SUBCIRCUIT", "of": "Adder8Sub",
+         "ports": {"A": "A", "B": "B", "SUBTRACT": "OP0", "S": "add_s", "OVERFLOW": "OVERFLOW"}},
+
+        {"id": "cmp", "type": "SUBCIRCUIT", "of": "Comp8",
+         "ports": {"A": "A", "B": "B", "AEBO": "aebo", "ALBO": "albo", "AGBO": "agbo"}},
+
+        {"id": "meq", "type": "AND", "in": ["aebo", "OP0"], "out": "m_eq"},
+        {"id": "mlt", "type": "AND", "in": ["albo", "OP1"], "out": "m_lt"},
+        {"id": "mgt", "type": "AND", "in": ["agbo", "OP2"], "out": "m_gt"},
+        {"id": "mor", "type": "OR", "inputs": 3, "in": ["m_eq", "m_lt", "m_gt"], "out": "cmp_bit"},
+
+        {"id": "cext", "type": "BitExtender",
+         "attrs": {"in_width": "1", "out_width": "8", "type": "zero"},
+         "ports": {"In": "cmp_bit", "Out": "cmp_ext"}},
+
+        {"id": "mux", "type": "SUBCIRCUIT", "of": "MUX2",
+         "ports": {"D0": "add_s", "D1": "cmp_ext", "S": "OP3", "Q": "Y"}}
+      ]
+    }
+  ]
+}
