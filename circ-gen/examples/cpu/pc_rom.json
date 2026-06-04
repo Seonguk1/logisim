@@ -1,0 +1,24 @@
+{
+  "_comment": "PC + 명령 ROM — 명령 인출 경로. Counter pc: rst→0, pc_inc면 클럭마다 +1, pc_load면 pc_in 로드(점프). ROM[pc]→instr(조합 read). 명령 메모리 16bit addr. contents는 테스트 프로그램(0xAAAA,0xBBBB,0xCCCC,0xDDDD,0xEEEE,0x5555 = 십진).",
+  "name": "pc_rom",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": ["clk", "rst", "pc_inc", "pc_load", "pc_in"],
+        "out": ["pc", "instr"],
+        "widths": {"clk": 1, "rst": 1, "pc_inc": 1, "pc_load": 1, "pc_in": 16, "pc": 16, "instr": 16}
+      },
+      "components": [
+        {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
+        {"id": "pc", "type": "Counter", "width": 16,
+         "ports": {"Clk": "clk", "Reset": "rst", "En": "pc_inc", "Load": "pc_load",
+                   "D": "pc_in", "UpDown": "one1", "Q": "pc", "Carry": "_pcc"}},
+        {"id": "irom", "type": "ROM", "addr_bits": 16, "data_bits": 16,
+         "contents": [43690, 48059, 52428, 56797, 61166, 21845],
+         "ports": {"A": "pc", "D": "instr"}}
+      ]
+    }
+  ]
+}
