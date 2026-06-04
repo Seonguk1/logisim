@@ -19,7 +19,7 @@
 - (P1) 데이터패스 (ALU16·레지스터파일·PC·RAM·결선) — 블록별 헤드리스 검증 | status: done — P1.1 ALU16·P1.2 레지스터파일·P1.3 PC+명령ROM·P1.4 데이터RAM·P1.5 단일사이클 결선 전부 PASS(오라클 일치). datapath.json = import 합성.
 - (P2) 제어/실행 (마이크로코드 ROM: {opcode,zf,cf}→16비트 제어워드) — 프로그램 ↔ 오라클 자율 실행 일치 | status: done — cpu.json(datapath+ucode ROM), CpuTest 12스텝 자율 실행 오라클 일치 PASS
 - (P3) 스택·함수 (call/ret 재귀) + 다중 프로그램 검증 인프라(런타임 ROM 주입) | status: done — SimulateMain.loadRom + CpuRecursionTest, 재귀 f(5)=15 깊이5 자율 실행 오라클 일치 PASS
-- (P4) 어셈블러 (Python, asm→기계어) — 오라클·하드웨어 양쪽 일치 | pending
+- (P4) 어셈블러 (Python, asm→기계어) — 오라클·하드웨어 양쪽 일치 | status: done — asm.py(2-pass, 전체 ISA, .mem), 자기검증(손인코딩 비트일치+오라클) + CpuAsmTest e2e(asm→.mem→하드웨어 f(5)=15) PASS
 - (P5) 컴파일러 (Python, 고수준 언어→asm; 함수·재귀) | pending [스트레치]
 - (P6) MMIO(터미널/디스플레이) + 데모(REPL·프로그램 교체) + README 쇼피스 | pending
 
