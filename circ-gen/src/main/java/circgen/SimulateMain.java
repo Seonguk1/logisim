@@ -15,6 +15,8 @@ import com.cburch.logisim.instance.Instance;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.instance.StdAttr;
 import com.cburch.logisim.proj.Project;
+import com.cburch.logisim.std.memory.MemContents;
+import com.cburch.logisim.std.memory.Rom;
 import com.cburch.logisim.std.wiring.Pin;
 
 import java.nio.file.Path;
@@ -60,6 +62,25 @@ public final class SimulateMain {
   public static CircuitState newState(LogisimFile lf, Circuit circuit) {
     Project proj = new Project(lf);
     return new CircuitState(proj, circuit, null, Thread.currentThread());
+  }
+
+  /**
+   * {@code circuitName} 회로 안의 모든 ROM 내용물을 {@code program}으로 덮어쓴다.
+   * 프로그램(기계어 워드열)을 회로 ROM에 런타임 주입 — 회로를 복제하지 않고 여러 프로그램을
+   * 같은 CPU에서 검증하거나 데모에서 교체하기 위함. CPU의 명령 ROM 2개(instr·imm)가 같은
+   * 프로그램을 가지므로 회로의 ROM 전부에 동일하게 채운다. {@link #newState} 전에 호출.
+   */
+  public static void loadRom(LogisimFile lf, String circuitName, long[] program) {
+    Circuit circuit = lf.getCircuit(circuitName);
+    int romCount = 0;
+    for (Component comp : circuit.getNonWires()) {
+      if (!(comp.getFactory() instanceof Rom)) continue;
+      MemContents mem = comp.getAttributeSet().getValue(Rom.CONTENTS_ATTR);
+      mem.clear();
+      for (int i = 0; i < program.length; i++) mem.set(i, program[i]);
+      romCount++;
+    }
+    if (romCount == 0) throw new RuntimeException("ROM 없음: 회로 " + circuitName);
   }
 
   /**
