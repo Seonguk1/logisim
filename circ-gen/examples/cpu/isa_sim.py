@@ -9,6 +9,7 @@
 """
 
 MASK = 0xFFFF
+MMIO_OUT = 0xFF00  # 이 주소에 ST하면 RAM이 아니라 터미널로 한 글자 출력 (MMIO)
 
 # fmt: off
 (NOP, HALT, MOV, LI, LD, ST, ADD, SUB, AND, OR, XOR, CMP, SHL, SHR,
@@ -28,6 +29,7 @@ def run(program, ram=None, max_steps=100000):
     sp = pc = 0
     Z = C = 0
     ram = dict(ram or {})
+    out = []  # MMIO 터미널 출력 누적 (0xFF00 ST)
     for steps in range(1, max_steps + 1):
         instr = program[pc] & MASK
         op, rd, rs = (instr >> 11) & 0x1F, (instr >> 9) & 3, (instr >> 7) & 3
@@ -48,6 +50,7 @@ def run(program, ram=None, max_steps=100000):
                 "Z": Z,
                 "C": C,
                 "ram": ram,
+                "out": out,
                 "steps": steps,
             }
         elif op == MOV:
@@ -57,7 +60,10 @@ def run(program, ram=None, max_steps=100000):
         elif op == LD:
             R[rd] = ram.get(R[rs], 0)
         elif op == ST:
-            ram[R[rd]] = R[rs]
+            if R[rd] == MMIO_OUT:
+                out.append(R[rs] & 0x7F)  # 터미널로 한 글자
+            else:
+                ram[R[rd]] = R[rs]
         elif op == ADD:
             t = R[rd] + R[rs]
             C = 1 if t > MASK else 0

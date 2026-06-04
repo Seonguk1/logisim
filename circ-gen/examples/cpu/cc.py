@@ -29,6 +29,7 @@ import asm
 import isa_sim
 
 FP_BASE = 0x4000  # 데이터 스택 시작 (아래로 자람)
+MMIO_OUT = 0xFF00  # 이 주소에 ST하면 터미널로 한 글자 출력 (isa_sim·datapath와 일치)
 KEYWORDS = {"int", "return", "if", "else", "while"}
 # cond 연산자 → CMP 피연산자 순서 뒤집기 여부 + 조건이 '거짓'일 때 건너뛸 분기
 #   CMP a,b: Z=(a==b), C=(a<b, unsigned).  음이 아닌 정수 가정.
@@ -49,6 +50,7 @@ _TOKEN = re.compile(
     \s+
   | //[^\n]*
   | (?P<num>\d+|0[xX][0-9a-fA-F]+)
+  | (?P<str>"(?:\\.|[^"\\])*")
   | (?P<id>[A-Za-z_]\w*)
   | (?P<op>==|!=|<=|>=|[-+(){};,=<>])
 """,
@@ -66,6 +68,10 @@ def tokenize(src):
         pos = m.end()
         if m.group("num"):
             toks.append(("num", int(m.group("num"), 0)))
+        elif m.group("str"):
+            body = m.group("str")[1:-1]
+            decoded = body.encode().decode("unicode_escape")
+            toks.append(("str", decoded))
         elif m.group("id"):
             word = m.group("id")
             toks.append(("kw" if word in KEYWORDS else "id", word))
@@ -128,6 +134,13 @@ class Parser:
         return stmts
 
     def stmt(self):
+        if self._is("id", "print"):  # 빌트인: print("문자열");
+            self.next()
+            self.eat("op", "(")
+            s = self.eat("str")
+            self.eat("op", ")")
+            self.eat("op", ";")
+            return ("print", s)
         if self._is("kw", "int"):
             self.next()
             name = self.eat("id")
@@ -300,6 +313,15 @@ class Codegen:
             self._gen_if(st, syms, epi)
         elif kind == "while":
             self._gen_while(st, syms, epi)
+        elif kind == "print":
+            self._gen_print(st[1])
+
+    def _gen_print(self, text):
+        """문자열을 글자별로 MMIO 주소에 ST. R2에 주소 한 번 잡고 글자마다 LI R0;ST."""
+        self.emit(f"        LI   R2, {MMIO_OUT}")
+        for ch in text:
+            self.emit(f"        LI   R0, {ord(ch)}")
+            self.emit("        ST   [R2], R0")
 
     def _gen_if(self, st, syms, epi):
         _, cond, then, els = st
@@ -431,6 +453,12 @@ def _selftest():
         got = isa_sim.run(words)["R"][0]
         assert got == expected, f"{label}: got {got}"
         print(f"  {label:16} OK  ({len(words)}워드)")
+    # print 빌트인 — 오라클 out 버퍼가 문자열과 일치
+    src = 'int main() { print("Hello, World!\\n"); return 0; }'
+    words = asm.assemble(compile_text(src))
+    out = "".join(chr(c) for c in isa_sim.run(words)["out"])
+    assert out == "Hello, World!\n", repr(out)
+    print(f"  {'print hello':16} OK  ({len(words)}워드, out={out!r})")
     print("selftest OK  컴파일→asm→오라클 일치")
 
 
