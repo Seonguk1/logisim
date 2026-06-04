@@ -25,7 +25,7 @@
         {"id": "c2", "type": "Constant", "value": 2, "width": 16, "ports": {"Out": "c2"}},
 
         {"id": "pc_reg", "type": "Register", "width": 16,
-         "ports": {"D": "pc_next", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "pc"}},
+         "ports": {"D": "pc_next", "Clk": "clk", "Reset": "rst", "En": "pc_en", "Q": "pc"}},
         {"id": "sp_reg", "type": "Register", "width": 16,
          "ports": {"D": "sp_next", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "sp"}},
         {"id": "zreg", "type": "Register", "width": 1,
@@ -105,7 +105,14 @@
                    "14": "_md14", "15": "_md15"}},
         {"id": "comb_char", "type": "Splitter", "width": 7,
          "ports": {"Combined": "tty_data", "0": "md0", "1": "md1", "2": "md2",
-                   "3": "md3", "4": "md4", "5": "md5", "6": "md6"}}
+                   "3": "md3", "4": "md4", "5": "md5", "6": "md6"}},
+
+        {"id": "halt_op", "type": "Constant", "value": 1, "width": 5, "ports": {"Out": "halt_op"}},
+        {"id": "cmp_halt", "type": "Comparator", "width": 5,
+         "ports": {"A": "opcode", "B": "halt_op", "EQ": "is_halt", "GT": "_hg", "LT": "_hl"}},
+        {"id": "halted_reg", "type": "Register", "width": 1,
+         "ports": {"D": "one1", "Clk": "clk", "Reset": "rst", "En": "is_halt", "Q": "halted"}},
+        {"id": "not_halted", "type": "NOT", "in": ["halted"], "out": "pc_en"}
       ]
     }
   ]

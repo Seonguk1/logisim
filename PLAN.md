@@ -29,6 +29,7 @@
   - (P6e) cc.py print("...") 빌트인 | done
   - (P6f) hello.c→hello.mem, CpuHelloTest e2e == "Hello, World!\n" | done
   - (P6g) cpu_demo.json(Clock+버튼+TTY)+BuildDemo+hello.circ+DEMO.md 시연가이드 | done
+  - (P6fix) HALT 정지 버그 — HALT 후 PC가 안 멈춰 재실행(출력 반복). halted 래치+PC freeze | done — CpuHaltTest PASS, 14개 전체 회귀 OK
 - (P6later) MMIO 입력(키보드)·숫자출력(print_int)·실행 시각화 | pending [보너스]
 - (P7) README 쇼피스 + cpu/ 문서 | pending [먼저 상의]
 
