@@ -1,0 +1,64 @@
+{
+  "_comment": "단일사이클 CPU 완성본 — datapath를 import하고 마이크로코드 ROM으로 제어. 주소=opcode<<2|zf<<1|cf(7bit)로 ucode ROM 조회 → 16비트 제어워드 → Splitter로 9개 제어신호 분해 → datapath 구동. 외부 입력은 clk/rst뿐, 나머지는 자율. ucode contents는 gen_ucode.py 생성(=DatapathTest decode표, P1.5 검증). 관찰용 출력: opcode/zf/cf/pc/sp/r0~r3.",
+  "name": "cpu",
+  "main": "cpu",
+  "imports": ["./datapath.json"],
+  "circuits": [
+    {
+      "name": "cpu",
+      "io": {
+        "in": ["clk", "rst"],
+        "out": ["opcode", "zf", "cf", "pc", "sp", "r0", "r1", "r2", "r3"],
+        "widths": {"clk": 1, "rst": 1,
+                   "opcode": 5, "zf": 1, "cf": 1, "pc": 16, "sp": 16,
+                   "r0": 16, "r1": 16, "r2": 16, "r3": 16}
+      },
+      "components": [
+        {"id": "dp", "type": "SUBCIRCUIT", "of": "datapath",
+         "ports": {"clk": "clk", "rst": "rst",
+                   "reg_we": "reg_we", "win_sel": "win_sel", "alu_op": "alu_op",
+                   "flag_we": "flag_we", "pc_src": "pc_src", "sp_src": "sp_src",
+                   "mem_w": "mem_w", "addr_sel": "addr_sel", "din_sel": "din_sel",
+                   "opcode": "opcode", "zf": "zf", "cf": "cf",
+                   "pc": "pc", "sp": "sp", "r0": "r0", "r1": "r1", "r2": "r2", "r3": "r3"}},
+
+        {"id": "split_op", "type": "Splitter", "width": 5,
+         "ports": {"Combined": "opcode", "0": "op0", "1": "op1", "2": "op2",
+                   "3": "op3", "4": "op4"}},
+        {"id": "comb_caddr", "type": "Splitter", "width": 7,
+         "ports": {"Combined": "ctrl_addr", "0": "cf", "1": "zf", "2": "op0",
+                   "3": "op1", "4": "op2", "5": "op3", "6": "op4"}},
+
+        {"id": "ucode", "type": "ROM", "addr_bits": 7, "data_bits": 16,
+         "contents": [0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 133, 133, 133, 133,
+                      4099, 4099, 4099, 4099, 2048, 2048, 2048, 2048, 65, 65, 65, 65,
+                      73, 73, 73, 73, 81, 81, 81, 81, 89, 89, 89, 89, 97, 97, 97, 97,
+                      72, 72, 72, 72, 105, 105, 105, 105, 113, 113, 113, 113,
+                      256, 256, 256, 256, 128, 128, 256, 256, 256, 256, 128, 128,
+                      128, 256, 128, 256, 256, 128, 256, 128,
+                      31232, 31232, 31232, 31232, 9219, 9219, 9219, 9219,
+                      47872, 47872, 47872, 47872, 9600, 9600, 9600, 9600],
+         "ports": {"A": "ctrl_addr", "D": "ctrl_word"}},
+
+        {"id": "split_cw", "type": "Splitter", "width": 16,
+         "ports": {"Combined": "ctrl_word",
+                   "0": "reg_we", "1": "cw1", "2": "cw2", "3": "cw3", "4": "cw4",
+                   "5": "cw5", "6": "flag_we", "7": "cw7", "8": "cw8", "9": "cw9",
+                   "10": "cw10", "11": "mem_w", "12": "cw12", "13": "cw13",
+                   "14": "cw14", "15": "cw15"}},
+        {"id": "comb_win", "type": "Splitter", "width": 2,
+         "ports": {"Combined": "win_sel", "0": "cw1", "1": "cw2"}},
+        {"id": "comb_alu", "type": "Splitter", "width": 3,
+         "ports": {"Combined": "alu_op", "0": "cw3", "1": "cw4", "2": "cw5"}},
+        {"id": "comb_pc", "type": "Splitter", "width": 2,
+         "ports": {"Combined": "pc_src", "0": "cw7", "1": "cw8"}},
+        {"id": "comb_sp", "type": "Splitter", "width": 2,
+         "ports": {"Combined": "sp_src", "0": "cw9", "1": "cw10"}},
+        {"id": "comb_addr", "type": "Splitter", "width": 2,
+         "ports": {"Combined": "addr_sel", "0": "cw12", "1": "cw13"}},
+        {"id": "comb_din", "type": "Splitter", "width": 2,
+         "ports": {"Combined": "din_sel", "0": "cw14", "1": "cw15"}}
+      ]
+    }
+  ]
+}
