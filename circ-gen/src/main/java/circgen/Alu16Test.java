@@ -15,7 +15,7 @@ import com.cburch.logisim.file.LogisimFile;
  */
 public final class Alu16Test {
   private static final String JSON_PATH = "examples/cpu/alu16.json";
-  private static final String CIRCUIT = "main";
+  private static final String CIRCUIT = "alu16";
 
   // {op, A, B, expS, expZ, expC}  (A,B,S는 16비트 unsigned 0..65535)
   private static final int[][] CASES = {

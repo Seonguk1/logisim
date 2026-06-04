@@ -13,7 +13,7 @@ import com.cburch.logisim.file.LogisimFile;
  */
 public final class RegfileTest {
   private static final String JSON_PATH = "examples/cpu/regfile.json";
-  private static final String CIRCUIT = "main";
+  private static final String CIRCUIT = "regfile";
 
   private RegfileTest() {}
 

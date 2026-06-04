@@ -14,7 +14,7 @@ import com.cburch.logisim.file.LogisimFile;
  */
 public final class DataRamTest {
   private static final String JSON_PATH = "examples/cpu/data_ram.json";
-  private static final String CIRCUIT = "main";
+  private static final String CIRCUIT = "data_ram";
 
   private DataRamTest() {}
 

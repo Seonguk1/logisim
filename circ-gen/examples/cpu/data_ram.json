@@ -1,10 +1,10 @@
 {
   "_comment": "데이터 RAM — ld/st 백킹 스토어. W=1·clk↑면 RAM[addr]←din(동기 쓰기), 평시 dout=RAM[addr](비동기 읽기). 16bit 주소(64K워드)·16bit 워드. CPU 데이터 메모리.",
   "name": "data_ram",
-  "main": "main",
+  "main": "data_ram",
   "circuits": [
     {
-      "name": "main",
+      "name": "data_ram",
       "io": {
         "in": ["clk", "w", "addr", "din"],
         "out": ["dout"],
