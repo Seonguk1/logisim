@@ -1,0 +1,31 @@
+{
+  "_comment": "레지스터 파일 — R0~R3(16bit). 읽기 2포트(rsel_a/b→rout_a/b, 조합), 쓰기 1포트(we·wsel·win, clk 상승엣지). rst로 0 초기화. 쓰기 디코드: Decoder(wsel)→one-hot, we와 AND해 각 Register En.",
+  "name": "regfile",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": ["clk", "rst", "we", "wsel", "win", "rsel_a", "rsel_b"],
+        "out": ["rout_a", "rout_b"],
+        "widths": {"clk": 1, "rst": 1, "we": 1, "wsel": 2, "win": 16,
+                   "rsel_a": 2, "rsel_b": 2, "rout_a": 16, "rout_b": 16}
+      },
+      "components": [
+        {"id": "wdec", "type": "Decoder", "select_bits": 2,
+         "ports": {"Sel": "wsel", "Out0": "d0", "Out1": "d1", "Out2": "d2", "Out3": "d3"}},
+
+        {"foreach": {"i": [0, 4]}, "template": [
+          {"id": "and{i}", "type": "AND", "inputs": 2, "in": ["d{i}", "we"], "out": "en{i}"},
+          {"id": "reg{i}", "type": "Register", "width": 16,
+           "ports": {"D": "win", "Clk": "clk", "Reset": "rst", "En": "en{i}", "Q": "r{i}"}}
+        ]},
+
+        {"id": "muxa", "type": "Multiplexer", "select_bits": 2, "width": 16,
+         "ports": {"Sel": "rsel_a", "In0": "r0", "In1": "r1", "In2": "r2", "In3": "r3", "Out": "rout_a"}},
+        {"id": "muxb", "type": "Multiplexer", "select_bits": 2, "width": 16,
+         "ports": {"Sel": "rsel_b", "In0": "r0", "In1": "r1", "In2": "r2", "In3": "r3", "Out": "rout_b"}}
+      ]
+    }
+  ]
+}
