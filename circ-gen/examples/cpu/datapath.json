@@ -9,12 +9,14 @@
       "io": {
         "in": ["clk", "rst", "reg_we", "win_sel", "alu_op", "flag_we",
                "pc_src", "sp_src", "mem_w", "addr_sel", "din_sel"],
-        "out": ["opcode", "zf", "cf", "pc", "sp", "r0", "r1", "r2", "r3"],
+        "out": ["opcode", "zf", "cf", "pc", "sp", "r0", "r1", "r2", "r3",
+                "tty_we", "tty_data"],
         "widths": {"clk": 1, "rst": 1, "reg_we": 1, "win_sel": 2, "alu_op": 3,
                    "flag_we": 1, "pc_src": 2, "sp_src": 2, "mem_w": 1,
                    "addr_sel": 2, "din_sel": 2,
                    "opcode": 5, "zf": 1, "cf": 1, "pc": 16, "sp": 16,
-                   "r0": 16, "r1": 16, "r2": 16, "r3": 16}
+                   "r0": 16, "r1": 16, "r2": 16, "r3": 16,
+                   "tty_we": 1, "tty_data": 7}
       },
       "components": [
         {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
@@ -89,7 +91,21 @@
                    "In2": "sp", "In3": "sp_m1", "Out": "mem_addr"}},
         {"id": "din_mux", "type": "Multiplexer", "select_bits": 2, "width": 16,
          "ports": {"Sel": "din_sel", "In0": "rout_b", "In1": "rout_a",
-                   "In2": "pc_p2", "In3": "rout_b", "Out": "mem_din"}}
+                   "In2": "pc_p2", "In3": "rout_b", "Out": "mem_din"}},
+
+        {"id": "mmio_addr", "type": "Constant", "value": 65280, "width": 16, "ports": {"Out": "mmio_addr"}},
+        {"id": "cmp_mmio", "type": "Comparator", "width": 16,
+         "ports": {"A": "mem_addr", "B": "mmio_addr", "EQ": "is_mmio", "GT": "_mmg", "LT": "_mml"}},
+        {"id": "and_tty", "type": "AND", "inputs": 2, "in": ["mem_w", "is_mmio"], "out": "tty_we"},
+        {"id": "split_din", "type": "Splitter", "width": 16,
+         "ports": {"Combined": "mem_din",
+                   "0": "md0", "1": "md1", "2": "md2", "3": "md3", "4": "md4",
+                   "5": "md5", "6": "md6", "7": "_md7", "8": "_md8", "9": "_md9",
+                   "10": "_md10", "11": "_md11", "12": "_md12", "13": "_md13",
+                   "14": "_md14", "15": "_md15"}},
+        {"id": "comb_char", "type": "Splitter", "width": 7,
+         "ports": {"Combined": "tty_data", "0": "md0", "1": "md1", "2": "md2",
+                   "3": "md3", "4": "md4", "5": "md5", "6": "md6"}}
       ]
     }
   ]

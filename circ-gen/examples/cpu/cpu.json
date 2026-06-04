@@ -8,10 +8,12 @@
       "name": "cpu",
       "io": {
         "in": ["clk", "rst"],
-        "out": ["opcode", "zf", "cf", "pc", "sp", "r0", "r1", "r2", "r3"],
+        "out": ["opcode", "zf", "cf", "pc", "sp", "r0", "r1", "r2", "r3",
+                "tty_we", "tty_data"],
         "widths": {"clk": 1, "rst": 1,
                    "opcode": 5, "zf": 1, "cf": 1, "pc": 16, "sp": 16,
-                   "r0": 16, "r1": 16, "r2": 16, "r3": 16}
+                   "r0": 16, "r1": 16, "r2": 16, "r3": 16,
+                   "tty_we": 1, "tty_data": 7}
       },
       "components": [
         {"id": "dp", "type": "SUBCIRCUIT", "of": "datapath",
@@ -20,7 +22,11 @@
                    "flag_we": "flag_we", "pc_src": "pc_src", "sp_src": "sp_src",
                    "mem_w": "mem_w", "addr_sel": "addr_sel", "din_sel": "din_sel",
                    "opcode": "opcode", "zf": "zf", "cf": "cf",
-                   "pc": "pc", "sp": "sp", "r0": "r0", "r1": "r1", "r2": "r2", "r3": "r3"}},
+                   "pc": "pc", "sp": "sp", "r0": "r0", "r1": "r1", "r2": "r2", "r3": "r3",
+                   "tty_we": "tty_we", "tty_data": "tty_data"}},
+
+        {"id": "term", "type": "TTY",
+         "ports": {"Clear": "rst", "Clk": "clk", "WE": "tty_we", "Data": "tty_data"}},
 
         {"id": "split_op", "type": "Splitter", "width": 5,
          "ports": {"Combined": "opcode", "0": "op0", "1": "op1", "2": "op2",
