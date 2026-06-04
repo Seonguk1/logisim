@@ -14,11 +14,11 @@
 - (A3) 예시 갤러리 — 8비트 ALU 이미지(assets/alu_8bit.png, ExportImage 생성) + 루트 README 갤러리 | done (더 큰 쇼피스는 CPU가 대체)
 
 ## B. CPU 쇼피스 — circ-gen으로 생성, basm 수직 능가
-> 규격: 16비트, R0–R3 + SP + PC, 플래그 Z·C, Harvard(명령 ROM + 데이터 RAM), 멀티사이클, MMIO 예약. opcode ~23개(mov/li/ld/st · add/sub/and/or/xor · cmp · shl/shr · jmp/jz/jnz/jc/jnc · push/pop/call/ret · nop/halt). 검증 척추: P0 오라클과 단계별 대조.
+> 규격: 16비트, R0–R3 + SP + PC, 플래그 Z·C, Harvard(명령 ROM + 데이터 RAM), **단일 사이클**(RAM/ROM 비동기 읽기 + ALU 조합 → 1틱=1명령), MMIO 예약. opcode ~23개(mov/li/ld/st · add/sub/and/or/xor · cmp · shl/shr · jmp/jz/jnz/jc/jnc · push/pop/call/ret · nop/halt). 검증 척추: P0 오라클과 단계별 대조.
 - (P0) ISA 확정 + Python 레퍼런스 시뮬(오라클) | done — circ-gen/examples/cpu/isa_sim.py, self-test sum=15 PASS
-- (P1) 데이터패스 (ALU16·레지스터파일·PC·RAM·버스) — 블록별 헤드리스 검증 | status: blocked — P1.1 ALU16·P1.2 레지스터파일·P1.3 PC+명령ROM done(전부 PASS), 체크포인트; 다음 P1.4 데이터 RAM → P1.5 결선
-- (P2) 제어/실행 (멀티사이클 FSM·디코더) — 작은 프로그램 ↔ 오라클 일치 | pending
-- (P3) 스택·함수 (SP·push/pop·call/ret·ld/st) — 재귀 프로그램 일치 | pending
+- (P1) 데이터패스 (ALU16·레지스터파일·PC·RAM·결선) — 블록별 헤드리스 검증 | status: done — P1.1 ALU16·P1.2 레지스터파일·P1.3 PC+명령ROM·P1.4 데이터RAM·P1.5 단일사이클 결선 전부 PASS(오라클 일치). datapath.json = import 합성.
+- (P2) 제어/실행 (마이크로코드 ROM: {opcode,zf,cf}→16비트 제어워드) — 프로그램 ↔ 오라클 자율 실행 일치 | status: done — cpu.json(datapath+ucode ROM), CpuTest 12스텝 자율 실행 오라클 일치 PASS
+- (P3) 스택·함수 (call/ret 재귀) + 다중 프로그램 검증 인프라(런타임 ROM 주입) | status: done — SimulateMain.loadRom + CpuRecursionTest, 재귀 f(5)=15 깊이5 자율 실행 오라클 일치 PASS
 - (P4) 어셈블러 (Python, asm→기계어) — 오라클·하드웨어 양쪽 일치 | pending
 - (P5) 컴파일러 (Python, 고수준 언어→asm; 함수·재귀) | pending [스트레치]
 - (P6) MMIO(터미널/디스플레이) + 데모(REPL·프로그램 교체) + README 쇼피스 | pending
