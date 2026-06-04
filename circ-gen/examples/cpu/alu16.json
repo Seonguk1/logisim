@@ -1,0 +1,47 @@
+{
+  "_comment": "ALU16 — CPU의 16비트 연산 부품. op(3bit): 0=add,1=sub,2=and,3=or,4=xor,5=shl(<<1),6=shr(>>1),7=passA. 출력 S(16), Z(S==0), C(add:carry/sub:borrow(A<B)/논리:0/shl:A[15]/shr:A[0]). 이 op는 명령 opcode가 아니라 ALU 전용 선택값(제어유닛이 매핑).",
+  "name": "alu16",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": ["op", "A", "B"],
+        "out": ["S", "Z", "C"],
+        "widths": {"op": 3, "A": 16, "B": 16, "S": 16, "Z": 1, "C": 1}
+      },
+      "components": [
+        {"id": "zero16", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "zero16"}},
+        {"id": "zero1", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "zero1"}},
+        {"id": "one4", "type": "Constant", "value": 1, "width": 4, "ports": {"Out": "one4"}},
+        {"id": "c0", "type": "Constant", "value": 0, "width": 4, "ports": {"Out": "c0"}},
+        {"id": "c15", "type": "Constant", "value": 15, "width": 4, "ports": {"Out": "c15"}},
+
+        {"id": "add", "type": "Adder", "width": 16,
+         "ports": {"A": "A", "B": "B", "Cin": "zero1", "S": "sum", "Cout": "cout"}},
+        {"id": "sub", "type": "Subtractor", "width": 16,
+         "ports": {"A": "A", "B": "B", "Bin": "zero1", "Out": "diff", "Bout": "bout"}},
+        {"id": "andg", "type": "AND", "inputs": 2, "width": 16, "in": ["A", "B"], "out": "andv"},
+        {"id": "org", "type": "OR", "inputs": 2, "width": 16, "in": ["A", "B"], "out": "orv"},
+        {"id": "xorg", "type": "XOR", "inputs": 2, "width": 16, "in": ["A", "B"], "out": "xorv"},
+        {"id": "shl", "type": "Shifter", "width": 16, "attrs": {"shift": "ll"},
+         "ports": {"In": "A", "Sh": "one4", "Out": "shlv"}},
+        {"id": "shr", "type": "Shifter", "width": 16, "attrs": {"shift": "lr"},
+         "ports": {"In": "A", "Sh": "one4", "Out": "shrv"}},
+        {"id": "a15", "type": "BitSelector", "width": 16, "attrs": {"group": "1"},
+         "ports": {"In": "A", "Sel": "c15", "Out": "a15"}},
+        {"id": "a0", "type": "BitSelector", "width": 16, "attrs": {"group": "1"},
+         "ports": {"In": "A", "Sel": "c0", "Out": "a0"}},
+
+        {"id": "smux", "type": "Multiplexer", "select_bits": 3, "width": 16,
+         "ports": {"Sel": "op", "In0": "sum", "In1": "diff", "In2": "andv", "In3": "orv",
+                   "In4": "xorv", "In5": "shlv", "In6": "shrv", "In7": "A", "Out": "S"}},
+        {"id": "cmux", "type": "Multiplexer", "select_bits": 3, "width": 1,
+         "ports": {"Sel": "op", "In0": "cout", "In1": "bout", "In2": "zero1", "In3": "zero1",
+                   "In4": "zero1", "In5": "a15", "In6": "a0", "In7": "zero1", "Out": "C"}},
+        {"id": "zcmp", "type": "Comparator", "width": 16,
+         "ports": {"A": "S", "B": "zero16", "EQ": "Z", "GT": "_zg", "LT": "_zl"}}
+      ]
+    }
+  ]
+}
