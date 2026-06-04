@@ -20,7 +20,7 @@
 - (P2) 제어/실행 (마이크로코드 ROM: {opcode,zf,cf}→16비트 제어워드) — 프로그램 ↔ 오라클 자율 실행 일치 | status: done — cpu.json(datapath+ucode ROM), CpuTest 12스텝 자율 실행 오라클 일치 PASS
 - (P3) 스택·함수 (call/ret 재귀) + 다중 프로그램 검증 인프라(런타임 ROM 주입) | status: done — SimulateMain.loadRom + CpuRecursionTest, 재귀 f(5)=15 깊이5 자율 실행 오라클 일치 PASS
 - (P4) 어셈블러 (Python, asm→기계어) — 오라클·하드웨어 양쪽 일치 | status: done — asm.py(2-pass, 전체 ISA, .mem), 자기검증(손인코딩 비트일치+오라클) + CpuAsmTest e2e(asm→.mem→하드웨어 f(5)=15) PASS
-- (P5) 컴파일러 (Python, 고수준 언어→asm; 함수·재귀) | pending [스트레치]
+- (P5) 컴파일러 (Python, 고수준 언어→asm; 함수·재귀) | status: done — cc.py(렉서·파서·코드젠, ISA무변경 R3=FP규약). 자기검증 sum/fib/gcd 오라클 일치 + CpuCompiledTest(fib.c→하드웨어 fib(10)=55) PASS. C소스→게이트 툴체인 닫힘.
 - (P6) MMIO(터미널/디스플레이) + 데모(REPL·프로그램 교체) + README 쇼피스 | pending
 
 ## C. Verilog 백엔드 — 스트레치
