@@ -192,6 +192,7 @@ circ-gen의 입력 JSON 포맷 레퍼런스. 모든 type과 필드를 표 형식
 | `HexDigit` | "Hex Digit Display" | 정적 | `Hex` (4비트), `DecPoint` | [F:70](../src/main/java/circgen/emit/FactoryRegistry.java#L70), [P:112](../src/main/java/circgen/emit/PortSpec.java#L112) |
 | `SevenSegment` | "7-Segment Display" | 정적 | `A, B, C, D, E, F, G, DP` (각 1비트) | [F:72](../src/main/java/circgen/emit/FactoryRegistry.java#L72), [P:256](../src/main/java/circgen/emit/PortSpec.java#L256) |
 | `DotMatrix` | "DotMatrix" | 동적 (`cols`, `rows`, `input_type`) | row/column/select 모드별 상이 | [F:69](../src/main/java/circgen/emit/FactoryRegistry.java#L69), `W:wireDotMatrix` |
+| `TTY` | "TTY" | 정적 | `Data`(7비트 ASCII), `Clk`, `WE`, `Clear` (전부 입력) | [F:71](../src/main/java/circgen/emit/FactoryRegistry.java#L71), [P:117](../src/main/java/circgen/emit/PortSpec.java#L117) |
 | `LedBar` | "LedBar" | 동적 (`input_type` top-level field) | DotMatrix 패턴 재사용 | [F:74](../src/main/java/circgen/emit/FactoryRegistry.java#L74), `W:wireDotMatrix` |
 | `DipSwitch` | "DipSwitch" | 동적 (`width`개 output) | `Out0..Out{width-1}` | [F:75](../src/main/java/circgen/emit/FactoryRegistry.java#L75), `W:wireDipSwitch` |
 | `Video` | "RGB Video" | 정적 port count, 동적 widths | `RST, CLK, WE, X, Y, DATA` (전부 input) | [F:71](../src/main/java/circgen/emit/FactoryRegistry.java#L71), [P:263](../src/main/java/circgen/emit/PortSpec.java#L263) |

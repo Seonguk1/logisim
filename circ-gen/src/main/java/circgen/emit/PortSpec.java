@@ -117,6 +117,13 @@ public final class PortSpec {
         Map.of("Out", 0),
         Set.of("Out")));
 
+    // TTY: 터미널 출력. Data(7bit ASCII) on Clk 상승엣지에 WE!=0이면 한 글자 처리.
+    // Clear=1이면 화면 클리어. 포트 인덱스 CLR=0, CK=1, WE=2, IN=3. 전부 입력.
+    // Data는 고정 7bit(StdAttr.WIDTH 없음 → width 셋팅 자동 skip).
+    REGISTRY.put("TTY", new PortSpec(
+        Map.of("Clear", 0, "Clk", 1, "WE", 2, "Data", 3),
+        Set.of()));
+
     REGISTRY.put("Counter", new PortSpec(
         Map.of("Q", 0, "D", 1, "Clk", 2, "Reset", 3,
                "Load", 4, "UpDown", 5, "En", 6, "Carry", 7),
