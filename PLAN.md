@@ -42,5 +42,5 @@
 - (PP1) 스켈레톤: 5단계 + 파이프라인 레지스터 + dual-read IF + WB 되쓰기 — 의존성 없는 프로그램 ↔ 오라클 | status: done — PP1a~PP1e 전부 PASS. pipeline_core(5단계+18 파이프라인레지스터)가 LI 프로그램 자율실행 R0~R3 오라클 일치. **파이프라인 첫 자율 실행 성공.** (loadRom 라벨주입이 nested 서브회로 ROM에 안 먹어 PP1e는 baked 프로그램 — 추후 확인.)
 - (PP2) 데이터 해저드 인터록(스코어보드) stall — 의존성 프로그램 ↔ 오라클 | status: done — hazard 스코어보드(ID rd·rs vs EX/MEM/WB 쓰기) → stall(IF/IFID 정지+IDEX 거품). PipelineHazardTest(LI R0,5/LI R1,3/ADD R0,R1=8) PASS. loadRom IMEM 접두사 주입 수정. 7개 파이프라인 테스트 PASS.
 - (PP3) 제어 해저드(분기 redirect+flush) — JMP/조건분기 ↔ 오라클 | status: done — JMP redirect+flush + 조건분기(플래그 레지스터 WB쓰기·디코더읽기, alu_z/c 스레딩, 플래그 해저드 stall). PipelineBranchTest·PipelineCondBranchTest PASS, 9/9. 루프·조건 실행 가능.
-- (PP4) 통합 + 재귀(스택 파이프라인, SP+제어 해저드 동시) — 재귀 ↔ 오라클 | pending
+- (PP4) 진짜 프로그램 검증 + 스택 — 루프(gcd)·재귀 ↔ 오라클 | status: blocked — PP4a done: gcd(while+if+sub) 파이프라인 실행 R0=R1=12 오라클 일치. PipelineGcdTest PASS, 10/10. **진짜 루프 프로그램이 파이프라인에서 돈다.** PP4b 스택/call/ret/재귀는 큰 작업(SP+RET 메모리 리다이렉트) — PP5 시각화와 우선순위 비교 필요.
 - (PP5) 단계 시각화(각 단계 PC·명령 표시) + 데모 회로 | pending

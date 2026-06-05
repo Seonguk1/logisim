@@ -187,7 +187,6 @@
              "widths": {"clk": 1, "rst": 1, "r0": 16, "r1": 16, "r2": 16, "r3": 16}},
       "components": [
         {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
-        {"id": "z1", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "z1"}},
         {"id": "z16", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "z16"}},
         {"id": "z4", "type": "Constant", "value": 0, "width": 4, "ports": {"Out": "z4"}},
 
