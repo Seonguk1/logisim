@@ -1,0 +1,124 @@
+{
+  "_comment": "파이프라인 CPU 골격(PP0 시각 확인용). 5단계 서브회로(if/id/ex/mem/wb) + hazard를 main에 배치만 한 틀. 내부 로직은 stub(상수), 단 PC 래치는 진짜라 클럭을 주면 pc가 IF→ID→EX→MEM→WB로 한 칸씩 행진한다(병렬 흐름 시각화). 각 단계의 pc는 출력핀(pc_IF..pc_WB)으로 노출. 단계 박스는 GUI에서 가로로 정렬. 내부 설계는 PP1부터.",
+  "name": "pipeline",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "if_stage",
+      "io": {"in": ["clk", "rst", "redirect_pc", "redirect_en"],
+             "out": ["pc", "instr"],
+             "widths": {"clk": 1, "rst": 1, "redirect_pc": 16, "redirect_en": 1,
+                        "pc": 16, "instr": 16}},
+      "components": [
+        {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
+        {"id": "z1", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "z1"}},
+        {"id": "z16", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "z16"}},
+        {"id": "pcc", "type": "Counter", "width": 16,
+         "ports": {"Clk": "clk", "Reset": "rst", "En": "one1", "Load": "z1",
+                   "D": "z16", "UpDown": "one1", "Q": "pc", "Carry": "_c"}},
+        {"id": "si", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "instr"}}
+      ]
+    },
+    {
+      "name": "id_stage",
+      "io": {"in": ["clk", "rst", "pc_in", "instr", "wb_we", "wb_rd", "wb_val"],
+             "out": ["pc_out", "ctrl", "vals", "rd"],
+             "widths": {"clk": 1, "rst": 1, "pc_in": 16, "instr": 16, "wb_we": 1,
+                        "wb_rd": 2, "wb_val": 16, "pc_out": 16, "ctrl": 16,
+                        "vals": 16, "rd": 2}},
+      "components": [
+        {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
+        {"id": "lat", "type": "Register", "width": 16,
+         "ports": {"D": "pc_in", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "pc_out"}},
+        {"id": "sc", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "ctrl"}},
+        {"id": "sv", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "vals"}},
+        {"id": "sr", "type": "Constant", "value": 0, "width": 2, "ports": {"Out": "rd"}}
+      ]
+    },
+    {
+      "name": "ex_stage",
+      "io": {"in": ["clk", "rst", "pc_in", "ctrl", "vals"],
+             "out": ["pc_out", "result", "target", "redirect_en", "rd"],
+             "widths": {"clk": 1, "rst": 1, "pc_in": 16, "ctrl": 16, "vals": 16,
+                        "pc_out": 16, "result": 16, "target": 16, "redirect_en": 1, "rd": 2}},
+      "components": [
+        {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
+        {"id": "lat", "type": "Register", "width": 16,
+         "ports": {"D": "pc_in", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "pc_out"}},
+        {"id": "sres", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "result"}},
+        {"id": "stg", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "target"}},
+        {"id": "sre", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "redirect_en"}},
+        {"id": "sr", "type": "Constant", "value": 0, "width": 2, "ports": {"Out": "rd"}}
+      ]
+    },
+    {
+      "name": "mem_stage",
+      "io": {"in": ["clk", "rst", "pc_in", "result", "rd"],
+             "out": ["pc_out", "wb_val", "rd_o"],
+             "widths": {"clk": 1, "rst": 1, "pc_in": 16, "result": 16, "rd": 2,
+                        "pc_out": 16, "wb_val": 16, "rd_o": 2}},
+      "components": [
+        {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
+        {"id": "lat", "type": "Register", "width": 16,
+         "ports": {"D": "pc_in", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "pc_out"}},
+        {"id": "sw", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "wb_val"}},
+        {"id": "sr", "type": "Constant", "value": 0, "width": 2, "ports": {"Out": "rd_o"}}
+      ]
+    },
+    {
+      "name": "wb_stage",
+      "io": {"in": ["clk", "rst", "pc_in", "wb_val", "rd"],
+             "out": ["pc_out", "we", "rd_out", "val"],
+             "widths": {"clk": 1, "rst": 1, "pc_in": 16, "wb_val": 16, "rd": 2,
+                        "pc_out": 16, "we": 1, "rd_out": 2, "val": 16}},
+      "components": [
+        {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
+        {"id": "lat", "type": "Register", "width": 16,
+         "ports": {"D": "pc_in", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "pc_out"}},
+        {"id": "swe", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "we"}},
+        {"id": "sro", "type": "Constant", "value": 0, "width": 2, "ports": {"Out": "rd_out"}},
+        {"id": "sval", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "val"}}
+      ]
+    },
+    {
+      "name": "hazard",
+      "io": {"in": ["clk", "rst"], "out": ["stall"],
+             "widths": {"clk": 1, "rst": 1, "stall": 1}},
+      "components": [
+        {"id": "ss", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "stall"}}
+      ]
+    },
+
+    {
+      "name": "main",
+      "io": {"in": [],
+             "out": ["pc_IF", "pc_ID", "pc_EX", "pc_MEM", "pc_WB"],
+             "widths": {"pc_IF": 16, "pc_ID": 16, "pc_EX": 16, "pc_MEM": 16, "pc_WB": 16}},
+      "components": [
+        {"id": "clkgen", "type": "Clock", "ports": {"Out": "clk"}},
+        {"id": "rstbtn", "type": "Button", "ports": {"Out": "rst"}},
+
+        {"id": "IF", "type": "SUBCIRCUIT", "of": "if_stage",
+         "ports": {"clk": "clk", "rst": "rst", "redirect_pc": "target", "redirect_en": "redir_en",
+                   "pc": "pc_IF", "instr": "instr_w"}},
+        {"id": "ID", "type": "SUBCIRCUIT", "of": "id_stage",
+         "ports": {"clk": "clk", "rst": "rst", "pc_in": "pc_IF", "instr": "instr_w",
+                   "wb_we": "wb_we", "wb_rd": "wb_rd", "wb_val": "wb_val",
+                   "pc_out": "pc_ID", "ctrl": "ctrl_w", "vals": "vals_w", "rd": "rd_ID"}},
+        {"id": "EX", "type": "SUBCIRCUIT", "of": "ex_stage",
+         "ports": {"clk": "clk", "rst": "rst", "pc_in": "pc_ID", "ctrl": "ctrl_w", "vals": "vals_w",
+                   "pc_out": "pc_EX", "result": "res_w", "target": "target", "redirect_en": "redir_en", "rd": "rd_EX"}},
+        {"id": "MEM", "type": "SUBCIRCUIT", "of": "mem_stage",
+         "ports": {"clk": "clk", "rst": "rst", "pc_in": "pc_EX", "result": "res_w", "rd": "rd_EX",
+                   "pc_out": "pc_MEM", "wb_val": "memwb_w", "rd_o": "rd_MEM"}},
+        {"id": "WB", "type": "SUBCIRCUIT", "of": "wb_stage",
+         "ports": {"clk": "clk", "rst": "rst", "pc_in": "pc_MEM", "wb_val": "memwb_w", "rd": "rd_MEM",
+                   "pc_out": "pc_WB", "we": "wb_we", "rd_out": "wb_rd", "val": "wb_val"}},
+        {"id": "HZ", "type": "SUBCIRCUIT", "of": "hazard",
+         "ports": {"clk": "clk", "rst": "rst", "stall": "stall_w"}},
+
+        {"id": "stall_led", "type": "LED", "ports": {"In": "stall_w"}}
+      ]
+    }
+  ]
+}
