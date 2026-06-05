@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project source="4.2.0dev" version="1.0">
+  This file is intended to be loaded by Logisim-evolution v4.2.0dev(https://github.com/logisim-evolution/).
+
+  <lib desc="#Base" name="0"/>
+  <lib desc="#Gates" name="1"/>
+  <lib desc="#Wiring" name="2">
+    <tool name="Pin">
+      <a name="appearance" val="classic"/>
+    </tool>
+  </lib>
+  <lib desc="#Plexers" name="3"/>
+  <lib desc="#Arithmetic" name="4"/>
+  <lib desc="#FPArithmetic" name="5"/>
+  <lib desc="#Memory" name="6"/>
+  <lib desc="#I/O" name="7"/>
+  <lib desc="#TTL" name="8"/>
+  <lib desc="#HDL-IP" name="9"/>
+  <lib desc="#TCL" name="10"/>
+  <lib desc="#BFH-Praktika" name="11"/>
+  <lib desc="#Input/Output-Extra" name="12"/>
+  <lib desc="#Soc" name="13"/>
+  <main name="main"/>
+  <options>
+    <a name="gateUndefined" val="ignore"/>
+    <a name="simlimit" val="1000"/>
+    <a name="simrand" val="0"/>
+  </options>
+  <mappings/>
+  <toolbar>
+    <tool lib="0" name="Poke Tool"/>
+    <tool lib="0" name="Edit Tool"/>
+    <tool lib="0" name="Wiring Tool"/>
+    <tool lib="0" name="Text Tool"/>
+    <sep/>
+    <tool lib="2" name="Pin">
+      <a name="appearance" val="classic"/>
+    </tool>
+    <tool lib="2" name="Tunnel"/>
+    <sep/>
+    <tool lib="1" name="Buffer"/>
+    <tool lib="1" name="NOT Gate"/>
+    <tool lib="1" name="AND Gate"/>
+    <tool lib="1" name="OR Gate"/>
+    <tool lib="1" name="XOR Gate"/>
+    <tool lib="1" name="NAND Gate"/>
+    <tool lib="1" name="NOR Gate"/>
+    <tool lib="1" name="XNOR Gate"/>
+  </toolbar>
+  <circuit name="main">
+    <a name="appearance" val="logisim_evolution"/>
+    <a name="circuit" val="main"/>
+    <a name="circuitnamedboxfixedsize" val="true"/>
+    <comp lib="2" loc="(150,110)" name="Constant"/>
+    <comp lib="2" loc="(150,110)" name="Tunnel">
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(150,150)" name="Clock">
+      <a name="appearance" val="NewPins"/>
+    </comp>
+    <comp lib="2" loc="(150,150)" name="Tunnel">
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(150,190)" name="Tunnel">
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(150,230)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="scan"/>
+      <a name="width" val="8"/>
+    </comp>
+    <comp lib="2" loc="(150,490)" name="Splitter">
+      <a name="fanout" val="8"/>
+      <a name="incoming" val="8"/>
+    </comp>
+    <comp lib="2" loc="(150,490)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="scan"/>
+      <a name="width" val="8"/>
+    </comp>
+    <comp lib="2" loc="(150,580)" name="Splitter">
+      <a name="fanout" val="4"/>
+      <a name="incoming" val="4"/>
+    </comp>
+    <comp lib="2" loc="(150,580)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="vx"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(150,670)" name="Splitter">
+      <a name="fanout" val="4"/>
+      <a name="incoming" val="4"/>
+    </comp>
+    <comp lib="2" loc="(150,670)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="vy"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(170,410)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="sb0"/>
+    </comp>
+    <comp lib="2" loc="(170,420)" name="Tunnel">
+      <a name="label" val="sb1"/>
+    </comp>
+    <comp lib="2" loc="(170,430)" name="Tunnel">
+      <a name="label" val="sb2"/>
+    </comp>
+    <comp lib="2" loc="(170,440)" name="Tunnel">
+      <a name="label" val="sb3"/>
+    </comp>
+    <comp lib="2" loc="(170,450)" name="Tunnel">
+      <a name="label" val="sb4"/>
+    </comp>
+    <comp lib="2" loc="(170,460)" name="Tunnel">
+      <a name="label" val="sb5"/>
+    </comp>
+    <comp lib="2" loc="(170,470)" name="Tunnel">
+      <a name="label" val="sb6"/>
+    </comp>
+    <comp lib="2" loc="(170,480)" name="Tunnel">
+      <a name="label" val="sb7"/>
+    </comp>
+    <comp lib="2" loc="(170,540)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="sb0"/>
+    </comp>
+    <comp lib="2" loc="(170,550)" name="Tunnel">
+      <a name="label" val="sb1"/>
+    </comp>
+    <comp lib="2" loc="(170,560)" name="Tunnel">
+      <a name="label" val="sb2"/>
+    </comp>
+    <comp lib="2" loc="(170,570)" name="Tunnel">
+      <a name="label" val="sb3"/>
+    </comp>
+    <comp lib="2" loc="(170,630)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="sb4"/>
+    </comp>
+    <comp lib="2" loc="(170,640)" name="Tunnel">
+      <a name="label" val="sb5"/>
+    </comp>
+    <comp lib="2" loc="(170,650)" name="Tunnel">
+      <a name="label" val="sb6"/>
+    </comp>
+    <comp lib="2" loc="(170,660)" name="Tunnel">
+      <a name="label" val="sb7"/>
+    </comp>
+    <comp lib="2" loc="(390,280)" name="Tunnel">
+      <a name="label" val="pixel"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(500,120)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(500,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(500,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(500,180)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(500,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(510,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(520,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(540,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="vx"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(550,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="vy"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(560,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="pixel"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(690,150)" name="Tunnel">
+      <a name="label" val="_nccarry"/>
+    </comp>
+    <comp lib="2" loc="(690,210)" name="Tunnel">
+      <a name="label" val="scan"/>
+      <a name="width" val="8"/>
+    </comp>
+    <comp lib="6" loc="(150,220)" name="ROM">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 8 4
+35*0 1 4 7 1 12*0 9 f
+f d 5 11*0 c a 4 9
+e 8 10*0 e 2 0 0 8
+f 9 9*0 c 1 6 5 5
+c e 1 8*0 6 2 e 4*f
+b 6 9*0 3 7 a a a
+c f a 1 7*0 3 1 4*0
+8 f a 6*0 2 e d 1
+4*0 8 e 1 6*0 4 e 7
+1 0 0 6 d e 1 7*0
+7 c e e e f d 7
+10*0 2 7 6 3
+</a>
+      <a name="dataWidth" val="4"/>
+    </comp>
+    <comp lib="6" loc="(500,100)" name="Counter">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="label" val="Scan"/>
+    </comp>
+    <comp lib="7" loc="(150,190)" name="Button">
+      <a name="label" val="RST"/>
+    </comp>
+    <comp lib="7" loc="(500,440)" name="RGB Video">
+      <a name="color" val="Grayscale (4 bit)"/>
+      <a name="height" val="16"/>
+      <a name="width" val="16"/>
+    </comp>
+  </circuit>
+</project>

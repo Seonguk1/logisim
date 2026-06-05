@@ -1,0 +1,78 @@
+{
+  "_comment": "숫자인식 main 골격 — 서브회로 3개는 빈 껍데기(포트만, 내부는 스텁). main에 배치·배선만 검토용. 내부 로직은 이후 S3~.",
+  "name": "digit_skeleton",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "controller",
+      "io": {
+        "in": ["clk", "rst", "start"],
+        "out": ["scan", "run", "done"],
+        "widths": {"clk": 1, "rst": 1, "start": 1, "scan": 8, "run": 1, "done": 1}
+      },
+      "components": [
+        {"id": "c_run", "type": "OR", "in": ["rst", "start"], "out": "run"},
+        {"id": "c_clk", "type": "BUFFER", "in": ["clk"], "out": "_ncclk"},
+        {"id": "c_done", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "done"}},
+        {"id": "c_scan", "type": "Constant", "value": 0, "width": 8, "ports": {"Out": "scan"}}
+      ]
+    },
+    {
+      "name": "datapath",
+      "io": {
+        "in": ["clk", "rst", "run", "scan", "pixel"],
+        "out": ["score0", "score1", "score2", "score3", "score4", "score5", "score6", "score7", "score8", "score9"],
+        "widths": {
+          "clk": 1, "rst": 1, "run": 1, "scan": 8, "pixel": 8,
+          "score0": 16, "score1": 16, "score2": 16, "score3": 16, "score4": 16,
+          "score5": 16, "score6": 16, "score7": 16, "score8": 16, "score9": 16
+        }
+      },
+      "components": [
+        {"id": "d_bits", "type": "OR", "in": ["clk", "rst", "run"], "out": "_ncbits"},
+        {"id": "d_scan", "type": "BUFFER", "width": 8, "in": ["scan"], "out": "_ncscan"},
+        {"id": "d_pix", "type": "BUFFER", "width": 8, "in": ["pixel"], "out": "_ncpix"},
+        {"foreach": {"i": [0, 10]}, "template":
+          {"id": "d_sc{i}", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "score{i}"}}}
+      ]
+    },
+    {
+      "name": "argmax",
+      "io": {
+        "in": ["score0", "score1", "score2", "score3", "score4", "score5", "score6", "score7", "score8", "score9"],
+        "out": ["digit"],
+        "widths": {
+          "score0": 16, "score1": 16, "score2": 16, "score3": 16, "score4": 16,
+          "score5": 16, "score6": 16, "score7": 16, "score8": 16, "score9": 16, "digit": 4
+        }
+      },
+      "components": [
+        {"id": "a_or0", "type": "OR", "width": 16, "in": ["score0", "score1", "score2", "score3", "score4"], "out": "_nca"},
+        {"id": "a_or1", "type": "OR", "width": 16, "in": ["score5", "score6", "score7", "score8", "score9"], "out": "_ncb"},
+        {"id": "a_dig", "type": "Constant", "value": 0, "width": 4, "ports": {"Out": "digit"}}
+      ]
+    },
+    {
+      "name": "main",
+      "io": {"in": [], "out": []},
+      "components": [
+        {"id": "zero1", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "zero1"}},
+        {"id": "clk0", "type": "Clock", "ports": {"Out": "clk"}},
+        {"id": "rstbtn", "type": "Button", "label": "RST", "ports": {"Out": "rst"}},
+        {"id": "startbtn", "type": "Button", "label": "START", "ports": {"Out": "start"}},
+        {"id": "ctrl", "type": "SUBCIRCUIT", "of": "controller",
+          "ports": {"clk": "clk", "rst": "rst", "start": "start", "scan": "scan", "run": "run", "done": "done"}},
+        {"id": "imgrom", "type": "ROM", "addr_bits": 8, "data_bits": 8,
+          "ports": {"A": "scan", "D": "pixel"}},
+        {"id": "dp", "type": "SUBCIRCUIT", "of": "datapath",
+          "ports": {"clk": "clk", "rst": "rst", "run": "run", "scan": "scan", "pixel": "pixel",
+            "foreach": {"i": [0, 10]}, "template": {"score{i}": "score{i}"}}},
+        {"id": "am", "type": "SUBCIRCUIT", "of": "argmax",
+          "ports": {"digit": "digit",
+            "foreach": {"i": [0, 10]}, "template": {"score{i}": "score{i}"}}},
+        {"id": "disp", "type": "HexDigit", "ports": {"Hex": "digit", "DecPoint": "zero1"}},
+        {"id": "donel", "type": "LED", "label": "DONE", "ports": {"In": "done"}}
+      ]
+    }
+  ]
+}
