@@ -4,19 +4,46 @@
   "main": "main",
   "circuits": [
     {
+      "_comment": "IF 인출(PP1a) — PC + 명령메모리 2개(instr=ROM[pc], imm=ROM[pc+1] 동시) + 다음PC. 명령이 2워드(LI/분기/CALL)면 pc+2, 아니면 pc+1(tw_rom으로 판별). redirect_en이면 분기목표로. stall이면 PC 정지. 내장 프로그램: LI R0,5 / ADD / HALT.",
       "name": "if_stage",
-      "io": {"in": ["clk", "rst", "redirect_pc", "redirect_en"],
-             "out": ["pc", "instr"],
-             "widths": {"clk": 1, "rst": 1, "redirect_pc": 16, "redirect_en": 1,
-                        "pc": 16, "instr": 16}},
+      "io": {"in": ["clk", "rst", "stall", "redirect_pc", "redirect_en"],
+             "out": ["pc", "instr", "imm"],
+             "widths": {"clk": 1, "rst": 1, "stall": 1, "redirect_pc": 16, "redirect_en": 1,
+                        "pc": 16, "instr": 16, "imm": 16}},
       "components": [
-        {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
-        {"id": "z1", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "z1"}},
-        {"id": "z16", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "z16"}},
-        {"id": "pcc", "type": "Counter", "width": 16,
-         "ports": {"Clk": "clk", "Reset": "rst", "En": "one1", "Load": "z1",
-                   "D": "z16", "UpDown": "one1", "Q": "pc", "Carry": "_c"}},
-        {"id": "si", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "instr"}}
+        {"id": "zero1", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "zero1"}},
+        {"id": "c1", "type": "Constant", "value": 1, "width": 16, "ports": {"Out": "c1"}},
+        {"id": "c2", "type": "Constant", "value": 2, "width": 16, "ports": {"Out": "c2"}},
+        {"id": "nstall", "type": "NOT", "in": ["stall"], "out": "pc_en"},
+        {"id": "pc_reg", "type": "Register", "width": 16,
+         "ports": {"D": "next_pc", "Clk": "clk", "Reset": "rst", "En": "pc_en", "Q": "pc"}},
+
+        {"id": "irom", "type": "ROM", "label": "IMEM", "addr_bits": 16, "data_bits": 16,
+         "contents": [6144, 5, 12416, 2048], "ports": {"A": "pc", "D": "instr"}},
+        {"id": "irom2", "type": "ROM", "label": "IMEM", "addr_bits": 16, "data_bits": 16,
+         "contents": [6144, 5, 12416, 2048], "ports": {"A": "pc1", "D": "imm"}},
+
+        {"id": "addp1", "type": "Adder", "width": 16,
+         "ports": {"A": "pc", "B": "c1", "Cin": "zero1", "S": "pc1", "Cout": "_co1"}},
+        {"id": "addp2", "type": "Adder", "width": 16,
+         "ports": {"A": "pc", "B": "c2", "Cin": "zero1", "S": "pc2", "Cout": "_co2"}},
+
+        {"id": "split_i", "type": "Splitter", "width": 16,
+         "ports": {"Combined": "instr",
+                   "0": "_u0", "1": "_u1", "2": "_u2", "3": "_u3", "4": "_u4",
+                   "5": "_u5", "6": "_u6", "7": "_u7", "8": "_u8", "9": "_u9",
+                   "10": "_u10", "11": "ib11", "12": "ib12", "13": "ib13",
+                   "14": "ib14", "15": "ib15"}},
+        {"id": "comb_op", "type": "Splitter", "width": 5,
+         "ports": {"Combined": "opcode", "0": "ib11", "1": "ib12", "2": "ib13", "3": "ib14", "4": "ib15"}},
+        {"id": "tw_rom", "type": "ROM", "label": "TW", "addr_bits": 5, "data_bits": 1,
+         "contents": [0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0],
+         "ports": {"A": "opcode", "D": "two_word"}},
+
+        {"id": "seq_mux", "type": "Multiplexer", "select_bits": 1, "width": 16,
+         "ports": {"Sel": "two_word", "In0": "pc1", "In1": "pc2", "Out": "seq_pc"}},
+        {"id": "nxt_mux", "type": "Multiplexer", "select_bits": 1, "width": 16,
+         "ports": {"Sel": "redirect_en", "In0": "seq_pc", "In1": "redirect_pc", "Out": "next_pc"}}
       ]
     },
     {
@@ -99,9 +126,10 @@
         {"id": "rstbtn", "type": "Button", "layout": {"x": 1, "y": 0}, "ports": {"Out": "rst"}},
         {"id": "stall_led", "type": "LED", "layout": {"x": 5, "y": 0}, "ports": {"In": "stall_w"}},
 
+        {"id": "z1m", "type": "Constant", "value": 0, "width": 1, "layout": {"x": 2, "y": 0}, "ports": {"Out": "z1m"}},
         {"id": "IF", "type": "SUBCIRCUIT", "of": "if_stage", "layout": {"x": 0, "y": 1},
-         "ports": {"clk": "clk", "rst": "rst", "redirect_pc": "target", "redirect_en": "redir_en",
-                   "pc": "pc_IF", "instr": "instr_w"}},
+         "ports": {"clk": "clk", "rst": "rst", "stall": "z1m", "redirect_pc": "target", "redirect_en": "redir_en",
+                   "pc": "pc_IF", "instr": "instr_w", "imm": "_imm_if"}},
         {"id": "ID", "type": "SUBCIRCUIT", "of": "id_stage", "layout": {"x": 1, "y": 1},
          "ports": {"clk": "clk", "rst": "rst", "pc_in": "pc_IF", "instr": "instr_w",
                    "wb_we": "wb_we", "wb_rd": "wb_rd", "wb_val": "wb_val",
