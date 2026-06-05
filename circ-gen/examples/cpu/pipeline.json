@@ -19,9 +19,9 @@
         {"id": "pc_reg", "type": "Register", "width": 16,
          "ports": {"D": "next_pc", "Clk": "clk", "Reset": "rst", "En": "pc_en", "Q": "pc"}},
 
-        {"id": "irom", "type": "ROM", "label": "IMEM", "addr_bits": 16, "data_bits": 16,
+        {"id": "irom", "type": "ROM", "label": "IMEM0", "addr_bits": 16, "data_bits": 16,
          "contents": [6144, 5, 6656, 6, 7168, 7, 7680, 8, 2048], "ports": {"A": "pc", "D": "instr"}},
-        {"id": "irom2", "type": "ROM", "label": "IMEM", "addr_bits": 16, "data_bits": 16,
+        {"id": "irom2", "type": "ROM", "label": "IMEM1", "addr_bits": 16, "data_bits": 16,
          "contents": [6144, 5, 6656, 6, 7168, 7, 7680, 8, 2048], "ports": {"A": "pc1", "D": "imm"}},
 
         {"id": "addp1", "type": "Adder", "width": 16,
@@ -51,10 +51,10 @@
       "_comment": "ID 디코드(PP1b) — 필드추출(opcode/rd/rs) + 레지스터파일 읽기(R[rd]·R[rs], WB가 되쓰기) + 마이크로코드 디코더({opcode,zf,cf}→16비트 제어워드). regfile·ucode는 단일사이클과 동일 재사용. r0~r3는 표시용 출력. (pc·imm은 상위 파이프라인 레지스터로 우회.)",
       "name": "id_stage",
       "io": {"in": ["clk", "rst", "instr", "zf", "cf", "wb_we", "wb_rd", "wb_val"],
-             "out": ["ctrl_word", "v_rd", "v_rs", "rd", "opcode", "r0", "r1", "r2", "r3"],
+             "out": ["ctrl_word", "v_rd", "v_rs", "rd", "rs", "opcode", "r0", "r1", "r2", "r3"],
              "widths": {"clk": 1, "rst": 1, "instr": 16, "zf": 1, "cf": 1,
                         "wb_we": 1, "wb_rd": 2, "wb_val": 16,
-                        "ctrl_word": 16, "v_rd": 16, "v_rs": 16, "rd": 2, "opcode": 5,
+                        "ctrl_word": 16, "v_rd": 16, "v_rs": 16, "rd": 2, "rs": 2, "opcode": 5,
                         "r0": 16, "r1": 16, "r2": 16, "r3": 16}},
       "components": [
         {"id": "rf", "type": "SUBCIRCUIT", "of": "regfile",
@@ -154,11 +154,29 @@
       ]
     },
     {
+      "_comment": "데이터 해저드 스코어보드(PP2) — ID가 읽는 레지스터(rd·rs)가 EX/MEM/WB에 떠있는 명령의 쓰기 대상과 겹치면 stall. 각 단계: we AND (id_rd==stage_rd OR id_rs==stage_rd). 셋 OR → stall. 보수적(LI의 rd도 읽기로 취급하나 과stall은 정확성 무해).",
       "name": "hazard",
-      "io": {"in": ["clk", "rst"], "out": ["stall"],
-             "widths": {"clk": 1, "rst": 1, "stall": 1}},
+      "io": {"in": ["id_rd", "id_rs", "ex_rd", "ex_we", "mem_rd", "mem_we", "wb_rd", "wb_we"],
+             "out": ["stall"],
+             "widths": {"id_rd": 2, "id_rs": 2, "ex_rd": 2, "ex_we": 1, "mem_rd": 2,
+                        "mem_we": 1, "wb_rd": 2, "wb_we": 1, "stall": 1}},
       "components": [
-        {"id": "ss", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "stall"}}
+        {"id": "ce1", "type": "Comparator", "width": 2, "ports": {"A": "id_rd", "B": "ex_rd", "EQ": "e1", "GT": "_eg1", "LT": "_el1"}},
+        {"id": "ce2", "type": "Comparator", "width": 2, "ports": {"A": "id_rs", "B": "ex_rd", "EQ": "e2", "GT": "_eg2", "LT": "_el2"}},
+        {"id": "oe", "type": "OR", "inputs": 2, "in": ["e1", "e2"], "out": "o_e"},
+        {"id": "ae", "type": "AND", "inputs": 2, "in": ["o_e", "ex_we"], "out": "m_e"},
+
+        {"id": "cm1", "type": "Comparator", "width": 2, "ports": {"A": "id_rd", "B": "mem_rd", "EQ": "m1", "GT": "_mg1", "LT": "_ml1"}},
+        {"id": "cm2", "type": "Comparator", "width": 2, "ports": {"A": "id_rs", "B": "mem_rd", "EQ": "m2", "GT": "_mg2", "LT": "_ml2"}},
+        {"id": "om", "type": "OR", "inputs": 2, "in": ["m1", "m2"], "out": "o_m"},
+        {"id": "am", "type": "AND", "inputs": 2, "in": ["o_m", "mem_we"], "out": "m_m"},
+
+        {"id": "cw1", "type": "Comparator", "width": 2, "ports": {"A": "id_rd", "B": "wb_rd", "EQ": "w1", "GT": "_wg1", "LT": "_wl1"}},
+        {"id": "cw2", "type": "Comparator", "width": 2, "ports": {"A": "id_rs", "B": "wb_rd", "EQ": "w2", "GT": "_wg2", "LT": "_wl2"}},
+        {"id": "ow", "type": "OR", "inputs": 2, "in": ["w1", "w2"], "out": "o_w"},
+        {"id": "aw", "type": "AND", "inputs": 2, "in": ["o_w", "wb_we"], "out": "m_w"},
+
+        {"id": "or_all", "type": "OR", "inputs": 3, "in": ["m_e", "m_m", "m_w"], "out": "stall"}
       ]
     },
 
@@ -171,21 +189,32 @@
         {"id": "one1", "type": "Constant", "value": 1, "width": 1, "ports": {"Out": "one1"}},
         {"id": "z1", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "z1"}},
         {"id": "z16", "type": "Constant", "value": 0, "width": 16, "ports": {"Out": "z16"}},
+        {"id": "z4", "type": "Constant", "value": 0, "width": 4, "ports": {"Out": "z4"}},
+
+        {"id": "bs_exwe", "type": "BitSelector", "width": 16, "attrs": {"group": "1"}, "ports": {"In": "ex_ctrl", "Sel": "z4", "Out": "ex_we"}},
+        {"id": "bs_memwe", "type": "BitSelector", "width": 16, "attrs": {"group": "1"}, "ports": {"In": "mem_ctrl", "Sel": "z4", "Out": "mem_we"}},
+        {"id": "HZ", "type": "SUBCIRCUIT", "of": "hazard",
+         "ports": {"id_rd": "id_rd", "id_rs": "id_rs", "ex_rd": "ex_rd", "ex_we": "ex_we",
+                   "mem_rd": "mem_rd", "mem_we": "mem_we", "wb_rd": "wb_rd_q", "wb_we": "w_we",
+                   "stall": "stall"}},
+        {"id": "not_stall", "type": "NOT", "in": ["stall"], "out": "ns"},
+        {"id": "bubble_mux", "type": "Multiplexer", "select_bits": 1, "width": 16,
+         "ports": {"Sel": "stall", "In0": "id_ctrl", "In1": "z16", "Out": "ctrl2_d"}},
 
         {"id": "IF", "type": "SUBCIRCUIT", "of": "if_stage",
-         "ports": {"clk": "clk", "rst": "rst", "stall": "z1", "redirect_pc": "z16", "redirect_en": "z1",
+         "ports": {"clk": "clk", "rst": "rst", "stall": "stall", "redirect_pc": "z16", "redirect_en": "z1",
                    "pc": "if_pc", "instr": "if_instr", "imm": "if_imm"}},
 
-        {"id": "r_instr1", "type": "Register", "width": 16, "ports": {"D": "if_instr", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "id_instr"}},
-        {"id": "r_imm1", "type": "Register", "width": 16, "ports": {"D": "if_imm", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "id_imm"}},
+        {"id": "r_instr1", "type": "Register", "width": 16, "ports": {"D": "if_instr", "Clk": "clk", "Reset": "rst", "En": "ns", "Q": "id_instr"}},
+        {"id": "r_imm1", "type": "Register", "width": 16, "ports": {"D": "if_imm", "Clk": "clk", "Reset": "rst", "En": "ns", "Q": "id_imm"}},
 
         {"id": "ID", "type": "SUBCIRCUIT", "of": "id_stage",
          "ports": {"clk": "clk", "rst": "rst", "instr": "id_instr", "zf": "z1", "cf": "z1",
                    "wb_we": "w_we", "wb_rd": "wb_rd_q", "wb_val": "w_wdata",
-                   "ctrl_word": "id_ctrl", "v_rd": "id_vrd", "v_rs": "id_vrs", "rd": "id_rd",
+                   "ctrl_word": "id_ctrl", "v_rd": "id_vrd", "v_rs": "id_vrs", "rd": "id_rd", "rs": "id_rs",
                    "opcode": "_op", "r0": "r0", "r1": "r1", "r2": "r2", "r3": "r3"}},
 
-        {"id": "r_ctrl2", "type": "Register", "width": 16, "ports": {"D": "id_ctrl", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "ex_ctrl"}},
+        {"id": "r_ctrl2", "type": "Register", "width": 16, "ports": {"D": "ctrl2_d", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "ex_ctrl"}},
         {"id": "r_vrd2", "type": "Register", "width": 16, "ports": {"D": "id_vrd", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "ex_vrd"}},
         {"id": "r_vrs2", "type": "Register", "width": 16, "ports": {"D": "id_vrs", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "ex_vrs"}},
         {"id": "r_rd2", "type": "Register", "width": 2, "ports": {"D": "id_rd", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "ex_rd"}},
@@ -259,7 +288,9 @@
          "ports": {"ctrl_word": "ctrl_w", "alu_result": "res_w", "ram_dout": "ram_w",
                    "imm": "z16m", "v_rs": "vrs_w", "we": "wb_we", "wdata": "wb_val"}},
         {"id": "HZ", "type": "SUBCIRCUIT", "of": "hazard", "layout": {"x": 5, "y": 1},
-         "ports": {"clk": "clk", "rst": "rst", "stall": "stall_w"}},
+         "ports": {"id_rd": "z2m", "id_rs": "z2m", "ex_rd": "z2m", "ex_we": "z1m",
+                   "mem_rd": "z2m", "mem_we": "z1m", "wb_rd": "z2m", "wb_we": "z1m",
+                   "stall": "stall_w"}},
 
         {"_c": "파이프라인 LED 격자 — DotMatrix(열=단계 5, 행=줄 6). 각 단계 pc 하위3비트를 Decoder로 one-hot(6) → 묶어서 그 단계 열에 연결. 켜진 점들이 대각선=파이프라인. 프로그램 무관(pc 기준). bs/dec/cmb 로직은 우측(x=7~10).",
          "id": "z3", "type": "Constant", "value": 0, "width": 3, "layout": {"x": 10, "y": 0}, "ports": {"Out": "z3"}},

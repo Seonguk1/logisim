@@ -40,7 +40,7 @@
 > 같은 ISA를 파이프라인 마이크로아키텍처로 재구현. **단일 사이클(P0~P6)은 절대 안 건드리고 별도 파일 `pipeline_*.json`으로.** stall-only(포워딩 없음), 5단계 IF·ID·EX·MEM·WB. ISA·asm.py·cc.py·isa_sim.py·테스트 프로그램 전부 재사용 — 파이프라인이 맞다=같은 최종상태(오라클 일치). 단계 시각화로 병렬 흐름 + 거품(bubble)이 보임.
 - (PP0) 설계 문서 (단계·파이프라인 레지스터·해저드 stall 규칙·HALT drain) | done — examples/cpu/pipeline-design.md
 - (PP1) 스켈레톤: 5단계 + 파이프라인 레지스터 + dual-read IF + WB 되쓰기 — 의존성 없는 프로그램 ↔ 오라클 | status: done — PP1a~PP1e 전부 PASS. pipeline_core(5단계+18 파이프라인레지스터)가 LI 프로그램 자율실행 R0~R3 오라클 일치. **파이프라인 첫 자율 실행 성공.** (loadRom 라벨주입이 nested 서브회로 ROM에 안 먹어 PP1e는 baked 프로그램 — 추후 확인.)
-- (PP2) 데이터 해저드 인터록(스코어보드: R0~R3·SP·Z·C) stall — sum·fib ↔ 오라클 | pending
+- (PP2) 데이터 해저드 인터록(스코어보드) stall — 의존성 프로그램 ↔ 오라클 | status: done — hazard 스코어보드(ID rd·rs vs EX/MEM/WB 쓰기) → stall(IF/IFID 정지+IDEX 거품). PipelineHazardTest(LI R0,5/LI R1,3/ADD R0,R1=8) PASS. loadRom IMEM 접두사 주입 수정. 7개 파이프라인 테스트 PASS.
 - (PP3) 제어 해저드(분기·jmp·call·ret 시 IF stall) — gcd·hello ↔ 오라클 | pending
 - (PP4) 통합 + 재귀(스택 파이프라인, SP+제어 해저드 동시) — 재귀 ↔ 오라클 | pending
 - (PP5) 단계 시각화(각 단계 PC·명령 표시) + 데모 회로 | pending

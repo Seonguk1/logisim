@@ -79,22 +79,24 @@ public final class SimulateMain {
   }
 
   /**
-   * {@code label}이 지정되면 그 라벨을 가진 ROM에만 주입(예: 명령ROM "IMEM"만, 마이크로코드
-   * "UCODE"는 보존). null이면 회로의 모든 ROM에 주입.
+   * {@code labelPrefix}가 지정되면 라벨이 그 접두사로 시작하는 ROM에만 주입(예: 명령ROM
+   * "IMEM0"·"IMEM1"을 "IMEM"으로 함께, 마이크로코드 "UCODE"는 보존). null이면 모든 ROM에.
+   * (같은 라벨이 중복되면 Logisim이 제거하므로 명령 ROM 2개는 IMEM0/IMEM1로 구분.)
    */
-  public static void loadRom(LogisimFile lf, String circuitName, long[] program, String label) {
+  public static void loadRom(LogisimFile lf, String circuitName, long[] program, String labelPrefix) {
     Circuit circuit = lf.getCircuit(circuitName);
     int romCount = 0;
     for (Component comp : circuit.getNonWires()) {
       if (!(comp.getFactory() instanceof Rom)) continue;
-      if (label != null && !label.equals(comp.getAttributeSet().getValue(StdAttr.LABEL))) continue;
+      String romLabel = comp.getAttributeSet().getValue(StdAttr.LABEL);
+      if (labelPrefix != null && (romLabel == null || !romLabel.startsWith(labelPrefix))) continue;
       MemContents mem = comp.getAttributeSet().getValue(Rom.CONTENTS_ATTR);
       mem.clear();
       for (int i = 0; i < program.length; i++) mem.set(i, program[i]);
       romCount++;
     }
     if (romCount == 0) throw new RuntimeException("ROM 없음: 회로 " + circuitName
-        + (label != null ? " (라벨 " + label + ")" : ""));
+        + (labelPrefix != null ? " (라벨 " + labelPrefix + ")" : ""));
   }
 
   /**
