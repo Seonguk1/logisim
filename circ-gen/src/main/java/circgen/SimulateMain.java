@@ -75,16 +75,26 @@ public final class SimulateMain {
    * 프로그램을 가지므로 회로의 ROM 전부에 동일하게 채운다. {@link #newState} 전에 호출.
    */
   public static void loadRom(LogisimFile lf, String circuitName, long[] program) {
+    loadRom(lf, circuitName, program, null);
+  }
+
+  /**
+   * {@code label}이 지정되면 그 라벨을 가진 ROM에만 주입(예: 명령ROM "IMEM"만, 마이크로코드
+   * "UCODE"는 보존). null이면 회로의 모든 ROM에 주입.
+   */
+  public static void loadRom(LogisimFile lf, String circuitName, long[] program, String label) {
     Circuit circuit = lf.getCircuit(circuitName);
     int romCount = 0;
     for (Component comp : circuit.getNonWires()) {
       if (!(comp.getFactory() instanceof Rom)) continue;
+      if (label != null && !label.equals(comp.getAttributeSet().getValue(StdAttr.LABEL))) continue;
       MemContents mem = comp.getAttributeSet().getValue(Rom.CONTENTS_ATTR);
       mem.clear();
       for (int i = 0; i < program.length; i++) mem.set(i, program[i]);
       romCount++;
     }
-    if (romCount == 0) throw new RuntimeException("ROM 없음: 회로 " + circuitName);
+    if (romCount == 0) throw new RuntimeException("ROM 없음: 회로 " + circuitName
+        + (label != null ? " (라벨 " + label + ")" : ""));
   }
 
   /**

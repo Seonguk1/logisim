@@ -21,19 +21,19 @@ public final class IfStageTest {
   public static int run(String[] args) throws Exception {
     CircuitState s = setup();
     reset(s);
-    // pc=0: LI(2워드) → instr=6144, imm=ROM[1]=5
+    // pc=0: LI R0(2워드) → instr=6144, imm=ROM[1]=5
     eq("pc0", 0, pc(s));
     eq("instr0", 6144, rd(s, "instr"));
     eq("imm0", 5, rd(s, "imm"));
-    // 2워드라 다음 pc=2
+    // 2워드라 다음 pc=2: LI R1 → instr=6656, imm=ROM[3]=6
     tick(s);
     eq("pc2", 2, pc(s));
-    eq("instr2", 12416, rd(s, "instr"));   // ADD
-    eq("imm2", 2048, rd(s, "imm"));         // ROM[3]
-    // 1워드라 다음 pc=3
+    eq("instr2", 6656, rd(s, "instr"));
+    eq("imm2", 6, rd(s, "imm"));
+    // 또 2워드라 다음 pc=4: LI R2 → instr=7168
     tick(s);
-    eq("pc3", 3, pc(s));
-    eq("instr3", 2048, rd(s, "instr"));     // HALT
+    eq("pc4", 4, pc(s));
+    eq("instr4", 7168, rd(s, "instr"));
 
     System.out.println("PASS - if_stage (인출: instr/imm 동시읽기 + 1/2워드 다음PC)");
     return 0;
