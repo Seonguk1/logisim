@@ -196,7 +196,7 @@
         {"id": "HZ", "type": "SUBCIRCUIT", "of": "hazard",
          "ports": {"id_rd": "id_rd", "id_rs": "id_rs", "ex_rd": "ex_rd", "ex_we": "ex_we",
                    "mem_rd": "mem_rd", "mem_we": "mem_we", "wb_rd": "wb_rd_q", "wb_we": "w_we",
-                   "stall": "stall"}},
+                   "stall": "dhz"}},
         {"id": "not_stall", "type": "NOT", "in": ["stall"], "out": "ns"},
         {"id": "bubble_mux", "type": "Multiplexer", "select_bits": 1, "width": 16,
          "ports": {"Sel": "stall", "In0": "id_ctrl", "In1": "z16", "Out": "ctrl2_d"}},
@@ -214,10 +214,10 @@
         {"id": "r_imm1", "type": "Register", "width": 16, "ports": {"D": "if_imm", "Clk": "clk", "Reset": "rst", "En": "ns", "Q": "id_imm"}},
 
         {"id": "ID", "type": "SUBCIRCUIT", "of": "id_stage",
-         "ports": {"clk": "clk", "rst": "rst", "instr": "id_instr", "zf": "z1", "cf": "z1",
+         "ports": {"clk": "clk", "rst": "rst", "instr": "id_instr", "zf": "zf_reg", "cf": "cf_reg",
                    "wb_we": "w_we", "wb_rd": "wb_rd_q", "wb_val": "w_wdata",
                    "ctrl_word": "id_ctrl", "v_rd": "id_vrd", "v_rs": "id_vrs", "rd": "id_rd", "rs": "id_rs",
-                   "opcode": "_op", "r0": "r0", "r1": "r1", "r2": "r2", "r3": "r3"}},
+                   "opcode": "id_op", "r0": "r0", "r1": "r1", "r2": "r2", "r3": "r3"}},
 
         {"id": "r_ctrl2", "type": "Register", "width": 16, "ports": {"D": "ctrl2_d", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "ex_ctrl"}},
         {"id": "r_vrd2", "type": "Register", "width": 16, "ports": {"D": "id_vrd", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "ex_vrd"}},
@@ -227,13 +227,15 @@
 
         {"id": "EX", "type": "SUBCIRCUIT", "of": "ex_stage",
          "ports": {"ctrl_word": "ex_ctrl", "v_rd": "ex_vrd", "v_rs": "ex_vrs",
-                   "alu_result": "ex_alu", "alu_z": "_ez", "alu_c": "_ec"}},
+                   "alu_result": "ex_alu", "alu_z": "ex_alu_z", "alu_c": "ex_alu_c"}},
 
         {"id": "r_alu3", "type": "Register", "width": 16, "ports": {"D": "ex_alu", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "mem_alu"}},
         {"id": "r_ctrl3", "type": "Register", "width": 16, "ports": {"D": "ex_ctrl", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "mem_ctrl"}},
         {"id": "r_rd3", "type": "Register", "width": 2, "ports": {"D": "ex_rd", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "mem_rd"}},
         {"id": "r_imm3", "type": "Register", "width": 16, "ports": {"D": "ex_imm", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "mem_imm"}},
         {"id": "r_vrs3", "type": "Register", "width": 16, "ports": {"D": "ex_vrs", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "mem_vrs"}},
+        {"id": "r_z3", "type": "Register", "width": 1, "ports": {"D": "ex_alu_z", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "mem_z"}},
+        {"id": "r_c3", "type": "Register", "width": 1, "ports": {"D": "ex_alu_c", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "mem_c"}},
 
         {"id": "MEM", "type": "SUBCIRCUIT", "of": "mem_stage",
          "ports": {"clk": "clk", "ctrl_word": "mem_ctrl", "addr": "mem_alu", "store_data": "mem_vrs",
@@ -245,10 +247,28 @@
         {"id": "r_rd4", "type": "Register", "width": 2, "ports": {"D": "mem_rd", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "wb_rd_q"}},
         {"id": "r_imm4", "type": "Register", "width": 16, "ports": {"D": "mem_imm", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "wb_imm"}},
         {"id": "r_vrs4", "type": "Register", "width": 16, "ports": {"D": "mem_vrs", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "wb_vrs"}},
+        {"id": "r_z4", "type": "Register", "width": 1, "ports": {"D": "mem_z", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "wb_z"}},
+        {"id": "r_c4", "type": "Register", "width": 1, "ports": {"D": "mem_c", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "wb_c"}},
 
         {"id": "WB", "type": "SUBCIRCUIT", "of": "wb_stage",
          "ports": {"ctrl_word": "wb_ctrl", "alu_result": "wb_alu", "ram_dout": "wb_ram",
-                   "imm": "wb_imm", "v_rs": "wb_vrs", "we": "w_we", "wdata": "w_wdata"}}
+                   "imm": "wb_imm", "v_rs": "wb_vrs", "we": "w_we", "wdata": "w_wdata"}},
+
+        {"_c": "플래그(Z,C) 레지스터 — WB가 flag_we(ctrl 비트6)일 때 ALU 플래그 기록, 디코더가 읽음(조건분기).",
+         "id": "c6", "type": "Constant", "value": 6, "width": 4, "ports": {"Out": "c6"}},
+        {"id": "bs_wbfw", "type": "BitSelector", "width": 16, "attrs": {"group": "1"}, "ports": {"In": "wb_ctrl", "Sel": "c6", "Out": "wb_fw"}},
+        {"id": "zreg", "type": "Register", "width": 1, "ports": {"D": "wb_z", "Clk": "clk", "Reset": "rst", "En": "wb_fw", "Q": "zf_reg"}},
+        {"id": "creg", "type": "Register", "width": 1, "ports": {"D": "wb_c", "Clk": "clk", "Reset": "rst", "En": "wb_fw", "Q": "cf_reg"}},
+
+        {"_c": "플래그 해저드 — 조건분기(reads_flags)인데 EX/MEM/WB에 flag_we 떠있으면 stall.",
+         "id": "bs_exfw", "type": "BitSelector", "width": 16, "attrs": {"group": "1"}, "ports": {"In": "ex_ctrl", "Sel": "c6", "Out": "ex_fw"}},
+        {"id": "bs_memfw", "type": "BitSelector", "width": 16, "attrs": {"group": "1"}, "ports": {"In": "mem_ctrl", "Sel": "c6", "Out": "mem_fw"}},
+        {"id": "rf_rom", "type": "ROM", "label": "READSFLAGS", "addr_bits": 5, "data_bits": 1,
+         "contents": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0],
+         "ports": {"A": "id_op", "D": "reads_flags"}},
+        {"id": "or_fw", "type": "OR", "inputs": 3, "in": ["ex_fw", "mem_fw", "wb_fw"], "out": "any_fw"},
+        {"id": "and_fhz", "type": "AND", "inputs": 2, "in": ["reads_flags", "any_fw"], "out": "flag_stall"},
+        {"id": "or_stall", "type": "OR", "inputs": 2, "in": ["dhz", "flag_stall"], "out": "stall"}
       ]
     },
 

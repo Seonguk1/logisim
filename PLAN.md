@@ -41,6 +41,6 @@
 - (PP0) 설계 문서 (단계·파이프라인 레지스터·해저드 stall 규칙·HALT drain) | done — examples/cpu/pipeline-design.md
 - (PP1) 스켈레톤: 5단계 + 파이프라인 레지스터 + dual-read IF + WB 되쓰기 — 의존성 없는 프로그램 ↔ 오라클 | status: done — PP1a~PP1e 전부 PASS. pipeline_core(5단계+18 파이프라인레지스터)가 LI 프로그램 자율실행 R0~R3 오라클 일치. **파이프라인 첫 자율 실행 성공.** (loadRom 라벨주입이 nested 서브회로 ROM에 안 먹어 PP1e는 baked 프로그램 — 추후 확인.)
 - (PP2) 데이터 해저드 인터록(스코어보드) stall — 의존성 프로그램 ↔ 오라클 | status: done — hazard 스코어보드(ID rd·rs vs EX/MEM/WB 쓰기) → stall(IF/IFID 정지+IDEX 거품). PipelineHazardTest(LI R0,5/LI R1,3/ADD R0,R1=8) PASS. loadRom IMEM 접두사 주입 수정. 7개 파이프라인 테스트 PASS.
-- (PP3) 제어 해저드(분기 redirect+flush) — JMP/조건분기 ↔ 오라클 | status: blocked — JMP done: id_ctrl pc_src 상위비트=redirect → IF로 target=imm + IF/ID flush(NOP). PipelineBranchTest(JMP가 LI 건너뜀) PASS, 8/8. 다음 PP3b 조건분기(플래그 레지스터+플래그 해저드). 사용자 "계속" 대기.
+- (PP3) 제어 해저드(분기 redirect+flush) — JMP/조건분기 ↔ 오라클 | status: done — JMP redirect+flush + 조건분기(플래그 레지스터 WB쓰기·디코더읽기, alu_z/c 스레딩, 플래그 해저드 stall). PipelineBranchTest·PipelineCondBranchTest PASS, 9/9. 루프·조건 실행 가능.
 - (PP4) 통합 + 재귀(스택 파이프라인, SP+제어 해저드 동시) — 재귀 ↔ 오라클 | pending
 - (PP5) 단계 시각화(각 단계 PC·명령 표시) + 데모 회로 | pending
