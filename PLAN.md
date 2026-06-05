@@ -39,7 +39,7 @@
 ## D. 파이프라인 CPU — 스트레치 (최종 목표)
 > 같은 ISA를 파이프라인 마이크로아키텍처로 재구현. **단일 사이클(P0~P6)은 절대 안 건드리고 별도 파일 `pipeline_*.json`으로.** stall-only(포워딩 없음), 5단계 IF·ID·EX·MEM·WB. ISA·asm.py·cc.py·isa_sim.py·테스트 프로그램 전부 재사용 — 파이프라인이 맞다=같은 최종상태(오라클 일치). 단계 시각화로 병렬 흐름 + 거품(bubble)이 보임.
 - (PP0) 설계 문서 (단계·파이프라인 레지스터·해저드 stall 규칙·HALT drain) | done — examples/cpu/pipeline-design.md
-- (PP1) 스켈레톤: 5단계 + 파이프라인 레지스터 + dual-read IF(두 워드=PC+2, stall 불필요), 해저드 무시 — 의존성 없는 프로그램 ↔ 오라클 | status: in_progress — PP1a if_stage done. 지금 PP1b id_stage(필드추출+레지스터파일+마이크로코드 디코더) 작업 중.
+- (PP1) 스켈레톤: 5단계 + 파이프라인 레지스터 + dual-read IF(두 워드=PC+2, stall 불필요), 해저드 무시 — 의존성 없는 프로그램 ↔ 오라클 | status: blocked — PP1a if_stage·PP1b id_stage done(테스트 PASS). 다음 PP1c ex_stage(ID/EX레지스터+ALU). 사용자 "계속" 대기. (main viz는 PP1e 통합 때 재정비.)
 - (PP2) 데이터 해저드 인터록(스코어보드: R0~R3·SP·Z·C) stall — sum·fib ↔ 오라클 | pending
 - (PP3) 제어 해저드(분기·jmp·call·ret 시 IF stall) — gcd·hello ↔ 오라클 | pending
 - (PP4) 통합 + 재귀(스택 파이프라인, SP+제어 해저드 동시) — 재귀 ↔ 오라클 | pending
