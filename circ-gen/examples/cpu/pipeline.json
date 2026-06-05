@@ -200,12 +200,17 @@
         {"id": "not_stall", "type": "NOT", "in": ["stall"], "out": "ns"},
         {"id": "bubble_mux", "type": "Multiplexer", "select_bits": 1, "width": 16,
          "ports": {"Sel": "stall", "In0": "id_ctrl", "In1": "z16", "Out": "ctrl2_d"}},
+        {"id": "c8", "type": "Constant", "value": 8, "width": 4, "ports": {"Out": "c8"}},
+        {"id": "bs_redir", "type": "BitSelector", "width": 16, "attrs": {"group": "1"},
+         "ports": {"In": "id_ctrl", "Sel": "c8", "Out": "redir_en"}},
+        {"id": "flush_mux", "type": "Multiplexer", "select_bits": 1, "width": 16,
+         "ports": {"Sel": "redir_en", "In0": "if_instr", "In1": "z16", "Out": "instr1_d"}},
 
         {"id": "IF", "type": "SUBCIRCUIT", "of": "if_stage",
-         "ports": {"clk": "clk", "rst": "rst", "stall": "stall", "redirect_pc": "z16", "redirect_en": "z1",
+         "ports": {"clk": "clk", "rst": "rst", "stall": "stall", "redirect_pc": "id_imm", "redirect_en": "redir_en",
                    "pc": "if_pc", "instr": "if_instr", "imm": "if_imm"}},
 
-        {"id": "r_instr1", "type": "Register", "width": 16, "ports": {"D": "if_instr", "Clk": "clk", "Reset": "rst", "En": "ns", "Q": "id_instr"}},
+        {"id": "r_instr1", "type": "Register", "width": 16, "ports": {"D": "instr1_d", "Clk": "clk", "Reset": "rst", "En": "ns", "Q": "id_instr"}},
         {"id": "r_imm1", "type": "Register", "width": 16, "ports": {"D": "if_imm", "Clk": "clk", "Reset": "rst", "En": "ns", "Q": "id_imm"}},
 
         {"id": "ID", "type": "SUBCIRCUIT", "of": "id_stage",
