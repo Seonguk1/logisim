@@ -43,4 +43,4 @@
 - (PP2) 데이터 해저드 인터록(스코어보드) stall — 의존성 프로그램 ↔ 오라클 | status: done — hazard 스코어보드(ID rd·rs vs EX/MEM/WB 쓰기) → stall(IF/IFID 정지+IDEX 거품). PipelineHazardTest(LI R0,5/LI R1,3/ADD R0,R1=8) PASS. loadRom IMEM 접두사 주입 수정. 7개 파이프라인 테스트 PASS.
 - (PP3) 제어 해저드(분기 redirect+flush) — JMP/조건분기 ↔ 오라클 | status: done — JMP redirect+flush + 조건분기(플래그 레지스터 WB쓰기·디코더읽기, alu_z/c 스레딩, 플래그 해저드 stall). PipelineBranchTest·PipelineCondBranchTest PASS, 9/9. 루프·조건 실행 가능.
 - (PP4) 진짜 프로그램 검증 + 스택 — 루프(gcd)·재귀 ↔ 오라클 | status: blocked — PP4a done: gcd(while+if+sub) 파이프라인 실행 R0=R1=12 오라클 일치. PipelineGcdTest PASS, 10/10. **진짜 루프 프로그램이 파이프라인에서 돈다.** PP4b 스택/call/ret/재귀는 큰 작업(SP+RET 메모리 리다이렉트) — PP5 시각화와 우선순위 비교 필요.
-- (PP5) 단계 시각화(각 단계 PC·명령 표시) + 데모 회로 | pending
+- (PP5) 단계 시각화(각 단계 PC·명령 표시) + 데모 회로 | status: done — PP5a: pipeline_core가 단계별 pc(if_pc..wb_pc)+stall 노출(pc 4단 스레딩). PP5b: main을 진짜 pipeline_core 인스턴스로 교체(가짜 5단계+pc체인 제거) → Clock+Button 구동, pc→DotMatrix격자, r0..r3→핀, stall→LED. PipelineVizTest: 단계별 pc가 엄격감소 대각선(12>11>10>9>8)+r0..r3=5,6,7,8 실행 일치 PASS, 11/11 회귀 OK. pipeline.circ 재생성. 데모 baked=LI 4개(대각선+2~4틱 stall 거품). [옵션] gcd를 baking하면 분기 flush+데이터 stall까지 보임.
