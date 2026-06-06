@@ -48,5 +48,5 @@
 - 폰 원본(수천 픽셀)은 회로 밖 Python이 16×16 정규화(흑백·이진화·크롭·중심정렬·`clear_border`). S0서 실사 검증.
 - circ-gen 레포 공유(`../circ-gen`), 그대로 사용(수정 0). 새 부품 0개 유지.
 - 두 자리(분할)·라이브 카메라입력은 스코프 제외.
-- 이전 스테레오 산출물(`feasibility_spike.py`·`stereo_data.py`·`spike_out/`·`data/stereo.npz`)은 주제전환으로 데드 — 정리 시 제거(지금은 보존, 언급만).
+- 이전 스테레오 산출물(`feasibility_spike.py`·`stereo_data.py`·`spike_out/`·`data/`) + 탐색 잡파일(PNG/JPG)은 주제전환으로 데드 → **제거 완료**(제출 레포 정리).
 - 브랜치명 `design/s1-docs`는 스테레오 시절 잔재 — 신경 쓰면 새 브랜치로(사용자 결정).
