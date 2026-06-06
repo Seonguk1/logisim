@@ -31,7 +31,7 @@
   - (P6g) cpu_demo.json(Clock+버튼+TTY)+BuildDemo+hello.circ+DEMO.md 시연가이드 | done
   - (P6fix) HALT 정지 버그 — HALT 후 PC가 안 멈춰 재실행(출력 반복). halted 래치+PC freeze | done — CpuHaltTest PASS, 14개 전체 회귀 OK
 - (P6later) MMIO 입력(키보드)·숫자출력(print_int)·실행 시각화 | pending [보너스]
-- (P7) README 쇼피스 + cpu/ 문서 | status: in_progress — 방향 확정: (A) 도구 중심(CPU·CV는 "이 도구로 만든 작품" 갤러리). 루트 README에 "16비트 CPU를 회로로" 쇼피스 섹션 추가(CV 섹션과 나란히, 풀툴체인·단일→파이프라인·해저드·시각화·오라클검증). 남음: 파이프라인 흐름 GIF(사용자 캡처), (선택) cpu/README 심화 문서.
+- (P7) README 쇼피스 + cpu/ 문서 | status: blocked — 루트 README "16비트 CPU를 회로로" 쇼피스 섹션 완료(도구 중심 A, CV와 나란히, 풀툴체인·단일→파이프라인·해저드·시각화·오라클검증, 커밋 4e7c398). 막힘 사유: 남은 두 가지가 사용자 입력 대기 — ① 파이프라인 흐름 GIF는 사용자가 Logisim에서 캡처해야 함(플레이스홀더 박아둠), ② cpu/README 심화 문서는 진행 여부 사용자 결정 대기.
 
 ## C. Verilog 백엔드 — 스트레치
 - (C1) Netlist→`.v` emitter + Main 확장자 분기 + ALU 동치성 테스트(Logisim 시뮬 ↔ Verilog 시뮬) | pending [iverilog/verilator 설치 필요]
