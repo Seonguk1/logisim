@@ -1,0 +1,4 @@
+# 큰 캐시·생성 부산물 (커밋 안 함)
+_spike/
+__pycache__/
+.ruff_cache/
