@@ -19,13 +19,14 @@ HERE = os.path.dirname(__file__)
 def run():
     demo = "--demo" in sys.argv
     en = "run" if demo else "one1"  # 데모=원샷 스캔 래치로 게이팅, 기본=항상
+    rstnet = "clrsig" if demo else "rst"  # 데모=RST/START 둘 다 클리어, 기본=rst 핀
     # 1. 학습 가중치/바이어스
     data = json.load(open(os.path.join(HERE, "digit_data.json")))
     W, B = data["weights"], data["bias"]
     # 2. 공유(스캔+이미지ROM) + 클래스별 스코어러 + argmax + (데모면 입력/제어/표시)
-    comps = shared(en, demo)
+    comps = shared(en, demo, rstnet)
     for c in range(K):
-        comps += scorer(c, W[c], B[c], en)
+        comps += scorer(c, W[c], B[c], en, rstnet)
     comps += argmax()
     if demo:
         comps += demo_io()
@@ -36,9 +37,9 @@ def run():
     print(f"wrote {path}  (N={N}, K={K}, {len(comps)} comps{', demo' if demo else ''})")
 
 
-def shared(en, demo):
+def shared(en, demo, rstnet):
     """zero/one 상수 + scan 카운터(0..255) + 이미지 ROM 'IMG'(주소=scan, 픽셀 x)."""
-    counter = {"Clk": "clk", "Reset": "rst", "En": en, "UpDown": "one1", "Q": "scan"}
+    counter = {"Clk": "clk", "Reset": rstnet, "En": en, "UpDown": "one1", "Q": "scan"}
     if demo:
         counter["Carry"] = "carry"  # 한 바퀴(256) 돌면 래치 reset → 동결
     return [
@@ -63,7 +64,7 @@ def shared(en, demo):
     ]
 
 
-def scorer(c, w, b, en):
+def scorer(c, w, b, en, rstnet):
     """클래스 c: ROM(가중치) → 부호확장 → x로 게이팅 → 누산 → +bias = score{c}."""
     return [
         {
@@ -113,7 +114,7 @@ def scorer(c, w, b, en):
                 "D": f"accsum{c}",
                 "Clk": "clk",
                 "En": en,
-                "Reset": "rst",
+                "Reset": rstnet,
                 "Q": f"accq{c}",
             },
         },
@@ -161,15 +162,114 @@ def demo_io():
         {"id": "clk0", "type": "Clock", "ports": {"Out": "clk"}},
         {"id": "rstbtn", "type": "Button", "label": "RST", "ports": {"Out": "rst"}},
         {
+            "id": "startbtn",
+            "type": "Button",
+            "label": "START",
+            "ports": {"Out": "start"},
+        },
+        {"id": "clrsig", "type": "OR", "in": ["rst", "start"], "out": "clrsig"},
+        {"id": "rstop", "type": "OR", "in": ["carry", "rst"], "out": "rstop"},
+        {
             "id": "runff",
             "type": "SRFlipFlop",
-            "ports": {"S": "rst", "R": "carry", "Clk": "clk", "Q": "run", "Qn": "done"},
+            "ports": {
+                "S": "start",
+                "R": "rstop",
+                "Clk": "clk",
+                "Q": "run",
+                "Qn": "_runn",
+            },
         },
-        {"id": "donel", "type": "LED", "label": "DONE", "ports": {"In": "done"}},
+        {
+            "id": "doneff",
+            "type": "SRFlipFlop",
+            "ports": {
+                "S": "carry",
+                "R": "clrsig",
+                "Clk": "clk",
+                "Q": "donesig",
+                "Qn": "_dn",
+            },
+        },
+        {"id": "donel", "type": "LED", "label": "DONE", "ports": {"In": "donesig"}},
+        {"id": "inkand", "type": "AND", "in": ["x", "run"], "out": "inkpix"},
+        {
+            "id": "seenff",
+            "type": "SRFlipFlop",
+            "ports": {
+                "S": "inkpix",
+                "R": "clrsig",
+                "Clk": "clk",
+                "Q": "seenink",
+                "Qn": "_si",
+            },
+        },
+        const("zero7", 0, 7),
+        {
+            "id": "segrom",
+            "type": "ROM",
+            "addr_bits": 4,
+            "data_bits": 7,
+            "contents": [
+                0x3F,
+                0x06,
+                0x5B,
+                0x4F,
+                0x66,
+                0x6D,
+                0x7D,
+                0x07,
+                0x7F,
+                0x6F,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ],
+            "ports": {"A": "digit", "D": "decoded"},
+        },
+        {
+            "id": "segmux",
+            "type": "Multiplexer",
+            "select_bits": 1,
+            "width": 7,
+            "ports": {
+                "Sel": "seenink",
+                "In0": "zero7",
+                "In1": "decoded",
+                "Out": "seg7",
+            },
+        },
+        {
+            "id": "segsplit",
+            "type": "Splitter",
+            "width": 7,
+            "ports": {
+                "Combined": "seg7",
+                "0": "segA",
+                "1": "segB",
+                "2": "segC",
+                "3": "segD",
+                "4": "segE",
+                "5": "segF",
+                "6": "segG",
+            },
+        },
         {
             "id": "disp",
-            "type": "HexDigit",
-            "ports": {"Hex": "digit", "DecPoint": "zero1"},
+            "type": "SevenSegment",
+            "ports": {
+                "A": "segA",
+                "B": "segB",
+                "C": "segC",
+                "D": "segD",
+                "E": "segE",
+                "F": "segF",
+                "G": "segG",
+                "DP": "zero1",
+            },
         },
         {
             "id": "split8",
@@ -213,7 +313,7 @@ def demo_io():
             "rows": 16,
             "attrs": {"color": "Grayscale (4 bit)"},
             "ports": {
-                "RST": "rst",
+                "RST": "clrsig",
                 "CLK": "clk",
                 "WE": "one1",
                 "X": "vx",

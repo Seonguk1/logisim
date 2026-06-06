@@ -44,7 +44,7 @@
           "label": "Scan",
           "ports": {
             "Clk": "clk",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "En": "run",
             "UpDown": "one1",
             "Q": "scan",
@@ -376,7 +376,7 @@
             "D": "accsum0",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq0"
           }
         },
@@ -715,7 +715,7 @@
             "D": "accsum1",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq1"
           }
         },
@@ -1054,7 +1054,7 @@
             "D": "accsum2",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq2"
           }
         },
@@ -1393,7 +1393,7 @@
             "D": "accsum3",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq3"
           }
         },
@@ -1732,7 +1732,7 @@
             "D": "accsum4",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq4"
           }
         },
@@ -2071,7 +2071,7 @@
             "D": "accsum5",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq5"
           }
         },
@@ -2410,7 +2410,7 @@
             "D": "accsum6",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq6"
           }
         },
@@ -2749,7 +2749,7 @@
             "D": "accsum7",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq7"
           }
         },
@@ -3088,7 +3088,7 @@
             "D": "accsum8",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq8"
           }
         },
@@ -3427,7 +3427,7 @@
             "D": "accsum9",
             "Clk": "clk",
             "En": "run",
-            "Reset": "rst",
+            "Reset": "clrsig",
             "Q": "accq9"
           }
         },
@@ -3888,14 +3888,51 @@
           }
         },
         {
+          "id": "startbtn",
+          "type": "Button",
+          "label": "START",
+          "ports": {
+            "Out": "start"
+          }
+        },
+        {
+          "id": "clrsig",
+          "type": "OR",
+          "in": [
+            "rst",
+            "start"
+          ],
+          "out": "clrsig"
+        },
+        {
+          "id": "rstop",
+          "type": "OR",
+          "in": [
+            "carry",
+            "rst"
+          ],
+          "out": "rstop"
+        },
+        {
           "id": "runff",
           "type": "SRFlipFlop",
           "ports": {
-            "S": "rst",
-            "R": "carry",
+            "S": "start",
+            "R": "rstop",
             "Clk": "clk",
             "Q": "run",
-            "Qn": "done"
+            "Qn": "_runn"
+          }
+        },
+        {
+          "id": "doneff",
+          "type": "SRFlipFlop",
+          "ports": {
+            "S": "carry",
+            "R": "clrsig",
+            "Clk": "clk",
+            "Q": "donesig",
+            "Qn": "_dn"
           }
         },
         {
@@ -3903,15 +3940,105 @@
           "type": "LED",
           "label": "DONE",
           "ports": {
-            "In": "done"
+            "In": "donesig"
+          }
+        },
+        {
+          "id": "inkand",
+          "type": "AND",
+          "in": [
+            "x",
+            "run"
+          ],
+          "out": "inkpix"
+        },
+        {
+          "id": "seenff",
+          "type": "SRFlipFlop",
+          "ports": {
+            "S": "inkpix",
+            "R": "clrsig",
+            "Clk": "clk",
+            "Q": "seenink",
+            "Qn": "_si"
+          }
+        },
+        {
+          "id": "zero7",
+          "type": "Constant",
+          "value": 0,
+          "width": 7,
+          "ports": {
+            "Out": "zero7"
+          }
+        },
+        {
+          "id": "segrom",
+          "type": "ROM",
+          "addr_bits": 4,
+          "data_bits": 7,
+          "contents": [
+            63,
+            6,
+            91,
+            79,
+            102,
+            109,
+            125,
+            7,
+            127,
+            111,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ports": {
+            "A": "digit",
+            "D": "decoded"
+          }
+        },
+        {
+          "id": "segmux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 7,
+          "ports": {
+            "Sel": "seenink",
+            "In0": "zero7",
+            "In1": "decoded",
+            "Out": "seg7"
+          }
+        },
+        {
+          "id": "segsplit",
+          "type": "Splitter",
+          "width": 7,
+          "ports": {
+            "Combined": "seg7",
+            "0": "segA",
+            "1": "segB",
+            "2": "segC",
+            "3": "segD",
+            "4": "segE",
+            "5": "segF",
+            "6": "segG"
           }
         },
         {
           "id": "disp",
-          "type": "HexDigit",
+          "type": "SevenSegment",
           "ports": {
-            "Hex": "digit",
-            "DecPoint": "zero1"
+            "A": "segA",
+            "B": "segB",
+            "C": "segC",
+            "D": "segD",
+            "E": "segE",
+            "F": "segF",
+            "G": "segG",
+            "DP": "zero1"
           }
         },
         {
@@ -3975,7 +4102,7 @@
             "color": "Grayscale (4 bit)"
           },
           "ports": {
-            "RST": "rst",
+            "RST": "clrsig",
             "CLK": "clk",
             "WE": "one1",
             "X": "vx",
