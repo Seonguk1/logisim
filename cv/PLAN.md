@@ -37,7 +37,7 @@
 - (S2) 입출력 백본 + 굽기 경로 확정: 이미지 ROM→스캔→Video 표시(처리 0). **ROM 런타임 Load 실측, 안 되면 circ-gen `.circ` 재생성 폴백 확정** + 해상도/속도(틱→초) 실측 | status: done — 사용자 GUI 실측 통과: ROM→16×16 Video 표시 OK, **Load Image(.mem v2.0 raw)로 3/7/0 교체 표시 OK(=굽기 확정)**, 속도 쓸만. 이미지ROM은 top-level(Load 쉬움). 산출물 s2_video.json/.circ·img_3/7/0.mem + 골격 digit_skeleton. (인식-스케일 속도=수천틱은 datapath 생기면 재측정)
 - (S3) 인식 코어(한 장): 스캔하며 가중치 MAC → 클래스 점수 → argmax = 숫자. 헤드리스 테스트(표본 == numpy 예측, 비트일치) | status: done — digit_core(이미지ROM"IMG"+10 scorer+10 argmax, 곱셈기0, 111부품) 생성. **헤드리스 DigitTest PASS — 30케이스 전부 score0~9·digit == numpy oracle 비트일치.** 산출물 gen_digit.py·DigitTest.java·digit_core.json/.circ. 인식 256틱 확정.
 - (S4) 테스트셋 검증: 표본 N장 회로 통과 → 정확도 == numpy 망 일치 | pending [실패 테스트 먼저]
-- (S5) GUI 데모(`--demo`): 사진 ROM 적재 → RST → RUN, 누산기 차오르고 → DONE + HexDigit 결과. 다른 사진 반복. 시각 검증(사용자) | pending
+- (S5) GUI 데모(`--demo`): 사진 ROM 적재 → RST → RUN, 누산기 차오르고 → DONE + HexDigit 결과. 다른 사진 반복. 시각 검증(사용자) | status: done — **GUI 실측 통과**: Load(IMG)→RST→원샷 256클럭 동결→HexDigit 숫자 정확(3·0·7 확인), 동결 OK. 산출물 digit_demo.json/.circ(123부품) + img_{0,2,3,5,7}_bin.mem. 코어 회귀 PASS 유지. (compute는 헤드리스 == numpy 정확검증)
 - (S6) 사용자 사진 폴리시: 0~9 실사 전처리 검증 + 촬영 가이드 + 데모 사진 큐레이션 + **사진→.mem 변환툴**(해상도독립 두께정규화, solid mask, S1서 이관) | pending
 - (S7) 문서: 설계문서 + examples README + 루트 README "컴퓨터비전을 회로로(숫자인식)" 섹션 | pending
 
