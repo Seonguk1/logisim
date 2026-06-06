@@ -16,11 +16,11 @@ public final class PipelineGlyphTest {
   private static final String JSON_PATH = "examples/cpu/pipeline.json";
   private static final String CIRCUIT = "op_glyph";
 
-  /** {opcode, row0 기대, row6 기대} — gen_font.py FONTR0/FONTR6에서. NOP·LI·ADD. */
+  /** {opcode, col0 기대, col4 기대} — gen_font.py 열테이블에서. NOP·LI·ADD. col0=글자0 맨왼쪽 열. */
   private static final int[][] CASES = {
-    {0, 15825, 1489},   // NOP
-    {3, 993, 1023},     // "LI " — L+I 풀행
-    {6, 15854, 15857},  // ADD
+    {0, 63, 63},   // NOP — N 좌측 풀열(6비트)
+    {3, 63, 32},   // LI  — L 좌측 풀열, L 5번째 열은 바닥만(32)
+    {6, 62, 62},   // ADD — A 양끝 기둥
   };
 
   private PipelineGlyphTest() {}
@@ -32,8 +32,8 @@ public final class PipelineGlyphTest {
     for (int[] c : CASES) {
       SimulateMain.setPin(s, "opcode", c[0]);
       SimulateMain.propagate(s);
-      eq("op" + c[0] + " row0", c[1], SimulateMain.readPin(s, "row0"));
-      eq("op" + c[0] + " row6", c[2], SimulateMain.readPin(s, "row6"));
+      eq("op" + c[0] + " col0", c[1], SimulateMain.readPin(s, "col0"));
+      eq("op" + c[0] + " col4", c[2], SimulateMain.readPin(s, "col4"));
     }
 
     System.out.println("PASS - 글자판 폰트 (PP6b op_glyph opcode→mnemonic 비트맵 NOP/LI/ADD 일치)");
