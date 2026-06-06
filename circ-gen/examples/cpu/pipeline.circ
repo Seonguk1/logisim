@@ -51,608 +51,1737 @@
     <a name="appearance" val="logisim_evolution"/>
     <a name="circuit" val="main"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
-    <comp lib="2" loc="(110,1160)" name="Tunnel">
+    <comp lib="1" loc="(4640,430)" name="OR Gate">
+      <a name="inputs" val="3"/>
+    </comp>
+    <comp lib="1" loc="(4880,130)" name="AND Gate"/>
+    <comp lib="1" loc="(5130,130)" name="OR Gate"/>
+    <comp lib="1" loc="(5300,110)" name="NOT Gate"/>
+    <comp lib="2" loc="(1000,880)" name="Tunnel">
+      <a name="label" val="wb_rd_q"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(1020,630)" name="Tunnel">
+      <a name="label" val="mem_z"/>
+    </comp>
+    <comp lib="2" loc="(110,1660)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="col_IF"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(120,1160)" name="Tunnel">
+    <comp lib="2" loc="(1170,870)" name="Tunnel">
+      <a name="label" val="ex_alu"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1170,890)" name="Tunnel">
+      <a name="label" val="ex_alu_z"/>
+    </comp>
+    <comp lib="2" loc="(1170,910)" name="Tunnel">
+      <a name="label" val="ex_alu_c"/>
+    </comp>
+    <comp lib="2" loc="(120,1660)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="col_ID"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(130,1160)" name="Tunnel">
+    <comp lib="2" loc="(130,1660)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="col_EX"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(140,110)" name="Clock">
-      <a name="appearance" val="NewPins"/>
+    <comp lib="2" loc="(1320,1130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_c"/>
     </comp>
-    <comp lib="2" loc="(140,110)" name="Tunnel">
+    <comp lib="2" loc="(1320,1150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_fw"/>
+    </comp>
+    <comp lib="2" loc="(1320,1170)" name="Tunnel">
+      <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(140,1160)" name="Tunnel">
+    <comp lib="2" loc="(1330,380)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_alu"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1330,400)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1330,420)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1340,130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ctrl2_d"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1340,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1340,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1340,880)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1340,900)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1340,920)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1350,1190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1350,630)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_alu_c"/>
+    </comp>
+    <comp lib="2" loc="(1350,650)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1350,670)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1350,870)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1350,890)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1350,910)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_alu"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1350,930)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_vrs"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1360,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1370,190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1370,940)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1380,1130)" name="Tunnel">
+      <a name="label" val="cf_reg"/>
+    </comp>
+    <comp lib="2" loc="(1380,690)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1390,380)" name="Tunnel">
+      <a name="label" val="mem_alu"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(140,1660)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="col_MEM"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(140,370)" name="Tunnel">
+    <comp lib="2" loc="(1400,130)" name="Tunnel">
+      <a name="label" val="ex_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1400,880)" name="Tunnel">
+      <a name="label" val="wb_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1410,630)" name="Tunnel">
+      <a name="label" val="mem_c"/>
+    </comp>
+    <comp lib="2" loc="(150,1130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_c"/>
+    </comp>
+    <comp lib="2" loc="(150,1150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(150,1170)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(140,390)" name="Tunnel">
+    <comp lib="2" loc="(150,1660)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="col_WB"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(150,380)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(150,400)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(150,420)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1570,870)" name="Tunnel">
+      <a name="label" val="mem_ram"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(160,630)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(160,650)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(160,670)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(170,880)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_alu"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(170,900)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(170,920)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1710,630)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1710,650)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1710,670)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1720,130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_vrd"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1720,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1720,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1730,380)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1730,400)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1730,420)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1730,870)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1730,880)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_vrs"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1730,890)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_alu"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1730,900)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1730,910)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_ram"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1730,920)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(1730,930)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1730,950)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_vrs"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1740,690)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1750,190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1760,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1760,940)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1770,630)" name="Tunnel">
+      <a name="label" val="mem_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1780,130)" name="Tunnel">
+      <a name="label" val="ex_vrd"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1790,380)" name="Tunnel">
+      <a name="label" val="mem_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1790,880)" name="Tunnel">
+      <a name="label" val="wb_vrs"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(180,1190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(180,130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="instr1_d"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(180,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ns"/>
+    </comp>
+    <comp lib="2" loc="(180,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(180,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(180,870)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(180,890)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(150,1160)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="col_WB"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(2530,1120)" name="Tunnel">
+    <comp lib="2" loc="(180,910)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_WB"/>
+      <a name="label" val="stall"/>
+    </comp>
+    <comp lib="2" loc="(180,930)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_imm"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(2530,120)" name="Tunnel">
+    <comp lib="2" loc="(180,950)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_IF"/>
+      <a name="label" val="redir_en"/>
+    </comp>
+    <comp lib="2" loc="(190,690)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1950,870)" name="Tunnel">
+      <a name="label" val="w_wdata"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(2530,370)" name="Tunnel">
+    <comp lib="2" loc="(1950,890)" name="Tunnel">
+      <a name="label" val="w_we"/>
+    </comp>
+    <comp lib="2" loc="(200,940)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(210,1130)" name="Tunnel">
+      <a name="label" val="wb_c"/>
+    </comp>
+    <comp lib="2" loc="(210,190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(210,380)" name="Tunnel">
+      <a name="label" val="ex_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(2100,380)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_ID"/>
+      <a name="label" val="ex_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(2100,400)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(2100,420)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(2100,880)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_z"/>
+    </comp>
+    <comp lib="2" loc="(2100,900)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(2100,920)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(2110,130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(2530,620)" name="Tunnel">
+    <comp lib="2" loc="(2110,150)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_EX"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(2110,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(2120,630)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_ram"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(2540,870)" name="Tunnel">
+    <comp lib="2" loc="(2120,650)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_MEM"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(2120,670)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(2130,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(2130,940)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(2140,190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(2150,690)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(2160,380)" name="Tunnel">
+      <a name="label" val="mem_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(2160,880)" name="Tunnel">
+      <a name="label" val="wb_z"/>
+    </comp>
+    <comp lib="2" loc="(2170,130)" name="Tunnel">
+      <a name="label" val="ex_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(2550,1130)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="z3"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2550,130)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="z3"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2550,380)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="z3"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2550,630)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="z3"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2560,1120)" name="Tunnel">
-      <a name="label" val="p3_WB"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2560,120)" name="Tunnel">
-      <a name="label" val="p3_IF"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2560,370)" name="Tunnel">
-      <a name="label" val="p3_ID"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2560,620)" name="Tunnel">
-      <a name="label" val="p3_EX"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2560,880)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="z3"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2570,870)" name="Tunnel">
-      <a name="label" val="p3_MEM"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2840,1190)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="p3_WB"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2840,190)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="p3_IF"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2840,440)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="p3_ID"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2840,690)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="p3_EX"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2840,940)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="p3_MEM"/>
-      <a name="width" val="3"/>
-    </comp>
-    <comp lib="2" loc="(2860,110)" name="Tunnel">
-      <a name="label" val="g_IF0"/>
-    </comp>
-    <comp lib="2" loc="(2860,1110)" name="Tunnel">
-      <a name="label" val="g_WB0"/>
-    </comp>
-    <comp lib="2" loc="(2860,1120)" name="Tunnel">
-      <a name="label" val="g_WB1"/>
-    </comp>
-    <comp lib="2" loc="(2860,1130)" name="Tunnel">
-      <a name="label" val="g_WB2"/>
-    </comp>
-    <comp lib="2" loc="(2860,1140)" name="Tunnel">
-      <a name="label" val="g_WB3"/>
-    </comp>
-    <comp lib="2" loc="(2860,1150)" name="Tunnel">
-      <a name="label" val="g_WB4"/>
-    </comp>
-    <comp lib="2" loc="(2860,1160)" name="Tunnel">
-      <a name="label" val="g_WB5"/>
-    </comp>
-    <comp lib="2" loc="(2860,1170)" name="Tunnel">
-      <a name="label" val="_nWB6"/>
-    </comp>
-    <comp lib="2" loc="(2860,1180)" name="Tunnel">
-      <a name="label" val="_nWB7"/>
-    </comp>
-    <comp lib="2" loc="(2860,120)" name="Tunnel">
-      <a name="label" val="g_IF1"/>
-    </comp>
-    <comp lib="2" loc="(2860,130)" name="Tunnel">
-      <a name="label" val="g_IF2"/>
-    </comp>
-    <comp lib="2" loc="(2860,140)" name="Tunnel">
-      <a name="label" val="g_IF3"/>
-    </comp>
-    <comp lib="2" loc="(2860,150)" name="Tunnel">
-      <a name="label" val="g_IF4"/>
-    </comp>
-    <comp lib="2" loc="(2860,160)" name="Tunnel">
-      <a name="label" val="g_IF5"/>
-    </comp>
-    <comp lib="2" loc="(2860,170)" name="Tunnel">
-      <a name="label" val="_nIF6"/>
-    </comp>
-    <comp lib="2" loc="(2860,180)" name="Tunnel">
-      <a name="label" val="_nIF7"/>
-    </comp>
-    <comp lib="2" loc="(2860,360)" name="Tunnel">
-      <a name="label" val="g_ID0"/>
-    </comp>
-    <comp lib="2" loc="(2860,370)" name="Tunnel">
-      <a name="label" val="g_ID1"/>
-    </comp>
-    <comp lib="2" loc="(2860,380)" name="Tunnel">
-      <a name="label" val="g_ID2"/>
-    </comp>
-    <comp lib="2" loc="(2860,390)" name="Tunnel">
-      <a name="label" val="g_ID3"/>
-    </comp>
-    <comp lib="2" loc="(2860,400)" name="Tunnel">
-      <a name="label" val="g_ID4"/>
-    </comp>
-    <comp lib="2" loc="(2860,410)" name="Tunnel">
-      <a name="label" val="g_ID5"/>
-    </comp>
-    <comp lib="2" loc="(2860,420)" name="Tunnel">
-      <a name="label" val="_nID6"/>
-    </comp>
-    <comp lib="2" loc="(2860,430)" name="Tunnel">
-      <a name="label" val="_nID7"/>
-    </comp>
-    <comp lib="2" loc="(2860,610)" name="Tunnel">
-      <a name="label" val="g_EX0"/>
-    </comp>
-    <comp lib="2" loc="(2860,620)" name="Tunnel">
-      <a name="label" val="g_EX1"/>
-    </comp>
-    <comp lib="2" loc="(2860,630)" name="Tunnel">
-      <a name="label" val="g_EX2"/>
-    </comp>
-    <comp lib="2" loc="(2860,640)" name="Tunnel">
-      <a name="label" val="g_EX3"/>
-    </comp>
-    <comp lib="2" loc="(2860,650)" name="Tunnel">
-      <a name="label" val="g_EX4"/>
-    </comp>
-    <comp lib="2" loc="(2860,660)" name="Tunnel">
-      <a name="label" val="g_EX5"/>
-    </comp>
-    <comp lib="2" loc="(2860,670)" name="Tunnel">
-      <a name="label" val="_nEX6"/>
-    </comp>
-    <comp lib="2" loc="(2860,680)" name="Tunnel">
-      <a name="label" val="_nEX7"/>
-    </comp>
-    <comp lib="2" loc="(2860,860)" name="Tunnel">
-      <a name="label" val="g_MEM0"/>
-    </comp>
-    <comp lib="2" loc="(2860,870)" name="Tunnel">
-      <a name="label" val="g_MEM1"/>
-    </comp>
-    <comp lib="2" loc="(2860,880)" name="Tunnel">
-      <a name="label" val="g_MEM2"/>
-    </comp>
-    <comp lib="2" loc="(2860,890)" name="Tunnel">
-      <a name="label" val="g_MEM3"/>
-    </comp>
-    <comp lib="2" loc="(2860,900)" name="Tunnel">
-      <a name="label" val="g_MEM4"/>
-    </comp>
-    <comp lib="2" loc="(2860,910)" name="Tunnel">
-      <a name="label" val="g_MEM5"/>
-    </comp>
-    <comp lib="2" loc="(2860,920)" name="Tunnel">
-      <a name="label" val="_nMEM6"/>
-    </comp>
-    <comp lib="2" loc="(2860,930)" name="Tunnel">
-      <a name="label" val="_nMEM7"/>
-    </comp>
-    <comp lib="2" loc="(3160,1190)" name="Splitter">
-      <a name="fanout" val="6"/>
-      <a name="incoming" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,1190)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="col_WB"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,190)" name="Splitter">
-      <a name="fanout" val="6"/>
-      <a name="incoming" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,190)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="col_IF"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,440)" name="Splitter">
-      <a name="fanout" val="6"/>
-      <a name="incoming" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,440)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="col_ID"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,690)" name="Splitter">
-      <a name="fanout" val="6"/>
-      <a name="incoming" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,690)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="col_EX"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,940)" name="Splitter">
-      <a name="fanout" val="6"/>
-      <a name="incoming" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3160,940)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="col_MEM"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(3180,1130)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="g_WB0"/>
-    </comp>
-    <comp lib="2" loc="(3180,1140)" name="Tunnel">
-      <a name="label" val="g_WB1"/>
-    </comp>
-    <comp lib="2" loc="(3180,1150)" name="Tunnel">
-      <a name="label" val="g_WB2"/>
-    </comp>
-    <comp lib="2" loc="(3180,1160)" name="Tunnel">
-      <a name="label" val="g_WB3"/>
-    </comp>
-    <comp lib="2" loc="(3180,1170)" name="Tunnel">
-      <a name="label" val="g_WB4"/>
-    </comp>
-    <comp lib="2" loc="(3180,1180)" name="Tunnel">
-      <a name="label" val="g_WB5"/>
-    </comp>
-    <comp lib="2" loc="(3180,130)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="g_IF0"/>
-    </comp>
-    <comp lib="2" loc="(3180,140)" name="Tunnel">
-      <a name="label" val="g_IF1"/>
-    </comp>
-    <comp lib="2" loc="(3180,150)" name="Tunnel">
-      <a name="label" val="g_IF2"/>
-    </comp>
-    <comp lib="2" loc="(3180,160)" name="Tunnel">
-      <a name="label" val="g_IF3"/>
-    </comp>
-    <comp lib="2" loc="(3180,170)" name="Tunnel">
-      <a name="label" val="g_IF4"/>
-    </comp>
-    <comp lib="2" loc="(3180,180)" name="Tunnel">
-      <a name="label" val="g_IF5"/>
-    </comp>
-    <comp lib="2" loc="(3180,380)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="g_ID0"/>
-    </comp>
-    <comp lib="2" loc="(3180,390)" name="Tunnel">
-      <a name="label" val="g_ID1"/>
-    </comp>
-    <comp lib="2" loc="(3180,400)" name="Tunnel">
-      <a name="label" val="g_ID2"/>
-    </comp>
-    <comp lib="2" loc="(3180,410)" name="Tunnel">
-      <a name="label" val="g_ID3"/>
-    </comp>
-    <comp lib="2" loc="(3180,420)" name="Tunnel">
-      <a name="label" val="g_ID4"/>
-    </comp>
-    <comp lib="2" loc="(3180,430)" name="Tunnel">
-      <a name="label" val="g_ID5"/>
-    </comp>
-    <comp lib="2" loc="(3180,630)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="g_EX0"/>
-    </comp>
-    <comp lib="2" loc="(3180,640)" name="Tunnel">
-      <a name="label" val="g_EX1"/>
-    </comp>
-    <comp lib="2" loc="(3180,650)" name="Tunnel">
-      <a name="label" val="g_EX2"/>
-    </comp>
-    <comp lib="2" loc="(3180,660)" name="Tunnel">
-      <a name="label" val="g_EX3"/>
-    </comp>
-    <comp lib="2" loc="(3180,670)" name="Tunnel">
-      <a name="label" val="g_EX4"/>
-    </comp>
-    <comp lib="2" loc="(3180,680)" name="Tunnel">
-      <a name="label" val="g_EX5"/>
-    </comp>
-    <comp lib="2" loc="(3180,880)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="g_MEM0"/>
-    </comp>
-    <comp lib="2" loc="(3180,890)" name="Tunnel">
-      <a name="label" val="g_MEM1"/>
-    </comp>
-    <comp lib="2" loc="(3180,900)" name="Tunnel">
-      <a name="label" val="g_MEM2"/>
-    </comp>
-    <comp lib="2" loc="(3180,910)" name="Tunnel">
-      <a name="label" val="g_MEM3"/>
-    </comp>
-    <comp lib="2" loc="(3180,920)" name="Tunnel">
-      <a name="label" val="g_MEM4"/>
-    </comp>
-    <comp lib="2" loc="(3180,930)" name="Tunnel">
-      <a name="label" val="g_MEM5"/>
-    </comp>
-    <comp lib="2" loc="(3520,110)" name="Constant">
+    <comp lib="2" loc="(2180,630)" name="Tunnel">
+      <a name="label" val="wb_ram"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(220,630)" name="Tunnel">
+      <a name="label" val="mem_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(230,880)" name="Tunnel">
+      <a name="label" val="wb_alu"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(240,130)" name="Tunnel">
+      <a name="label" val="id_instr"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(2460,1610)" name="Constant">
       <a name="value" val="0x0"/>
       <a name="width" val="3"/>
     </comp>
-    <comp lib="2" loc="(3520,110)" name="Tunnel">
-      <a name="label" val="z3"/>
+    <comp lib="2" loc="(2460,1610)" name="Tunnel">
+      <a name="label" val="vz3"/>
       <a name="width" val="3"/>
     </comp>
-    <comp lib="2" loc="(360,370)" name="Tunnel">
-      <a name="label" val="pc_IF"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(360,390)" name="Tunnel">
-      <a name="label" val="stall_w"/>
-    </comp>
-    <comp lib="2" loc="(360,410)" name="Tunnel">
-      <a name="label" val="r0"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(360,430)" name="Tunnel">
-      <a name="label" val="r1"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(360,450)" name="Tunnel">
-      <a name="label" val="r2"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(360,470)" name="Tunnel">
-      <a name="label" val="r3"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(360,490)" name="Tunnel">
-      <a name="label" val="pc_ID"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(360,510)" name="Tunnel">
-      <a name="label" val="pc_EX"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(360,530)" name="Tunnel">
-      <a name="label" val="pc_MEM"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(360,550)" name="Tunnel">
-      <a name="label" val="pc_WB"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3650,120)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="pc_IF"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3650,120)" name="Tunnel">
+    <comp lib="2" loc="(2490,110)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_IF"/>
-      <a name="width" val="16"/>
+      <a name="label" val="stall"/>
     </comp>
-    <comp lib="2" loc="(3650,180)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="pc_ID"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3650,180)" name="Tunnel">
+    <comp lib="2" loc="(2880,1120)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_ID"/>
+      <a name="label" val="wb_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(3650,240)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="pc_EX"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3650,240)" name="Tunnel">
+    <comp lib="2" loc="(2880,120)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_EX"/>
+      <a name="label" val="if_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(3650,300)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="pc_MEM"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3650,300)" name="Tunnel">
+    <comp lib="2" loc="(2880,370)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_MEM"/>
+      <a name="label" val="id_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(3650,360)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="pc_WB"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3650,360)" name="Tunnel">
+    <comp lib="2" loc="(2880,620)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="pc_WB"/>
+      <a name="label" val="ex_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(3650,420)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="r0"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3650,420)" name="Tunnel">
+    <comp lib="2" loc="(2890,870)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="r0"/>
+      <a name="label" val="mem_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(3650,480)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="r1"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
+    <comp lib="2" loc="(2900,1130)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="vz3"/>
+      <a name="width" val="3"/>
     </comp>
-    <comp lib="2" loc="(3650,480)" name="Tunnel">
+    <comp lib="2" loc="(2900,130)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="vz3"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(2900,380)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="vz3"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(2900,630)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="vz3"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(2910,1120)" name="Tunnel">
+      <a name="label" val="p3_WB"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(2910,120)" name="Tunnel">
+      <a name="label" val="p3_IF"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(2910,370)" name="Tunnel">
+      <a name="label" val="p3_ID"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(2910,620)" name="Tunnel">
+      <a name="label" val="p3_EX"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(2910,880)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="vz3"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(2920,870)" name="Tunnel">
+      <a name="label" val="p3_MEM"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(3240,1190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="p3_WB"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(3240,190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="p3_IF"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(3240,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="p3_ID"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(3240,690)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="p3_EX"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(3240,940)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="p3_MEM"/>
+      <a name="width" val="3"/>
+    </comp>
+    <comp lib="2" loc="(3260,110)" name="Tunnel">
+      <a name="label" val="g_IF0"/>
+    </comp>
+    <comp lib="2" loc="(3260,1110)" name="Tunnel">
+      <a name="label" val="g_WB0"/>
+    </comp>
+    <comp lib="2" loc="(3260,1120)" name="Tunnel">
+      <a name="label" val="g_WB1"/>
+    </comp>
+    <comp lib="2" loc="(3260,1130)" name="Tunnel">
+      <a name="label" val="g_WB2"/>
+    </comp>
+    <comp lib="2" loc="(3260,1140)" name="Tunnel">
+      <a name="label" val="g_WB3"/>
+    </comp>
+    <comp lib="2" loc="(3260,1150)" name="Tunnel">
+      <a name="label" val="g_WB4"/>
+    </comp>
+    <comp lib="2" loc="(3260,1160)" name="Tunnel">
+      <a name="label" val="g_WB5"/>
+    </comp>
+    <comp lib="2" loc="(3260,1170)" name="Tunnel">
+      <a name="label" val="_nWB6"/>
+    </comp>
+    <comp lib="2" loc="(3260,1180)" name="Tunnel">
+      <a name="label" val="_nWB7"/>
+    </comp>
+    <comp lib="2" loc="(3260,120)" name="Tunnel">
+      <a name="label" val="g_IF1"/>
+    </comp>
+    <comp lib="2" loc="(3260,130)" name="Tunnel">
+      <a name="label" val="g_IF2"/>
+    </comp>
+    <comp lib="2" loc="(3260,140)" name="Tunnel">
+      <a name="label" val="g_IF3"/>
+    </comp>
+    <comp lib="2" loc="(3260,150)" name="Tunnel">
+      <a name="label" val="g_IF4"/>
+    </comp>
+    <comp lib="2" loc="(3260,160)" name="Tunnel">
+      <a name="label" val="g_IF5"/>
+    </comp>
+    <comp lib="2" loc="(3260,170)" name="Tunnel">
+      <a name="label" val="_nIF6"/>
+    </comp>
+    <comp lib="2" loc="(3260,180)" name="Tunnel">
+      <a name="label" val="_nIF7"/>
+    </comp>
+    <comp lib="2" loc="(3260,360)" name="Tunnel">
+      <a name="label" val="g_ID0"/>
+    </comp>
+    <comp lib="2" loc="(3260,370)" name="Tunnel">
+      <a name="label" val="g_ID1"/>
+    </comp>
+    <comp lib="2" loc="(3260,380)" name="Tunnel">
+      <a name="label" val="g_ID2"/>
+    </comp>
+    <comp lib="2" loc="(3260,390)" name="Tunnel">
+      <a name="label" val="g_ID3"/>
+    </comp>
+    <comp lib="2" loc="(3260,400)" name="Tunnel">
+      <a name="label" val="g_ID4"/>
+    </comp>
+    <comp lib="2" loc="(3260,410)" name="Tunnel">
+      <a name="label" val="g_ID5"/>
+    </comp>
+    <comp lib="2" loc="(3260,420)" name="Tunnel">
+      <a name="label" val="_nID6"/>
+    </comp>
+    <comp lib="2" loc="(3260,430)" name="Tunnel">
+      <a name="label" val="_nID7"/>
+    </comp>
+    <comp lib="2" loc="(3260,610)" name="Tunnel">
+      <a name="label" val="g_EX0"/>
+    </comp>
+    <comp lib="2" loc="(3260,620)" name="Tunnel">
+      <a name="label" val="g_EX1"/>
+    </comp>
+    <comp lib="2" loc="(3260,630)" name="Tunnel">
+      <a name="label" val="g_EX2"/>
+    </comp>
+    <comp lib="2" loc="(3260,640)" name="Tunnel">
+      <a name="label" val="g_EX3"/>
+    </comp>
+    <comp lib="2" loc="(3260,650)" name="Tunnel">
+      <a name="label" val="g_EX4"/>
+    </comp>
+    <comp lib="2" loc="(3260,660)" name="Tunnel">
+      <a name="label" val="g_EX5"/>
+    </comp>
+    <comp lib="2" loc="(3260,670)" name="Tunnel">
+      <a name="label" val="_nEX6"/>
+    </comp>
+    <comp lib="2" loc="(3260,680)" name="Tunnel">
+      <a name="label" val="_nEX7"/>
+    </comp>
+    <comp lib="2" loc="(3260,860)" name="Tunnel">
+      <a name="label" val="g_MEM0"/>
+    </comp>
+    <comp lib="2" loc="(3260,870)" name="Tunnel">
+      <a name="label" val="g_MEM1"/>
+    </comp>
+    <comp lib="2" loc="(3260,880)" name="Tunnel">
+      <a name="label" val="g_MEM2"/>
+    </comp>
+    <comp lib="2" loc="(3260,890)" name="Tunnel">
+      <a name="label" val="g_MEM3"/>
+    </comp>
+    <comp lib="2" loc="(3260,900)" name="Tunnel">
+      <a name="label" val="g_MEM4"/>
+    </comp>
+    <comp lib="2" loc="(3260,910)" name="Tunnel">
+      <a name="label" val="g_MEM5"/>
+    </comp>
+    <comp lib="2" loc="(3260,920)" name="Tunnel">
+      <a name="label" val="_nMEM6"/>
+    </comp>
+    <comp lib="2" loc="(3260,930)" name="Tunnel">
+      <a name="label" val="_nMEM7"/>
+    </comp>
+    <comp lib="2" loc="(3610,1190)" name="Splitter">
+      <a name="fanout" val="6"/>
+      <a name="incoming" val="6"/>
+    </comp>
+    <comp lib="2" loc="(3610,1190)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="r1"/>
-      <a name="width" val="16"/>
+      <a name="label" val="col_WB"/>
+      <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(3650,540)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="r2"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
+    <comp lib="2" loc="(3610,190)" name="Splitter">
+      <a name="fanout" val="6"/>
+      <a name="incoming" val="6"/>
     </comp>
-    <comp lib="2" loc="(3650,540)" name="Tunnel">
+    <comp lib="2" loc="(3610,190)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="r2"/>
-      <a name="width" val="16"/>
+      <a name="label" val="col_IF"/>
+      <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(3650,600)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="r3"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
+    <comp lib="2" loc="(3610,440)" name="Splitter">
+      <a name="fanout" val="6"/>
+      <a name="incoming" val="6"/>
     </comp>
-    <comp lib="2" loc="(3650,600)" name="Tunnel">
+    <comp lib="2" loc="(3610,440)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="r3"/>
-      <a name="width" val="16"/>
+      <a name="label" val="col_ID"/>
+      <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(460,110)" name="Tunnel">
+    <comp lib="2" loc="(3610,690)" name="Splitter">
+      <a name="fanout" val="6"/>
+      <a name="incoming" val="6"/>
+    </comp>
+    <comp lib="2" loc="(3610,690)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="col_EX"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(3610,940)" name="Splitter">
+      <a name="fanout" val="6"/>
+      <a name="incoming" val="6"/>
+    </comp>
+    <comp lib="2" loc="(3610,940)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="col_MEM"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(3630,1130)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="g_WB0"/>
+    </comp>
+    <comp lib="2" loc="(3630,1140)" name="Tunnel">
+      <a name="label" val="g_WB1"/>
+    </comp>
+    <comp lib="2" loc="(3630,1150)" name="Tunnel">
+      <a name="label" val="g_WB2"/>
+    </comp>
+    <comp lib="2" loc="(3630,1160)" name="Tunnel">
+      <a name="label" val="g_WB3"/>
+    </comp>
+    <comp lib="2" loc="(3630,1170)" name="Tunnel">
+      <a name="label" val="g_WB4"/>
+    </comp>
+    <comp lib="2" loc="(3630,1180)" name="Tunnel">
+      <a name="label" val="g_WB5"/>
+    </comp>
+    <comp lib="2" loc="(3630,130)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="g_IF0"/>
+    </comp>
+    <comp lib="2" loc="(3630,140)" name="Tunnel">
+      <a name="label" val="g_IF1"/>
+    </comp>
+    <comp lib="2" loc="(3630,150)" name="Tunnel">
+      <a name="label" val="g_IF2"/>
+    </comp>
+    <comp lib="2" loc="(3630,160)" name="Tunnel">
+      <a name="label" val="g_IF3"/>
+    </comp>
+    <comp lib="2" loc="(3630,170)" name="Tunnel">
+      <a name="label" val="g_IF4"/>
+    </comp>
+    <comp lib="2" loc="(3630,180)" name="Tunnel">
+      <a name="label" val="g_IF5"/>
+    </comp>
+    <comp lib="2" loc="(3630,380)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="g_ID0"/>
+    </comp>
+    <comp lib="2" loc="(3630,390)" name="Tunnel">
+      <a name="label" val="g_ID1"/>
+    </comp>
+    <comp lib="2" loc="(3630,400)" name="Tunnel">
+      <a name="label" val="g_ID2"/>
+    </comp>
+    <comp lib="2" loc="(3630,410)" name="Tunnel">
+      <a name="label" val="g_ID3"/>
+    </comp>
+    <comp lib="2" loc="(3630,420)" name="Tunnel">
+      <a name="label" val="g_ID4"/>
+    </comp>
+    <comp lib="2" loc="(3630,430)" name="Tunnel">
+      <a name="label" val="g_ID5"/>
+    </comp>
+    <comp lib="2" loc="(3630,630)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="g_EX0"/>
+    </comp>
+    <comp lib="2" loc="(3630,640)" name="Tunnel">
+      <a name="label" val="g_EX1"/>
+    </comp>
+    <comp lib="2" loc="(3630,650)" name="Tunnel">
+      <a name="label" val="g_EX2"/>
+    </comp>
+    <comp lib="2" loc="(3630,660)" name="Tunnel">
+      <a name="label" val="g_EX3"/>
+    </comp>
+    <comp lib="2" loc="(3630,670)" name="Tunnel">
+      <a name="label" val="g_EX4"/>
+    </comp>
+    <comp lib="2" loc="(3630,680)" name="Tunnel">
+      <a name="label" val="g_EX5"/>
+    </comp>
+    <comp lib="2" loc="(3630,880)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="g_MEM0"/>
+    </comp>
+    <comp lib="2" loc="(3630,890)" name="Tunnel">
+      <a name="label" val="g_MEM1"/>
+    </comp>
+    <comp lib="2" loc="(3630,900)" name="Tunnel">
+      <a name="label" val="g_MEM2"/>
+    </comp>
+    <comp lib="2" loc="(3630,910)" name="Tunnel">
+      <a name="label" val="g_MEM3"/>
+    </comp>
+    <comp lib="2" loc="(3630,920)" name="Tunnel">
+      <a name="label" val="g_MEM4"/>
+    </comp>
+    <comp lib="2" loc="(3630,930)" name="Tunnel">
+      <a name="label" val="g_MEM5"/>
+    </comp>
+    <comp lib="2" loc="(3800,110)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(3800,110)" name="Tunnel">
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(3800,150)" name="Pin">
+      <a name="appearance" val="classic"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(850,110)" name="Tunnel">
+    <comp lib="2" loc="(3800,150)" name="Tunnel">
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(3800,190)" name="Constant"/>
+    <comp lib="2" loc="(3800,190)" name="Tunnel">
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(3800,230)" name="Constant">
+      <a name="value" val="0x0"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,230)" name="Tunnel">
+      <a name="label" val="z16"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,270)" name="Constant">
+      <a name="value" val="0x0"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(3800,270)" name="Tunnel">
+      <a name="label" val="z4"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(3800,310)" name="Constant">
+      <a name="value" val="0x8"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(3800,310)" name="Tunnel">
+      <a name="label" val="c8"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(3800,350)" name="Constant">
+      <a name="value" val="0x6"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(3800,350)" name="Tunnel">
+      <a name="label" val="c6"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(3800,390)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="stall_w"/>
+      <a name="label" val="id_op"/>
+      <a name="width" val="5"/>
     </comp>
-    <comp lib="3" loc="(2560,1120)" name="BitSelector">
+    <comp lib="2" loc="(3800,500)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="r0"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,500)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="r0"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,560)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="r1"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,560)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="r1"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,620)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="r2"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,620)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="r2"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,680)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="r3"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,680)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="r3"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,740)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="if_pc"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,740)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="if_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,800)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="id_pc"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,800)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,860)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="ex_pc"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,860)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,920)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="mem_pc"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,920)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,980)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="wb_pc"/>
+      <a name="type" val="output"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3800,980)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(400,870)" name="Tunnel">
+      <a name="label" val="if_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(400,890)" name="Tunnel">
+      <a name="label" val="if_instr"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(400,910)" name="Tunnel">
+      <a name="label" val="if_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4040,450)" name="Tunnel">
+      <a name="label" val="reads_flags"/>
+    </comp>
+    <comp lib="2" loc="(4230,120)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4230,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4230,220)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4230,270)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4230,320)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4230,370)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4250,130)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="z4"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(4250,180)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="z4"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(4250,230)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="c8"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(4250,280)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="c6"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(4250,330)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="c6"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(4250,380)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="c6"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(4260,120)" name="Tunnel">
+      <a name="label" val="ex_we"/>
+    </comp>
+    <comp lib="2" loc="(4260,170)" name="Tunnel">
+      <a name="label" val="mem_we"/>
+    </comp>
+    <comp lib="2" loc="(4260,220)" name="Tunnel">
+      <a name="label" val="redir_en"/>
+    </comp>
+    <comp lib="2" loc="(4260,270)" name="Tunnel">
+      <a name="label" val="wb_fw"/>
+    </comp>
+    <comp lib="2" loc="(4260,320)" name="Tunnel">
+      <a name="label" val="ex_fw"/>
+    </comp>
+    <comp lib="2" loc="(4260,370)" name="Tunnel">
+      <a name="label" val="mem_fw"/>
+    </comp>
+    <comp lib="2" loc="(4420,120)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(4420,140)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_rs"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(4420,160)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(4420,180)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_we"/>
+    </comp>
+    <comp lib="2" loc="(4420,200)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(4420,220)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_we"/>
+    </comp>
+    <comp lib="2" loc="(4420,240)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_rd_q"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(4420,260)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="w_we"/>
+    </comp>
+    <comp lib="2" loc="(4590,410)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_fw"/>
+    </comp>
+    <comp lib="2" loc="(4590,430)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_fw"/>
+    </comp>
+    <comp lib="2" loc="(4590,450)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_fw"/>
+    </comp>
+    <comp lib="2" loc="(4610,330)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="if_instr"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4610,350)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="z16"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4620,360)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="redir_en"/>
+    </comp>
+    <comp lib="2" loc="(4640,120)" name="Tunnel">
+      <a name="label" val="dhz"/>
+    </comp>
+    <comp lib="2" loc="(4640,340)" name="Tunnel">
+      <a name="label" val="instr1_d"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(4640,430)" name="Tunnel">
+      <a name="label" val="any_fw"/>
+    </comp>
+    <comp lib="2" loc="(4830,110)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="reads_flags"/>
+    </comp>
+    <comp lib="2" loc="(4830,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="any_fw"/>
+    </comp>
+    <comp lib="2" loc="(4880,130)" name="Tunnel">
+      <a name="label" val="flag_stall"/>
+    </comp>
+    <comp lib="2" loc="(5080,110)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="dhz"/>
+    </comp>
+    <comp lib="2" loc="(5080,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="flag_stall"/>
+    </comp>
+    <comp lib="2" loc="(5130,130)" name="Tunnel">
+      <a name="label" val="stall"/>
+    </comp>
+    <comp lib="2" loc="(5270,110)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="stall"/>
+    </comp>
+    <comp lib="2" loc="(5270,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(5270,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="z16"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(5280,180)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="stall"/>
+    </comp>
+    <comp lib="2" loc="(5300,110)" name="Tunnel">
+      <a name="label" val="ns"/>
+    </comp>
+    <comp lib="2" loc="(5300,160)" name="Tunnel">
+      <a name="label" val="ctrl2_d"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(5300,240)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="stall"/>
+      <a name="type" val="output"/>
+    </comp>
+    <comp lib="2" loc="(5300,240)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="stall"/>
+    </comp>
+    <comp lib="2" loc="(550,1130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(550,1150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(550,1170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(550,130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="if_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(550,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ns"/>
+    </comp>
+    <comp lib="2" loc="(550,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(550,380)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(550,400)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(550,420)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(550,630)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_vrs"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(550,650)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(550,670)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(570,1010)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="w_wdata"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(570,870)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(570,880)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(570,890)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(570,900)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(570,910)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_instr"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(570,920)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(570,930)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="zf_reg"/>
+    </comp>
+    <comp lib="2" loc="(570,950)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="cf_reg"/>
+    </comp>
+    <comp lib="2" loc="(570,970)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="w_we"/>
+    </comp>
+    <comp lib="2" loc="(570,990)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_rd_q"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(580,1190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(580,190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(580,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(580,690)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(600,940)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(610,1130)" name="Tunnel">
+      <a name="label" val="wb_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(610,130)" name="Tunnel">
+      <a name="label" val="id_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(610,380)" name="Tunnel">
+      <a name="label" val="ex_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(610,630)" name="Tunnel">
+      <a name="label" val="mem_vrs"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(630,880)" name="Tunnel">
+      <a name="label" val="wb_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(790,1010)" name="Tunnel">
+      <a name="label" val="id_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(790,1030)" name="Tunnel">
+      <a name="label" val="id_rs"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(790,1050)" name="Tunnel">
+      <a name="label" val="id_op"/>
+      <a name="width" val="5"/>
+    </comp>
+    <comp lib="2" loc="(790,870)" name="Tunnel">
+      <a name="label" val="id_vrd"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(790,890)" name="Tunnel">
+      <a name="label" val="id_vrs"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(790,910)" name="Tunnel">
+      <a name="label" val="r0"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(790,930)" name="Tunnel">
+      <a name="label" val="r1"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(790,950)" name="Tunnel">
+      <a name="label" val="r2"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(790,970)" name="Tunnel">
+      <a name="label" val="r3"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(790,990)" name="Tunnel">
+      <a name="label" val="id_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(930,1130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_z"/>
+    </comp>
+    <comp lib="2" loc="(930,1150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_fw"/>
+    </comp>
+    <comp lib="2" loc="(930,1170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(930,130)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="if_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(930,150)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ns"/>
+    </comp>
+    <comp lib="2" loc="(930,170)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(930,380)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(930,400)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(930,420)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(940,880)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_rd"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="2" loc="(940,900)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(940,920)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(950,870)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_ctrl"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(950,890)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_vrd"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(950,910)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_vrs"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(960,1190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(960,190)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(960,440)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(960,630)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="ex_alu_z"/>
+    </comp>
+    <comp lib="2" loc="(960,650)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(960,670)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(970,940)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(990,1130)" name="Tunnel">
+      <a name="label" val="zf_reg"/>
+    </comp>
+    <comp lib="2" loc="(990,130)" name="Tunnel">
+      <a name="label" val="id_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(990,380)" name="Tunnel">
+      <a name="label" val="ex_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(990,690)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="3" loc="(2910,1120)" name="BitSelector">
       <a name="group" val="3"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="3" loc="(2560,120)" name="BitSelector">
+    <comp lib="3" loc="(2910,120)" name="BitSelector">
       <a name="group" val="3"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="3" loc="(2560,370)" name="BitSelector">
+    <comp lib="3" loc="(2910,370)" name="BitSelector">
       <a name="group" val="3"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="3" loc="(2560,620)" name="BitSelector">
+    <comp lib="3" loc="(2910,620)" name="BitSelector">
       <a name="group" val="3"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="3" loc="(2570,870)" name="BitSelector">
+    <comp lib="3" loc="(2920,870)" name="BitSelector">
       <a name="group" val="3"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="3" loc="(2840,1190)" name="Decoder">
+    <comp lib="3" loc="(3240,1190)" name="Decoder">
       <a name="enable" val="false"/>
       <a name="select" val="3"/>
     </comp>
-    <comp lib="3" loc="(2840,190)" name="Decoder">
+    <comp lib="3" loc="(3240,190)" name="Decoder">
       <a name="enable" val="false"/>
       <a name="select" val="3"/>
     </comp>
-    <comp lib="3" loc="(2840,440)" name="Decoder">
+    <comp lib="3" loc="(3240,440)" name="Decoder">
       <a name="enable" val="false"/>
       <a name="select" val="3"/>
     </comp>
-    <comp lib="3" loc="(2840,690)" name="Decoder">
+    <comp lib="3" loc="(3240,690)" name="Decoder">
       <a name="enable" val="false"/>
       <a name="select" val="3"/>
     </comp>
-    <comp lib="3" loc="(2840,940)" name="Decoder">
+    <comp lib="3" loc="(3240,940)" name="Decoder">
       <a name="enable" val="false"/>
       <a name="select" val="3"/>
     </comp>
-    <comp lib="7" loc="(110,1160)" name="DotMatrix">
+    <comp lib="3" loc="(4260,120)" name="BitSelector">
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="3" loc="(4260,170)" name="BitSelector">
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="3" loc="(4260,220)" name="BitSelector">
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="3" loc="(4260,270)" name="BitSelector">
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="3" loc="(4260,320)" name="BitSelector">
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="3" loc="(4260,370)" name="BitSelector">
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="3" loc="(4640,340)" name="Multiplexer">
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="3" loc="(5300,160)" name="Multiplexer">
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(1320,1100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="6" loc="(1330,350)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(1340,100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(1340,850)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(1350,600)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="6" loc="(150,1100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="6" loc="(150,350)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="6" loc="(160,600)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(170,850)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(1710,600)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(1720,100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(1730,350)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(1730,850)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(180,100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(2100,350)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="6" loc="(2100,850)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="6" loc="(2110,100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(2120,600)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(3800,380)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 1
+15*0 4*1
+</a>
+      <a name="dataWidth" val="1"/>
+      <a name="label" val="READSFLAGS"/>
+    </comp>
+    <comp lib="6" loc="(550,100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(550,1100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(550,350)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(550,600)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(570,850)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(930,100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(930,1100)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="6" loc="(930,350)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="6" loc="(940,850)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="2"/>
+    </comp>
+    <comp lib="6" loc="(960,600)" name="Register">
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="7" loc="(110,1660)" name="DotMatrix">
       <a name="matrixrows" val="6"/>
     </comp>
-    <comp lib="7" loc="(460,110)" name="Button"/>
-    <comp lib="7" loc="(850,110)" name="LED"/>
-    <comp loc="(360,370)" name="pipeline_core"/>
+    <comp lib="7" loc="(2490,110)" name="LED"/>
+    <comp loc="(1170,870)" name="ex_stage"/>
+    <comp loc="(1570,870)" name="mem_stage"/>
+    <comp loc="(1950,870)" name="wb_stage"/>
+    <comp loc="(400,870)" name="if_stage"/>
+    <comp loc="(4640,120)" name="hazard"/>
+    <comp loc="(790,870)" name="id_stage"/>
   </circuit>
   <circuit name="regfile">
     <a name="appearance" val="logisim_evolution"/>
@@ -3057,1305 +4186,5 @@
     <comp lib="4" loc="(300,420)" name="Comparator">
       <a name="width" val="2"/>
     </comp>
-  </circuit>
-  <circuit name="pipeline_core">
-    <a name="appearance" val="logisim_evolution"/>
-    <a name="circuit" val="pipeline_core"/>
-    <a name="circuitnamedboxfixedsize" val="true"/>
-    <comp lib="1" loc="(2790,390)" name="OR Gate">
-      <a name="inputs" val="3"/>
-    </comp>
-    <comp lib="1" loc="(3040,130)" name="AND Gate"/>
-    <comp lib="1" loc="(3290,130)" name="OR Gate"/>
-    <comp lib="1" loc="(3660,110)" name="NOT Gate"/>
-    <comp lib="2" loc="(1070,450)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1070,470)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1070,490)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1080,130)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_vrd"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1080,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1080,170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1090,290)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1090,310)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1090,330)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1090,610)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1090,630)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1090,650)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1100,510)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1110,190)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1120,350)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1120,670)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1130,450)" name="Tunnel">
-      <a name="label" val="mem_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1140,130)" name="Tunnel">
-      <a name="label" val="ex_vrd"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1150,290)" name="Tunnel">
-      <a name="label" val="mem_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1150,610)" name="Tunnel">
-      <a name="label" val="wb_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1300,290)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(1300,310)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1300,330)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1300,610)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_z"/>
-    </comp>
-    <comp lib="2" loc="(1300,630)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1300,650)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1310,130)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1310,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1310,170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1320,450)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_ram"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1320,470)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1320,490)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1330,350)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1330,670)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1340,190)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1350,510)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1360,290)" name="Tunnel">
-      <a name="label" val="mem_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(1360,610)" name="Tunnel">
-      <a name="label" val="wb_z"/>
-    </comp>
-    <comp lib="2" loc="(1370,130)" name="Tunnel">
-      <a name="label" val="ex_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1380,450)" name="Tunnel">
-      <a name="label" val="wb_ram"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(150,290)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(150,310)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(150,330)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(150,770)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_c"/>
-    </comp>
-    <comp lib="2" loc="(150,790)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(150,810)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1550,350)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1550,370)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_vrd"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1550,390)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1550,460)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1550,480)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_alu"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1550,500)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_ram"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1550,520)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1550,540)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(160,450)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(160,470)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(160,490)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(170,610)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_alu"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(170,630)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(170,650)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1770,110)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1770,110)" name="Tunnel">
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(1770,150)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1770,150)" name="Tunnel">
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1770,190)" name="Constant"/>
-    <comp lib="2" loc="(1770,190)" name="Tunnel">
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1770,230)" name="Constant">
-      <a name="value" val="0x0"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,230)" name="Tunnel">
-      <a name="label" val="z16"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,270)" name="Constant">
-      <a name="value" val="0x0"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(1770,270)" name="Tunnel">
-      <a name="label" val="z4"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(1770,310)" name="Constant">
-      <a name="value" val="0x8"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(1770,310)" name="Tunnel">
-      <a name="label" val="c8"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(1770,350)" name="Tunnel">
-      <a name="label" val="ex_alu"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,370)" name="Tunnel">
-      <a name="label" val="ex_alu_z"/>
-    </comp>
-    <comp lib="2" loc="(1770,390)" name="Tunnel">
-      <a name="label" val="ex_alu_c"/>
-    </comp>
-    <comp lib="2" loc="(1770,460)" name="Tunnel">
-      <a name="label" val="w_wdata"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,480)" name="Tunnel">
-      <a name="label" val="w_we"/>
-    </comp>
-    <comp lib="2" loc="(1770,600)" name="Constant">
-      <a name="value" val="0x6"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(1770,600)" name="Tunnel">
-      <a name="label" val="c6"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(1770,640)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_op"/>
-      <a name="width" val="5"/>
-    </comp>
-    <comp lib="2" loc="(1770,750)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="id_pc"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,750)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,810)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="ex_pc"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,810)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,870)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="mem_pc"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,870)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,930)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="wb_pc"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1770,930)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(180,130)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="instr1_d"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(180,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ns"/>
-    </comp>
-    <comp lib="2" loc="(180,170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(180,350)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(180,830)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(190,510)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(200,670)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(2010,700)" name="Tunnel">
-      <a name="label" val="reads_flags"/>
-    </comp>
-    <comp lib="2" loc="(210,190)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(210,290)" name="Tunnel">
-      <a name="label" val="ex_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(210,770)" name="Tunnel">
-      <a name="label" val="wb_c"/>
-    </comp>
-    <comp lib="2" loc="(220,450)" name="Tunnel">
-      <a name="label" val="mem_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2200,220)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(2200,240)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(2200,260)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_instr"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2200,280)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="zf_reg"/>
-    </comp>
-    <comp lib="2" loc="(2200,300)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="cf_reg"/>
-    </comp>
-    <comp lib="2" loc="(2200,320)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="w_we"/>
-    </comp>
-    <comp lib="2" loc="(2200,340)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_rd_q"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(2200,360)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="w_wdata"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2200,470)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(2200,490)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2200,510)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_alu"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2200,530)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(230,610)" name="Tunnel">
-      <a name="label" val="wb_alu"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2390,120)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2390,170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2390,600)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2390,650)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2390,700)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(240,130)" name="Tunnel">
-      <a name="label" val="id_instr"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2410,130)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="z4"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(2410,180)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="z4"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(2410,610)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="c6"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(2410,660)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="c6"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(2410,710)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="c6"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(2420,120)" name="Tunnel">
-      <a name="label" val="ex_we"/>
-    </comp>
-    <comp lib="2" loc="(2420,170)" name="Tunnel">
-      <a name="label" val="mem_we"/>
-    </comp>
-    <comp lib="2" loc="(2420,220)" name="Tunnel">
-      <a name="label" val="id_vrd"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2420,240)" name="Tunnel">
-      <a name="label" val="id_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2420,260)" name="Tunnel">
-      <a name="label" val="r0"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2420,280)" name="Tunnel">
-      <a name="label" val="r1"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2420,300)" name="Tunnel">
-      <a name="label" val="r2"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2420,320)" name="Tunnel">
-      <a name="label" val="r3"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2420,340)" name="Tunnel">
-      <a name="label" val="id_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2420,360)" name="Tunnel">
-      <a name="label" val="id_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(2420,380)" name="Tunnel">
-      <a name="label" val="id_rs"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(2420,400)" name="Tunnel">
-      <a name="label" val="id_op"/>
-      <a name="width" val="5"/>
-    </comp>
-    <comp lib="2" loc="(2420,470)" name="Tunnel">
-      <a name="label" val="mem_ram"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2420,600)" name="Tunnel">
-      <a name="label" val="wb_fw"/>
-    </comp>
-    <comp lib="2" loc="(2420,650)" name="Tunnel">
-      <a name="label" val="ex_fw"/>
-    </comp>
-    <comp lib="2" loc="(2420,700)" name="Tunnel">
-      <a name="label" val="mem_fw"/>
-    </comp>
-    <comp lib="2" loc="(2570,120)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(2570,140)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_rs"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(2570,160)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(2570,180)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_we"/>
-    </comp>
-    <comp lib="2" loc="(2570,200)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(2570,220)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_we"/>
-    </comp>
-    <comp lib="2" loc="(2570,240)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_rd_q"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(2570,260)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="w_we"/>
-    </comp>
-    <comp lib="2" loc="(2740,370)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_fw"/>
-    </comp>
-    <comp lib="2" loc="(2740,390)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_fw"/>
-    </comp>
-    <comp lib="2" loc="(2740,410)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_fw"/>
-    </comp>
-    <comp lib="2" loc="(2760,330)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2780,340)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="c8"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(2790,120)" name="Tunnel">
-      <a name="label" val="dhz"/>
-    </comp>
-    <comp lib="2" loc="(2790,330)" name="Tunnel">
-      <a name="label" val="redir_en"/>
-    </comp>
-    <comp lib="2" loc="(2790,390)" name="Tunnel">
-      <a name="label" val="any_fw"/>
-    </comp>
-    <comp lib="2" loc="(2790,460)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="r0"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2790,460)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="r0"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2790,520)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="r1"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2790,520)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="r1"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2790,580)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="r2"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2790,580)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="r2"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2790,640)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="r3"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2790,640)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="r3"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(2990,110)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="reads_flags"/>
-    </comp>
-    <comp lib="2" loc="(2990,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="any_fw"/>
-    </comp>
-    <comp lib="2" loc="(3040,130)" name="Tunnel">
-      <a name="label" val="flag_stall"/>
-    </comp>
-    <comp lib="2" loc="(3240,110)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="dhz"/>
-    </comp>
-    <comp lib="2" loc="(3240,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="flag_stall"/>
-    </comp>
-    <comp lib="2" loc="(3290,130)" name="Tunnel">
-      <a name="label" val="stall"/>
-    </comp>
-    <comp lib="2" loc="(3440,240)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(3440,260)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(3440,280)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="stall"/>
-    </comp>
-    <comp lib="2" loc="(3440,300)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3440,320)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="redir_en"/>
-    </comp>
-    <comp lib="2" loc="(3630,110)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="stall"/>
-    </comp>
-    <comp lib="2" loc="(3630,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3630,170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="z16"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3640,180)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="stall"/>
-    </comp>
-    <comp lib="2" loc="(3660,110)" name="Tunnel">
-      <a name="label" val="ns"/>
-    </comp>
-    <comp lib="2" loc="(3660,160)" name="Tunnel">
-      <a name="label" val="ctrl2_d"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3660,240)" name="Tunnel">
-      <a name="label" val="if_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3660,260)" name="Tunnel">
-      <a name="label" val="if_instr"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3660,280)" name="Tunnel">
-      <a name="label" val="if_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3660,390)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="stall"/>
-      <a name="type" val="output"/>
-    </comp>
-    <comp lib="2" loc="(3660,390)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="stall"/>
-    </comp>
-    <comp lib="2" loc="(3830,110)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="if_instr"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3830,130)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="z16"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3840,140)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="redir_en"/>
-    </comp>
-    <comp lib="2" loc="(3860,120)" name="Tunnel">
-      <a name="label" val="instr1_d"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3860,210)" name="Pin">
-      <a name="appearance" val="classic"/>
-      <a name="facing" val="west"/>
-      <a name="label" val="if_pc"/>
-      <a name="type" val="output"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(3860,210)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="if_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(390,130)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="if_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(390,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ns"/>
-    </comp>
-    <comp lib="2" loc="(390,170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(390,290)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(390,310)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(390,330)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(390,450)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(390,470)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(390,490)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(390,770)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(390,790)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(390,810)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(410,610)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(410,630)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(410,650)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(420,190)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(420,350)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(420,510)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(420,830)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(440,670)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(450,130)" name="Tunnel">
-      <a name="label" val="id_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(450,290)" name="Tunnel">
-      <a name="label" val="ex_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(450,450)" name="Tunnel">
-      <a name="label" val="mem_vrs"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(450,770)" name="Tunnel">
-      <a name="label" val="wb_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(470,610)" name="Tunnel">
-      <a name="label" val="wb_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(610,130)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="if_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(610,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ns"/>
-    </comp>
-    <comp lib="2" loc="(610,170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(610,290)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(610,310)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(610,330)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(610,770)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_z"/>
-    </comp>
-    <comp lib="2" loc="(610,790)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_fw"/>
-    </comp>
-    <comp lib="2" loc="(610,810)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(620,610)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_rd"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(620,630)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(620,650)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(640,190)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(640,350)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(640,450)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_alu_z"/>
-    </comp>
-    <comp lib="2" loc="(640,470)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(640,490)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(640,830)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(650,670)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(670,130)" name="Tunnel">
-      <a name="label" val="id_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(670,290)" name="Tunnel">
-      <a name="label" val="ex_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(670,510)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(670,770)" name="Tunnel">
-      <a name="label" val="zf_reg"/>
-    </comp>
-    <comp lib="2" loc="(680,610)" name="Tunnel">
-      <a name="label" val="wb_rd_q"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="2" loc="(700,450)" name="Tunnel">
-      <a name="label" val="mem_z"/>
-    </comp>
-    <comp lib="2" loc="(840,770)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_c"/>
-    </comp>
-    <comp lib="2" loc="(840,790)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_fw"/>
-    </comp>
-    <comp lib="2" loc="(840,810)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(850,290)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_alu"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(850,310)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(850,330)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(860,130)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ctrl2_d"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(860,150)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(860,170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(860,610)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(860,630)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(860,650)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(870,450)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="ex_alu_c"/>
-    </comp>
-    <comp lib="2" loc="(870,470)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(870,490)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(870,830)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(880,350)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(890,190)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(890,670)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(900,510)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(900,770)" name="Tunnel">
-      <a name="label" val="cf_reg"/>
-    </comp>
-    <comp lib="2" loc="(910,290)" name="Tunnel">
-      <a name="label" val="mem_alu"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(920,130)" name="Tunnel">
-      <a name="label" val="ex_ctrl"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(920,610)" name="Tunnel">
-      <a name="label" val="wb_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(930,450)" name="Tunnel">
-      <a name="label" val="mem_c"/>
-    </comp>
-    <comp lib="3" loc="(2420,120)" name="BitSelector">
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="3" loc="(2420,170)" name="BitSelector">
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="3" loc="(2420,600)" name="BitSelector">
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="3" loc="(2420,650)" name="BitSelector">
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="3" loc="(2420,700)" name="BitSelector">
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="3" loc="(2790,330)" name="BitSelector">
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="3" loc="(3660,160)" name="Multiplexer">
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="3" loc="(3860,120)" name="Multiplexer">
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(1070,420)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(1080,100)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(1090,260)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(1090,580)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(1300,260)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="6" loc="(1300,580)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="1"/>
-    </comp>
-    <comp lib="6" loc="(1310,100)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(1320,420)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(150,260)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="6" loc="(150,740)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="1"/>
-    </comp>
-    <comp lib="6" loc="(160,420)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(170,580)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(1770,630)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 1
-15*0 4*1
-</a>
-      <a name="dataWidth" val="1"/>
-      <a name="label" val="READSFLAGS"/>
-    </comp>
-    <comp lib="6" loc="(180,100)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(390,100)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(390,260)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(390,420)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(390,740)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(410,580)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(610,100)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(610,260)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(610,740)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="1"/>
-    </comp>
-    <comp lib="6" loc="(620,580)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="2"/>
-    </comp>
-    <comp lib="6" loc="(640,420)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="1"/>
-    </comp>
-    <comp lib="6" loc="(840,740)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="1"/>
-    </comp>
-    <comp lib="6" loc="(850,260)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(860,100)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(860,580)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="6" loc="(870,420)" name="Register">
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="width" val="1"/>
-    </comp>
-    <comp loc="(1770,350)" name="ex_stage"/>
-    <comp loc="(1770,460)" name="wb_stage"/>
-    <comp loc="(2420,220)" name="id_stage"/>
-    <comp loc="(2420,470)" name="mem_stage"/>
-    <comp loc="(2790,120)" name="hazard"/>
-    <comp loc="(3660,240)" name="if_stage"/>
   </circuit>
 </project>

@@ -10,11 +10,11 @@ import com.cburch.logisim.file.LogisimFile;
  * 처리 없으면 분기 뒤 명령이 실행돼 틀린다. 프로그램: LI R0,1 / JMP skip / (LI R0,99 건너뜀)
  * / skip: LI R1,5 / HALT → R0=1, R1=5.
  *
- * <p>회로: {@code examples/cpu/pipeline.json}의 pipeline_core. 오라클: isa_sim과 동일.
+ * <p>회로: {@code examples/cpu/pipeline.json}의 main 회로(5단계가 보이는 데모 = 단일 소스). 오라클: isa_sim과 동일.
  */
 public final class PipelineBranchTest {
   private static final String JSON_PATH = "examples/cpu/pipeline.json";
-  private static final String CIRCUIT = "pipeline_core";
+  private static final String CIRCUIT = "main";
 
   /** JMP가 LI R0,99를 건너뛰는 프로그램. 주소(워드): JMP@2 → target 6. */
   private static final long[] PROGRAM = {

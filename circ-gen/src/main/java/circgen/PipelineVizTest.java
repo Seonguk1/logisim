@@ -6,18 +6,18 @@ import com.cburch.logisim.file.LogisimFile;
 /**
  * 파이프라인 시각화 데이터 테스트 (PP5) — 데모(main)가 보여줄 viz 신호가 의미있는지 고정.
  *
- * <p>의도 고정: PP5에서 pipeline_core가 단계별 pc(if_pc..wb_pc)와 stall을 노출하게 했다.
- * 데모 회로 main은 이 코어를 Clock+Button으로 구동하고, pc 출력을 DotMatrix 격자에,
- * r0..r3를 핀에, stall을 LED에 연결한다. main 자체는 Clock 부품이라 헤드리스 틱이 안 되므로,
- * 데모가 감싸는 바로 그 pipeline_core를 핀으로 구동해 viz 데이터가 진짜인지 검증한다:
+ * <p>의도 고정: PP5에서 main 회로가 5단계 파이프라인(IF/ID/EX/MEM/WB 서브회로가 그대로 보임)을
+ * 담고, 단계별 pc(if_pc..wb_pc)를 DotMatrix 격자에, r0..r3를 핀에, stall을 LED에 연결한다.
+ * clk/rst가 핀이라 GUI에선 clk를 poke해 한 틱씩 진행하고, 헤드리스 테스트도 같은 회로를 그대로
+ * 구동한다(데모=테스트 단일 소스). 그 viz 데이터가 진짜인지 검증한다:
  * (1) 파이프라인이 꽉 찬 사이클에 pc가 단계별로 엄격히 감소하는 대각선을 만든다(격자가 대각선을 그림),
- * (2) 동시에 코어가 프로그램을 정확히 실행해 r0..r3 = 5,6,7,8 (오라클 일치).
+ * (2) 동시에 파이프라인이 프로그램을 정확히 실행해 r0..r3 = 5,6,7,8 (오라클 일치).
  *
- * <p>회로: {@code examples/cpu/pipeline.json}의 pipeline_core. 프로그램: 독립 LI 4개 + HALT.
+ * <p>회로: {@code examples/cpu/pipeline.json}의 main 회로. 프로그램: 독립 LI 4개 + HALT.
  */
 public final class PipelineVizTest {
   private static final String JSON_PATH = "examples/cpu/pipeline.json";
-  private static final String CIRCUIT = "pipeline_core";
+  private static final String CIRCUIT = "main";
 
   /** LI R0,5 / LI R1,6 / LI R2,7 / LI R3,8 / HALT — 의존성 없는 4개. */
   private static final long[] PROGRAM = {6144, 5, 6656, 6, 7168, 7, 7680, 8, 2048};

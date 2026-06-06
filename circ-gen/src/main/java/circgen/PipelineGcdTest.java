@@ -10,11 +10,11 @@ import com.cburch.logisim.file.LogisimFile;
  * 파이프라인에서 단일사이클과 같은 결과를 낸다. 진짜 멀티명령 프로그램이 도는지 검증.
  * gcd(36,24)=12. (어셈블리는 asm.py로 어셈블한 기계어.)
  *
- * <p>회로: {@code examples/cpu/pipeline.json}의 pipeline_core. 오라클: isa_sim과 동일(R0=R1=12).
+ * <p>회로: {@code examples/cpu/pipeline.json}의 main 회로(5단계가 보이는 데모 = 단일 소스). 오라클: isa_sim과 동일(R0=R1=12).
  */
 public final class PipelineGcdTest {
   private static final String JSON_PATH = "examples/cpu/pipeline.json";
-  private static final String CIRCUIT = "pipeline_core";
+  private static final String CIRCUIT = "main";
 
   /** gcd(36,24): while(R0!=R1){ if(R0<R1) R1-=R0 else R0-=R1 }. asm.py 어셈블 결과. */
   private static final long[] PROGRAM = {

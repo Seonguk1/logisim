@@ -10,11 +10,11 @@ import com.cburch.logisim.file.LogisimFile;
  * 자율 실행돼, 모두 드레인된 뒤 레지스터가 오라클과 일치한다. 파이프라인이 처음으로 "도는" 검증.
  * 프로그램: LI R0,5 / LI R1,6 / LI R2,7 / LI R3,8 / HALT (해저드 없음).
  *
- * <p>회로: {@code examples/cpu/pipeline.json}의 pipeline_core. 오라클: isa_sim과 동일 결과.
+ * <p>회로: {@code examples/cpu/pipeline.json}의 main 회로(5단계가 보이는 데모 = 단일 소스). 오라클: isa_sim과 동일 결과.
  */
 public final class PipelineTest {
   private static final String JSON_PATH = "examples/cpu/pipeline.json";
-  private static final String CIRCUIT = "pipeline_core";
+  private static final String CIRCUIT = "main";
   // 내장 프로그램(if_stage 명령 ROM): LI R0,5 / LI R1,6 / LI R2,7 / LI R3,8 / HALT (해저드 없음).
 
   private PipelineTest() {}

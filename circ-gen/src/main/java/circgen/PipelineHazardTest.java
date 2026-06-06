@@ -10,11 +10,11 @@ import com.cburch.logisim.file.LogisimFile;
  * 값이 되쓰일 때까지 기다린다. 처리 없으면 ADD가 오래된 0을 읽어 틀린다.
  * 프로그램: LI R0,5 / LI R1,3 / ADD R0,R1 (R0·R1 의존) / HALT → R0=8, R1=3.
  *
- * <p>회로: {@code examples/cpu/pipeline.json}의 pipeline_core. 오라클: isa_sim과 동일.
+ * <p>회로: {@code examples/cpu/pipeline.json}의 main 회로(5단계가 보이는 데모 = 단일 소스). 오라클: isa_sim과 동일.
  */
 public final class PipelineHazardTest {
   private static final String JSON_PATH = "examples/cpu/pipeline.json";
-  private static final String CIRCUIT = "pipeline_core";
+  private static final String CIRCUIT = "main";
 
   /** 의존성 있는 프로그램. ADD가 직전 LI들이 쓴 R0·R1을 읽음. */
   private static final long[] PROGRAM = {

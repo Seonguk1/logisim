@@ -11,11 +11,11 @@ import com.cburch.logisim.file.LogisimFile;
  * 처리 없으면 오래된 플래그로 잘못 분기. 프로그램: LI R0,0 / LI R1,1 / CMP R0,R0(Z=1) /
  * JZ taken / (SUB R1,R1 건너뜀) / taken: HALT → R1=1 (taken이면 SUB 스킵). 안 타면 R1=0.
  *
- * <p>회로: {@code examples/cpu/pipeline.json}의 pipeline_core. 오라클: isa_sim과 동일.
+ * <p>회로: {@code examples/cpu/pipeline.json}의 main 회로(5단계가 보이는 데모 = 단일 소스). 오라클: isa_sim과 동일.
  */
 public final class PipelineCondBranchTest {
   private static final String JSON_PATH = "examples/cpu/pipeline.json";
-  private static final String CIRCUIT = "pipeline_core";
+  private static final String CIRCUIT = "main";
 
   /** CMP가 Z=1 만들고 JZ taken이면 SUB R1,R1을 건너뜀. JZ@5 → target 8(HALT). */
   private static final long[] PROGRAM = {
