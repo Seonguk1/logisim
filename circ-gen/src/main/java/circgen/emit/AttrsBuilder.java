@@ -12,6 +12,7 @@ import com.cburch.logisim.data.BitWidth;
 import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.StdAttr;
 import com.cburch.logisim.std.gates.GateAttributes;
+import com.cburch.logisim.circuit.RadixOption;
 import com.cburch.logisim.std.io.DotMatrix;
 import com.cburch.logisim.std.memory.Mem;
 import com.cburch.logisim.std.memory.MemContents;
@@ -57,6 +58,10 @@ public final class AttrsBuilder {
     }
     if (width > 1 && hasAttribute(attrs, StdAttr.WIDTH)) {
       attrs.setValue(StdAttr.WIDTH, BitWidth.create(width));
+    }
+    // 다비트 출력 핀은 값을 10진수로 표시 — 기본 2진 비트열은 한눈에 안 읽힘.
+    if (isOutput && width > 1 && hasAttribute(attrs, RadixOption.ATTRIBUTE)) {
+      attrs.setValue(RadixOption.ATTRIBUTE, RadixOption.RADIX_10_UNSIGNED);
     }
     return attrs;
   }

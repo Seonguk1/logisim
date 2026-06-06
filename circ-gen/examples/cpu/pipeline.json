@@ -338,42 +338,8 @@
         {"id": "disp_WB", "type": "DotMatrix", "rows": 6, "cols": 15, "input_type": "column", "layout": {"x": 4, "y": 2},
          "ports": {"Col0": "cWB0", "Col1": "cWB1", "Col2": "cWB2", "Col3": "cWB3", "Col4": "cWB4", "Col5": "cWB5", "Col6": "cWB6", "Col7": "cWB7", "Col8": "cWB8", "Col9": "cWB9", "Col10": "cWB10", "Col11": "cWB11", "Col12": "cWB12", "Col13": "cWB13", "Col14": "cWB14"}},
 
-        {"_c": "PP5 viz (read-only 탭 — 파이프라인 로직 불간섭). 각 단계 pc 하위3비트를 Decoder로 one-hot(6)→묶어 DotMatrix 열에. 켜진 점 대각선=명령이 단계를 타고 흐름. stall은 LED.",
-         "id": "stall_led", "type": "LED", "layout": {"x": 6, "y": 0}, "ports": {"In": "stall"}},
-        {"id": "vz3", "type": "Constant", "value": 0, "width": 3, "layout": {"x": 6, "y": 6}, "ports": {"Out": "vz3"}},
-
-        {"id": "bs_IF", "type": "BitSelector", "width": 16, "attrs": {"group": "3"}, "layout": {"x": 7, "y": 0}, "ports": {"In": "if_pc", "Sel": "vz3", "Out": "p3_IF"}},
-        {"id": "dec_IF", "type": "Decoder", "select_bits": 3, "layout": {"x": 8, "y": 0},
-         "ports": {"Sel": "p3_IF", "Out0": "g_IF0", "Out1": "g_IF1", "Out2": "g_IF2", "Out3": "g_IF3", "Out4": "g_IF4", "Out5": "g_IF5", "Out6": "_nIF6", "Out7": "_nIF7"}},
-        {"id": "cmb_IF", "type": "Splitter", "width": 6, "layout": {"x": 9, "y": 0},
-         "ports": {"Combined": "col_IF", "0": "g_IF0", "1": "g_IF1", "2": "g_IF2", "3": "g_IF3", "4": "g_IF4", "5": "g_IF5"}},
-
-        {"id": "bs_ID", "type": "BitSelector", "width": 16, "attrs": {"group": "3"}, "layout": {"x": 7, "y": 1}, "ports": {"In": "id_pc", "Sel": "vz3", "Out": "p3_ID"}},
-        {"id": "dec_ID", "type": "Decoder", "select_bits": 3, "layout": {"x": 8, "y": 1},
-         "ports": {"Sel": "p3_ID", "Out0": "g_ID0", "Out1": "g_ID1", "Out2": "g_ID2", "Out3": "g_ID3", "Out4": "g_ID4", "Out5": "g_ID5", "Out6": "_nID6", "Out7": "_nID7"}},
-        {"id": "cmb_ID", "type": "Splitter", "width": 6, "layout": {"x": 9, "y": 1},
-         "ports": {"Combined": "col_ID", "0": "g_ID0", "1": "g_ID1", "2": "g_ID2", "3": "g_ID3", "4": "g_ID4", "5": "g_ID5"}},
-
-        {"id": "bs_EX", "type": "BitSelector", "width": 16, "attrs": {"group": "3"}, "layout": {"x": 7, "y": 2}, "ports": {"In": "ex_pc", "Sel": "vz3", "Out": "p3_EX"}},
-        {"id": "dec_EX", "type": "Decoder", "select_bits": 3, "layout": {"x": 8, "y": 2},
-         "ports": {"Sel": "p3_EX", "Out0": "g_EX0", "Out1": "g_EX1", "Out2": "g_EX2", "Out3": "g_EX3", "Out4": "g_EX4", "Out5": "g_EX5", "Out6": "_nEX6", "Out7": "_nEX7"}},
-        {"id": "cmb_EX", "type": "Splitter", "width": 6, "layout": {"x": 9, "y": 2},
-         "ports": {"Combined": "col_EX", "0": "g_EX0", "1": "g_EX1", "2": "g_EX2", "3": "g_EX3", "4": "g_EX4", "5": "g_EX5"}},
-
-        {"id": "bs_MEM", "type": "BitSelector", "width": 16, "attrs": {"group": "3"}, "layout": {"x": 7, "y": 3}, "ports": {"In": "mem_pc", "Sel": "vz3", "Out": "p3_MEM"}},
-        {"id": "dec_MEM", "type": "Decoder", "select_bits": 3, "layout": {"x": 8, "y": 3},
-         "ports": {"Sel": "p3_MEM", "Out0": "g_MEM0", "Out1": "g_MEM1", "Out2": "g_MEM2", "Out3": "g_MEM3", "Out4": "g_MEM4", "Out5": "g_MEM5", "Out6": "_nMEM6", "Out7": "_nMEM7"}},
-        {"id": "cmb_MEM", "type": "Splitter", "width": 6, "layout": {"x": 9, "y": 3},
-         "ports": {"Combined": "col_MEM", "0": "g_MEM0", "1": "g_MEM1", "2": "g_MEM2", "3": "g_MEM3", "4": "g_MEM4", "5": "g_MEM5"}},
-
-        {"id": "bs_WB", "type": "BitSelector", "width": 16, "attrs": {"group": "3"}, "layout": {"x": 7, "y": 4}, "ports": {"In": "wb_pc", "Sel": "vz3", "Out": "p3_WB"}},
-        {"id": "dec_WB", "type": "Decoder", "select_bits": 3, "layout": {"x": 8, "y": 4},
-         "ports": {"Sel": "p3_WB", "Out0": "g_WB0", "Out1": "g_WB1", "Out2": "g_WB2", "Out3": "g_WB3", "Out4": "g_WB4", "Out5": "g_WB5", "Out6": "_nWB6", "Out7": "_nWB7"}},
-        {"id": "cmb_WB", "type": "Splitter", "width": 6, "layout": {"x": 9, "y": 4},
-         "ports": {"Combined": "col_WB", "0": "g_WB0", "1": "g_WB1", "2": "g_WB2", "3": "g_WB3", "4": "g_WB4", "5": "g_WB5"}},
-
-        {"id": "grid", "type": "DotMatrix", "cols": 5, "rows": 6, "input_type": "column", "layout": {"x": 0, "y": 6},
-         "ports": {"Col0": "col_IF", "Col1": "col_ID", "Col2": "col_EX", "Col3": "col_MEM", "Col4": "col_WB"}}
+        {"_c": "stall LED. (pc 점격자는 글자판이 대체해 제거.)",
+         "id": "stall_led", "type": "LED", "layout": {"x": 6, "y": 0}, "ports": {"In": "stall"}}
       ]
     }
   ]
