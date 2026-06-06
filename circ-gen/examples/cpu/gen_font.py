@@ -64,31 +64,37 @@ FONT = {
 
 
 def run():
-    # 1. opcode별 15열 6비트 값 계산 (32 엔트리, 23..31=빈칸). DotMatrix column 모드용.
+    # 1. opcode별 18열 6비트 값 계산 (32 엔트리, 23..31=빈칸). DotMatrix column 모드용.
     cols = build_col_tables()
-    # 2. 열 ROM 15개를 십진 배열로 출력
+    # 2. 열 ROM 18개를 십진 배열로 출력
     emit(cols)
+
+
+# 글자 셀 6열 = 글자 5열 + 갭 1열. 3글자 = 18열. 갭이 없으면 글자끼리 붙어 안 읽힘.
+CELL_W = 6
+NCOLS = 18
 
 
 def build_col_tables():
     tables = [
-        [0] * 32 for _ in range(15)
+        [0] * 32 for _ in range(NCOLS)
     ]  # tables[col][opcode] = 6비트(행0=상단=비트0)
     for op, mn in enumerate(MNEMONICS):
         chars = (mn + "   ")[:3]  # 3글자로 패딩
-        for c in range(15):
-            ci, within = c // 5, c % 5  # 글자 인덱스, 글자 내 열
-            glyph = FONT[chars[ci]]  # 6행 문자열
+        for c in range(NCOLS):
+            ci, within = c // CELL_W, c % CELL_W  # 글자 인덱스, 셀 내 열
             val = 0
-            for r in range(6):
-                if glyph[r][within] == "#":
-                    val |= 1 << r
+            if within < 5:  # within==5는 갭(빈 열)
+                glyph = FONT[chars[ci]]  # 6행 문자열
+                for r in range(6):
+                    if glyph[r][within] == "#":
+                        val |= 1 << r
             tables[c][op] = val
     return tables
 
 
 def emit(cols):
-    for c in range(15):
+    for c in range(NCOLS):
         arr = ", ".join(str(v) for v in cols[c])
         print(f"COL{c}: [{arr}]")
 

@@ -57,195 +57,222 @@
     <comp lib="1" loc="(6460,130)" name="AND Gate"/>
     <comp lib="1" loc="(6710,130)" name="OR Gate"/>
     <comp lib="1" loc="(6880,110)" name="NOT Gate"/>
-    <comp lib="2" loc="(1000,1180)" name="Tunnel">
+    <comp lib="2" loc="(1000,1360)" name="Tunnel">
       <a name="label" val="wb_rd_q"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="2" loc="(1000,860)" name="Tunnel">
+    <comp lib="2" loc="(1000,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1010,860)" name="Tunnel">
+    <comp lib="2" loc="(1010,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX12"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1020,830)" name="Tunnel">
+    <comp lib="2" loc="(1020,950)" name="Tunnel">
       <a name="label" val="mem_z"/>
     </comp>
-    <comp lib="2" loc="(1020,860)" name="Tunnel">
+    <comp lib="2" loc="(1020,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1030,860)" name="Tunnel">
+    <comp lib="2" loc="(1030,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(110,860)" name="Tunnel">
+    <comp lib="2" loc="(1040,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cEX15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1050,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cEX16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1060,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cEX17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(110,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,2920)" name="Tunnel">
+    <comp lib="2" loc="(1150,3400)" name="Tunnel">
       <a name="label" val="cEX0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,2940)" name="Tunnel">
+    <comp lib="2" loc="(1150,3420)" name="Tunnel">
       <a name="label" val="cEX1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,2960)" name="Tunnel">
+    <comp lib="2" loc="(1150,3440)" name="Tunnel">
       <a name="label" val="cEX2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,2980)" name="Tunnel">
+    <comp lib="2" loc="(1150,3460)" name="Tunnel">
       <a name="label" val="cEX3"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3000)" name="Tunnel">
+    <comp lib="2" loc="(1150,3480)" name="Tunnel">
       <a name="label" val="cEX4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3020)" name="Tunnel">
+    <comp lib="2" loc="(1150,3500)" name="Tunnel">
       <a name="label" val="cEX5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3040)" name="Tunnel">
+    <comp lib="2" loc="(1150,3520)" name="Tunnel">
       <a name="label" val="cEX6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3060)" name="Tunnel">
+    <comp lib="2" loc="(1150,3540)" name="Tunnel">
       <a name="label" val="cEX7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3080)" name="Tunnel">
+    <comp lib="2" loc="(1150,3560)" name="Tunnel">
       <a name="label" val="cEX8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3100)" name="Tunnel">
+    <comp lib="2" loc="(1150,3580)" name="Tunnel">
       <a name="label" val="cEX9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3120)" name="Tunnel">
+    <comp lib="2" loc="(1150,3600)" name="Tunnel">
       <a name="label" val="cEX10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3140)" name="Tunnel">
+    <comp lib="2" loc="(1150,3620)" name="Tunnel">
       <a name="label" val="cEX11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3160)" name="Tunnel">
+    <comp lib="2" loc="(1150,3640)" name="Tunnel">
       <a name="label" val="cEX12"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3180)" name="Tunnel">
+    <comp lib="2" loc="(1150,3660)" name="Tunnel">
       <a name="label" val="cEX13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1150,3200)" name="Tunnel">
+    <comp lib="2" loc="(1150,3680)" name="Tunnel">
       <a name="label" val="cEX14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1170,1170)" name="Tunnel">
+    <comp lib="2" loc="(1150,3700)" name="Tunnel">
+      <a name="label" val="cEX15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1150,3720)" name="Tunnel">
+      <a name="label" val="cEX16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1150,3740)" name="Tunnel">
+      <a name="label" val="cEX17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1170,1350)" name="Tunnel">
       <a name="label" val="ex_alu"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1170,1190)" name="Tunnel">
+    <comp lib="2" loc="(1170,1370)" name="Tunnel">
       <a name="label" val="ex_alu_z"/>
     </comp>
-    <comp lib="2" loc="(1170,1210)" name="Tunnel">
+    <comp lib="2" loc="(1170,1390)" name="Tunnel">
       <a name="label" val="ex_alu_c"/>
     </comp>
-    <comp lib="2" loc="(120,860)" name="Tunnel">
+    <comp lib="2" loc="(120,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1280,860)" name="Tunnel">
+    <comp lib="2" loc="(1280,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1290,860)" name="Tunnel">
+    <comp lib="2" loc="(1290,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(130,860)" name="Tunnel">
+    <comp lib="2" loc="(130,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1300,860)" name="Tunnel">
+    <comp lib="2" loc="(1300,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1310,860)" name="Tunnel">
+    <comp lib="2" loc="(1310,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM3"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1320,1530)" name="Tunnel">
+    <comp lib="2" loc="(1320,1770)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_c"/>
     </comp>
-    <comp lib="2" loc="(1320,1550)" name="Tunnel">
+    <comp lib="2" loc="(1320,1790)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_fw"/>
     </comp>
-    <comp lib="2" loc="(1320,1570)" name="Tunnel">
+    <comp lib="2" loc="(1320,1810)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1320,860)" name="Tunnel">
+    <comp lib="2" loc="(1320,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1330,2920)" name="Tunnel">
+    <comp lib="2" loc="(1330,3400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(1330,480)" name="Tunnel">
+    <comp lib="2" loc="(1330,540)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_alu"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1330,500)" name="Tunnel">
+    <comp lib="2" loc="(1330,560)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(1330,520)" name="Tunnel">
+    <comp lib="2" loc="(1330,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1330,860)" name="Tunnel">
+    <comp lib="2" loc="(1330,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM5"/>
       <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(1340,1180)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(1340,1200)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(1340,1220)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
     </comp>
     <comp lib="2" loc="(1340,130)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ctrl2_d"/>
       <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1340,1360)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1340,1380)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(1340,1400)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
     </comp>
     <comp lib="2" loc="(1340,150)" name="Tunnel">
       <a name="facing" val="east"/>
@@ -255,61 +282,61 @@
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1340,860)" name="Tunnel">
+    <comp lib="2" loc="(1340,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1350,1170)" name="Tunnel">
+    <comp lib="2" loc="(1350,1350)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1350,1190)" name="Tunnel">
+    <comp lib="2" loc="(1350,1370)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1350,1210)" name="Tunnel">
+    <comp lib="2" loc="(1350,1390)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_alu"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1350,1230)" name="Tunnel">
+    <comp lib="2" loc="(1350,1410)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1350,1590)" name="Tunnel">
+    <comp lib="2" loc="(1350,1830)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(1350,830)" name="Tunnel">
+    <comp lib="2" loc="(1350,950)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_alu_c"/>
     </comp>
-    <comp lib="2" loc="(1350,850)" name="Tunnel">
+    <comp lib="2" loc="(1350,970)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(1350,860)" name="Tunnel">
+    <comp lib="2" loc="(1350,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1350,870)" name="Tunnel">
+    <comp lib="2" loc="(1350,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1360,540)" name="Tunnel">
+    <comp lib="2" loc="(1360,600)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(1360,860)" name="Tunnel">
+    <comp lib="2" loc="(1360,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1370,1240)" name="Tunnel">
+    <comp lib="2" loc="(1370,1420)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
@@ -317,264 +344,291 @@
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(1370,860)" name="Tunnel">
+    <comp lib="2" loc="(1370,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1380,1530)" name="Tunnel">
+    <comp lib="2" loc="(1380,1010)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1380,1770)" name="Tunnel">
       <a name="label" val="cf_reg"/>
     </comp>
-    <comp lib="2" loc="(1380,860)" name="Tunnel">
+    <comp lib="2" loc="(1380,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1380,890)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1390,480)" name="Tunnel">
+    <comp lib="2" loc="(1390,540)" name="Tunnel">
       <a name="label" val="mem_alu"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1390,860)" name="Tunnel">
+    <comp lib="2" loc="(1390,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(140,860)" name="Tunnel">
+    <comp lib="2" loc="(140,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF3"/>
       <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(1400,1180)" name="Tunnel">
-      <a name="label" val="wb_imm"/>
-      <a name="width" val="16"/>
     </comp>
     <comp lib="2" loc="(1400,130)" name="Tunnel">
       <a name="label" val="ex_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1400,860)" name="Tunnel">
+    <comp lib="2" loc="(1400,1360)" name="Tunnel">
+      <a name="label" val="wb_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(1400,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM12"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1410,830)" name="Tunnel">
+    <comp lib="2" loc="(1410,950)" name="Tunnel">
       <a name="label" val="mem_c"/>
     </comp>
-    <comp lib="2" loc="(1410,860)" name="Tunnel">
+    <comp lib="2" loc="(1410,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1420,860)" name="Tunnel">
+    <comp lib="2" loc="(1420,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cMEM14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(150,1530)" name="Tunnel">
+    <comp lib="2" loc="(1430,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cMEM15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1440,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cMEM16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1450,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cMEM17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(150,1770)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_c"/>
     </comp>
-    <comp lib="2" loc="(150,1550)" name="Tunnel">
+    <comp lib="2" loc="(150,1790)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(150,1570)" name="Tunnel">
+    <comp lib="2" loc="(150,1810)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(150,2920)" name="Tunnel">
+    <comp lib="2" loc="(150,3400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="if_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(150,480)" name="Tunnel">
+    <comp lib="2" loc="(150,540)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="id_rd"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="2" loc="(150,500)" name="Tunnel">
+    <comp lib="2" loc="(150,560)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(150,520)" name="Tunnel">
+    <comp lib="2" loc="(150,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(150,860)" name="Tunnel">
+    <comp lib="2" loc="(150,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,2920)" name="Tunnel">
+    <comp lib="2" loc="(1550,3400)" name="Tunnel">
       <a name="label" val="cMEM0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,2940)" name="Tunnel">
+    <comp lib="2" loc="(1550,3420)" name="Tunnel">
       <a name="label" val="cMEM1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,2960)" name="Tunnel">
+    <comp lib="2" loc="(1550,3440)" name="Tunnel">
       <a name="label" val="cMEM2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,2980)" name="Tunnel">
+    <comp lib="2" loc="(1550,3460)" name="Tunnel">
       <a name="label" val="cMEM3"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3000)" name="Tunnel">
+    <comp lib="2" loc="(1550,3480)" name="Tunnel">
       <a name="label" val="cMEM4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3020)" name="Tunnel">
+    <comp lib="2" loc="(1550,3500)" name="Tunnel">
       <a name="label" val="cMEM5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3040)" name="Tunnel">
+    <comp lib="2" loc="(1550,3520)" name="Tunnel">
       <a name="label" val="cMEM6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3060)" name="Tunnel">
+    <comp lib="2" loc="(1550,3540)" name="Tunnel">
       <a name="label" val="cMEM7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3080)" name="Tunnel">
+    <comp lib="2" loc="(1550,3560)" name="Tunnel">
       <a name="label" val="cMEM8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3100)" name="Tunnel">
+    <comp lib="2" loc="(1550,3580)" name="Tunnel">
       <a name="label" val="cMEM9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3120)" name="Tunnel">
+    <comp lib="2" loc="(1550,3600)" name="Tunnel">
       <a name="label" val="cMEM10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3140)" name="Tunnel">
+    <comp lib="2" loc="(1550,3620)" name="Tunnel">
       <a name="label" val="cMEM11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3160)" name="Tunnel">
+    <comp lib="2" loc="(1550,3640)" name="Tunnel">
       <a name="label" val="cMEM12"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3180)" name="Tunnel">
+    <comp lib="2" loc="(1550,3660)" name="Tunnel">
       <a name="label" val="cMEM13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1550,3200)" name="Tunnel">
+    <comp lib="2" loc="(1550,3680)" name="Tunnel">
       <a name="label" val="cMEM14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1570,1170)" name="Tunnel">
+    <comp lib="2" loc="(1550,3700)" name="Tunnel">
+      <a name="label" val="cMEM15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1550,3720)" name="Tunnel">
+      <a name="label" val="cMEM16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1550,3740)" name="Tunnel">
+      <a name="label" val="cMEM17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1570,1350)" name="Tunnel">
       <a name="label" val="mem_ram"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(160,1880)" name="Tunnel">
+    <comp lib="2" loc="(160,2180)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,1900)" name="Tunnel">
+    <comp lib="2" loc="(160,2200)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(160,1920)" name="Tunnel">
+    <comp lib="2" loc="(160,2220)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(160,830)" name="Tunnel">
+    <comp lib="2" loc="(160,950)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_imm"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(160,850)" name="Tunnel">
+    <comp lib="2" loc="(160,970)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(160,860)" name="Tunnel">
+    <comp lib="2" loc="(160,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,870)" name="Tunnel">
+    <comp lib="2" loc="(160,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1670,860)" name="Tunnel">
+    <comp lib="2" loc="(1670,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1680,860)" name="Tunnel">
+    <comp lib="2" loc="(1680,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1690,860)" name="Tunnel">
+    <comp lib="2" loc="(1690,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(170,1180)" name="Tunnel">
+    <comp lib="2" loc="(170,1360)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_alu"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(170,1200)" name="Tunnel">
+    <comp lib="2" loc="(170,1380)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(170,1220)" name="Tunnel">
+    <comp lib="2" loc="(170,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(170,860)" name="Tunnel">
+    <comp lib="2" loc="(170,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1700,860)" name="Tunnel">
+    <comp lib="2" loc="(1700,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB3"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1710,1530)" name="Tunnel">
+    <comp lib="2" loc="(1710,1770)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="op2_d"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(1710,1550)" name="Tunnel">
+    <comp lib="2" loc="(1710,1790)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(1710,1570)" name="Tunnel">
+    <comp lib="2" loc="(1710,1810)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1710,2920)" name="Tunnel">
+    <comp lib="2" loc="(1710,3400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(1710,830)" name="Tunnel">
+    <comp lib="2" loc="(1710,950)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1710,850)" name="Tunnel">
+    <comp lib="2" loc="(1710,970)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(1710,860)" name="Tunnel">
+    <comp lib="2" loc="(1710,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1710,870)" name="Tunnel">
+    <comp lib="2" loc="(1710,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
@@ -591,111 +645,111 @@
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1720,860)" name="Tunnel">
+    <comp lib="2" loc="(1720,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1730,1170)" name="Tunnel">
+    <comp lib="2" loc="(1730,1350)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1730,1180)" name="Tunnel">
+    <comp lib="2" loc="(1730,1360)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1730,1190)" name="Tunnel">
+    <comp lib="2" loc="(1730,1370)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_alu"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1730,1200)" name="Tunnel">
+    <comp lib="2" loc="(1730,1380)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(1730,1210)" name="Tunnel">
+    <comp lib="2" loc="(1730,1390)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_ram"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1730,1220)" name="Tunnel">
+    <comp lib="2" loc="(1730,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1730,1230)" name="Tunnel">
+    <comp lib="2" loc="(1730,1410)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_imm"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1730,1250)" name="Tunnel">
+    <comp lib="2" loc="(1730,1430)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1730,480)" name="Tunnel">
+    <comp lib="2" loc="(1730,540)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1730,500)" name="Tunnel">
+    <comp lib="2" loc="(1730,560)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(1730,520)" name="Tunnel">
+    <comp lib="2" loc="(1730,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(1730,860)" name="Tunnel">
+    <comp lib="2" loc="(1730,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1740,1590)" name="Tunnel">
+    <comp lib="2" loc="(1740,1010)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(1740,860)" name="Tunnel">
+    <comp lib="2" loc="(1740,1830)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(1740,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB7"/>
       <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(1740,890)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
     </comp>
     <comp lib="2" loc="(1750,190)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(1750,860)" name="Tunnel">
+    <comp lib="2" loc="(1750,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1760,1240)" name="Tunnel">
+    <comp lib="2" loc="(1760,1420)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(1760,540)" name="Tunnel">
+    <comp lib="2" loc="(1760,600)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(1760,860)" name="Tunnel">
+    <comp lib="2" loc="(1760,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1770,1530)" name="Tunnel">
+    <comp lib="2" loc="(1770,1770)" name="Tunnel">
       <a name="label" val="ex_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(1770,830)" name="Tunnel">
+    <comp lib="2" loc="(1770,950)" name="Tunnel">
       <a name="label" val="mem_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1770,860)" name="Tunnel">
+    <comp lib="2" loc="(1770,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB10"/>
       <a name="width" val="6"/>
@@ -704,221 +758,248 @@
       <a name="label" val="ex_vrd"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1780,860)" name="Tunnel">
+    <comp lib="2" loc="(1780,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1790,1180)" name="Tunnel">
+    <comp lib="2" loc="(1790,1360)" name="Tunnel">
       <a name="label" val="wb_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1790,480)" name="Tunnel">
+    <comp lib="2" loc="(1790,540)" name="Tunnel">
       <a name="label" val="mem_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1790,860)" name="Tunnel">
+    <comp lib="2" loc="(1790,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB12"/>
       <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(180,1170)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
-    <comp lib="2" loc="(180,1190)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(180,1210)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="stall"/>
-    </comp>
-    <comp lib="2" loc="(180,1230)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="id_imm"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(180,1250)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="redir_en"/>
     </comp>
     <comp lib="2" loc="(180,130)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="instr1_d"/>
       <a name="width" val="16"/>
     </comp>
+    <comp lib="2" loc="(180,1350)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(180,1370)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(180,1390)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="stall"/>
+    </comp>
+    <comp lib="2" loc="(180,1410)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="id_imm"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(180,1430)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="redir_en"/>
+    </comp>
     <comp lib="2" loc="(180,150)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ns"/>
-    </comp>
-    <comp lib="2" loc="(180,1590)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
     </comp>
     <comp lib="2" loc="(180,170)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(180,540)" name="Tunnel">
+    <comp lib="2" loc="(180,1830)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(180,860)" name="Tunnel">
+    <comp lib="2" loc="(180,600)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(180,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1800,860)" name="Tunnel">
+    <comp lib="2" loc="(1800,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1810,860)" name="Tunnel">
+    <comp lib="2" loc="(1810,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cWB14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(190,1940)" name="Tunnel">
+    <comp lib="2" loc="(1820,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cWB15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1830,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cWB16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1840,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cWB17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(190,1010)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(190,860)" name="Tunnel">
+    <comp lib="2" loc="(190,2240)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(190,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(190,890)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
-    </comp>
-    <comp lib="2" loc="(1930,2920)" name="Tunnel">
+    <comp lib="2" loc="(1930,3400)" name="Tunnel">
       <a name="label" val="cWB0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,2940)" name="Tunnel">
+    <comp lib="2" loc="(1930,3420)" name="Tunnel">
       <a name="label" val="cWB1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,2960)" name="Tunnel">
+    <comp lib="2" loc="(1930,3440)" name="Tunnel">
       <a name="label" val="cWB2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,2980)" name="Tunnel">
+    <comp lib="2" loc="(1930,3460)" name="Tunnel">
       <a name="label" val="cWB3"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3000)" name="Tunnel">
+    <comp lib="2" loc="(1930,3480)" name="Tunnel">
       <a name="label" val="cWB4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3020)" name="Tunnel">
+    <comp lib="2" loc="(1930,3500)" name="Tunnel">
       <a name="label" val="cWB5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3040)" name="Tunnel">
+    <comp lib="2" loc="(1930,3520)" name="Tunnel">
       <a name="label" val="cWB6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3060)" name="Tunnel">
+    <comp lib="2" loc="(1930,3540)" name="Tunnel">
       <a name="label" val="cWB7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3080)" name="Tunnel">
+    <comp lib="2" loc="(1930,3560)" name="Tunnel">
       <a name="label" val="cWB8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3100)" name="Tunnel">
+    <comp lib="2" loc="(1930,3580)" name="Tunnel">
       <a name="label" val="cWB9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3120)" name="Tunnel">
+    <comp lib="2" loc="(1930,3600)" name="Tunnel">
       <a name="label" val="cWB10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3140)" name="Tunnel">
+    <comp lib="2" loc="(1930,3620)" name="Tunnel">
       <a name="label" val="cWB11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3160)" name="Tunnel">
+    <comp lib="2" loc="(1930,3640)" name="Tunnel">
       <a name="label" val="cWB12"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3180)" name="Tunnel">
+    <comp lib="2" loc="(1930,3660)" name="Tunnel">
       <a name="label" val="cWB13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1930,3200)" name="Tunnel">
+    <comp lib="2" loc="(1930,3680)" name="Tunnel">
       <a name="label" val="cWB14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(1950,1170)" name="Tunnel">
+    <comp lib="2" loc="(1930,3700)" name="Tunnel">
+      <a name="label" val="cWB15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1930,3720)" name="Tunnel">
+      <a name="label" val="cWB16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1930,3740)" name="Tunnel">
+      <a name="label" val="cWB17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1950,1350)" name="Tunnel">
       <a name="label" val="w_wdata"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(1950,1190)" name="Tunnel">
+    <comp lib="2" loc="(1950,1370)" name="Tunnel">
       <a name="label" val="w_we"/>
     </comp>
-    <comp lib="2" loc="(200,1240)" name="Tunnel">
+    <comp lib="2" loc="(200,1420)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(200,860)" name="Tunnel">
+    <comp lib="2" loc="(200,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(210,1530)" name="Tunnel">
+    <comp lib="2" loc="(210,1770)" name="Tunnel">
       <a name="label" val="wb_c"/>
     </comp>
     <comp lib="2" loc="(210,190)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(210,480)" name="Tunnel">
+    <comp lib="2" loc="(210,540)" name="Tunnel">
       <a name="label" val="ex_rd"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="2" loc="(210,860)" name="Tunnel">
+    <comp lib="2" loc="(210,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(2100,1180)" name="Tunnel">
+    <comp lib="2" loc="(2100,1360)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_z"/>
     </comp>
-    <comp lib="2" loc="(2100,1200)" name="Tunnel">
+    <comp lib="2" loc="(2100,1380)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(2100,1220)" name="Tunnel">
+    <comp lib="2" loc="(2100,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(2100,1530)" name="Tunnel">
+    <comp lib="2" loc="(2100,1770)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(2100,1550)" name="Tunnel">
+    <comp lib="2" loc="(2100,1790)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(2100,1570)" name="Tunnel">
+    <comp lib="2" loc="(2100,1810)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(2100,480)" name="Tunnel">
+    <comp lib="2" loc="(2100,540)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_rd"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="2" loc="(2100,500)" name="Tunnel">
+    <comp lib="2" loc="(2100,560)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(2100,520)" name="Tunnel">
+    <comp lib="2" loc="(2100,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
@@ -935,28 +1016,28 @@
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(2120,830)" name="Tunnel">
+    <comp lib="2" loc="(2120,950)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_ram"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(2120,850)" name="Tunnel">
+    <comp lib="2" loc="(2120,970)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(2120,870)" name="Tunnel">
+    <comp lib="2" loc="(2120,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(2130,1240)" name="Tunnel">
+    <comp lib="2" loc="(2130,1420)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(2130,1590)" name="Tunnel">
+    <comp lib="2" loc="(2130,1830)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(2130,540)" name="Tunnel">
+    <comp lib="2" loc="(2130,600)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
@@ -964,18 +1045,18 @@
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(2150,890)" name="Tunnel">
+    <comp lib="2" loc="(2150,1010)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(2160,1180)" name="Tunnel">
+    <comp lib="2" loc="(2160,1360)" name="Tunnel">
       <a name="label" val="wb_z"/>
     </comp>
-    <comp lib="2" loc="(2160,1530)" name="Tunnel">
+    <comp lib="2" loc="(2160,1770)" name="Tunnel">
       <a name="label" val="mem_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(2160,480)" name="Tunnel">
+    <comp lib="2" loc="(2160,540)" name="Tunnel">
       <a name="label" val="mem_rd"/>
       <a name="width" val="2"/>
     </comp>
@@ -983,28 +1064,28 @@
       <a name="label" val="ex_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(2180,830)" name="Tunnel">
+    <comp lib="2" loc="(2180,950)" name="Tunnel">
       <a name="label" val="wb_ram"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(220,1880)" name="Tunnel">
+    <comp lib="2" loc="(220,2180)" name="Tunnel">
       <a name="label" val="wb_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(220,830)" name="Tunnel">
+    <comp lib="2" loc="(220,950)" name="Tunnel">
       <a name="label" val="mem_imm"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(220,860)" name="Tunnel">
+    <comp lib="2" loc="(220,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(230,1180)" name="Tunnel">
+    <comp lib="2" loc="(230,1360)" name="Tunnel">
       <a name="label" val="wb_alu"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(230,860)" name="Tunnel">
+    <comp lib="2" loc="(230,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF12"/>
       <a name="width" val="6"/>
@@ -1013,7 +1094,7 @@
       <a name="label" val="id_instr"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(240,860)" name="Tunnel">
+    <comp lib="2" loc="(240,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF13"/>
       <a name="width" val="6"/>
@@ -1022,25 +1103,40 @@
       <a name="facing" val="east"/>
       <a name="label" val="stall"/>
     </comp>
-    <comp lib="2" loc="(250,860)" name="Tunnel">
+    <comp lib="2" loc="(250,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cIF14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(2830,1220)" name="Splitter">
+    <comp lib="2" loc="(260,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cIF15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(270,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cIF16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(280,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cIF17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(2830,1400)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(2830,1220)" name="Tunnel">
+    <comp lib="2" loc="(2830,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR2_2"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(2830,1570)" name="Splitter">
+    <comp lib="2" loc="(2830,1810)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(2830,1570)" name="Tunnel">
+    <comp lib="2" loc="(2830,1810)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR3_2"/>
       <a name="width" val="4"/>
@@ -1054,40 +1150,40 @@
       <a name="label" val="if_instr"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(2830,520)" name="Splitter">
+    <comp lib="2" loc="(2830,580)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(2830,520)" name="Tunnel">
+    <comp lib="2" loc="(2830,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR0_2"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(2830,870)" name="Splitter">
+    <comp lib="2" loc="(2830,990)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(2830,870)" name="Tunnel">
+    <comp lib="2" loc="(2830,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR1_2"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(2850,1180)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="rb2_8"/>
-    </comp>
-    <comp lib="2" loc="(2850,1190)" name="Tunnel">
-      <a name="label" val="rb2_9"/>
-    </comp>
-    <comp lib="2" loc="(2850,1200)" name="Tunnel">
-      <a name="label" val="rb2_10"/>
-    </comp>
-    <comp lib="2" loc="(2850,1210)" name="Tunnel">
-      <a name="label" val="rb2_11"/>
-    </comp>
     <comp lib="2" loc="(2850,130)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="_fi0"/>
+    </comp>
+    <comp lib="2" loc="(2850,1360)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="rb2_8"/>
+    </comp>
+    <comp lib="2" loc="(2850,1370)" name="Tunnel">
+      <a name="label" val="rb2_9"/>
+    </comp>
+    <comp lib="2" loc="(2850,1380)" name="Tunnel">
+      <a name="label" val="rb2_10"/>
+    </comp>
+    <comp lib="2" loc="(2850,1390)" name="Tunnel">
+      <a name="label" val="rb2_11"/>
     </comp>
     <comp lib="2" loc="(2850,140)" name="Tunnel">
       <a name="label" val="_fi1"/>
@@ -1095,27 +1191,27 @@
     <comp lib="2" loc="(2850,150)" name="Tunnel">
       <a name="label" val="_fi2"/>
     </comp>
-    <comp lib="2" loc="(2850,1530)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="rb3_8"/>
-    </comp>
-    <comp lib="2" loc="(2850,1540)" name="Tunnel">
-      <a name="label" val="rb3_9"/>
-    </comp>
-    <comp lib="2" loc="(2850,1550)" name="Tunnel">
-      <a name="label" val="rb3_10"/>
-    </comp>
-    <comp lib="2" loc="(2850,1560)" name="Tunnel">
-      <a name="label" val="rb3_11"/>
-    </comp>
     <comp lib="2" loc="(2850,160)" name="Tunnel">
       <a name="label" val="_fi3"/>
     </comp>
     <comp lib="2" loc="(2850,170)" name="Tunnel">
       <a name="label" val="_fi4"/>
     </comp>
+    <comp lib="2" loc="(2850,1770)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="rb3_8"/>
+    </comp>
+    <comp lib="2" loc="(2850,1780)" name="Tunnel">
+      <a name="label" val="rb3_9"/>
+    </comp>
+    <comp lib="2" loc="(2850,1790)" name="Tunnel">
+      <a name="label" val="rb3_10"/>
+    </comp>
     <comp lib="2" loc="(2850,180)" name="Tunnel">
       <a name="label" val="_fi5"/>
+    </comp>
+    <comp lib="2" loc="(2850,1800)" name="Tunnel">
+      <a name="label" val="rb3_11"/>
     </comp>
     <comp lib="2" loc="(2850,190)" name="Tunnel">
       <a name="label" val="_fi6"/>
@@ -1147,48 +1243,39 @@
     <comp lib="2" loc="(2850,280)" name="Tunnel">
       <a name="label" val="fi15"/>
     </comp>
-    <comp lib="2" loc="(2850,480)" name="Tunnel">
+    <comp lib="2" loc="(2850,540)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb0_8"/>
     </comp>
-    <comp lib="2" loc="(2850,490)" name="Tunnel">
+    <comp lib="2" loc="(2850,550)" name="Tunnel">
       <a name="label" val="rb0_9"/>
     </comp>
-    <comp lib="2" loc="(2850,500)" name="Tunnel">
+    <comp lib="2" loc="(2850,560)" name="Tunnel">
       <a name="label" val="rb0_10"/>
     </comp>
-    <comp lib="2" loc="(2850,510)" name="Tunnel">
+    <comp lib="2" loc="(2850,570)" name="Tunnel">
       <a name="label" val="rb0_11"/>
     </comp>
-    <comp lib="2" loc="(2850,830)" name="Tunnel">
+    <comp lib="2" loc="(2850,950)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb1_8"/>
     </comp>
-    <comp lib="2" loc="(2850,840)" name="Tunnel">
+    <comp lib="2" loc="(2850,960)" name="Tunnel">
       <a name="label" val="rb1_9"/>
     </comp>
-    <comp lib="2" loc="(2850,850)" name="Tunnel">
+    <comp lib="2" loc="(2850,970)" name="Tunnel">
       <a name="label" val="rb1_10"/>
     </comp>
-    <comp lib="2" loc="(2850,860)" name="Tunnel">
+    <comp lib="2" loc="(2850,980)" name="Tunnel">
       <a name="label" val="rb1_11"/>
     </comp>
-    <comp lib="2" loc="(3220,1220)" name="Splitter">
+    <comp lib="2" loc="(3220,1400)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(3220,1220)" name="Tunnel">
+    <comp lib="2" loc="(3220,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR2_3"/>
-      <a name="width" val="4"/>
-    </comp>
-    <comp lib="2" loc="(3220,1570)" name="Splitter">
-      <a name="fanout" val="4"/>
-      <a name="incoming" val="4"/>
-    </comp>
-    <comp lib="2" loc="(3220,1570)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="nibR3_3"/>
       <a name="width" val="4"/>
     </comp>
     <comp lib="2" loc="(3220,180)" name="Splitter">
@@ -1200,40 +1287,49 @@
       <a name="label" val="if_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(3220,520)" name="Splitter">
+    <comp lib="2" loc="(3220,1810)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(3220,520)" name="Tunnel">
+    <comp lib="2" loc="(3220,1810)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="nibR3_3"/>
+      <a name="width" val="4"/>
+    </comp>
+    <comp lib="2" loc="(3220,580)" name="Splitter">
+      <a name="fanout" val="4"/>
+      <a name="incoming" val="4"/>
+    </comp>
+    <comp lib="2" loc="(3220,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR0_3"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(3220,870)" name="Splitter">
+    <comp lib="2" loc="(3220,990)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(3220,870)" name="Tunnel">
+    <comp lib="2" loc="(3220,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR1_3"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(3240,1180)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="rb2_12"/>
-    </comp>
-    <comp lib="2" loc="(3240,1190)" name="Tunnel">
-      <a name="label" val="rb2_13"/>
-    </comp>
-    <comp lib="2" loc="(3240,1200)" name="Tunnel">
-      <a name="label" val="rb2_14"/>
-    </comp>
-    <comp lib="2" loc="(3240,1210)" name="Tunnel">
-      <a name="label" val="rb2_15"/>
-    </comp>
     <comp lib="2" loc="(3240,130)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="fi11"/>
+    </comp>
+    <comp lib="2" loc="(3240,1360)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="rb2_12"/>
+    </comp>
+    <comp lib="2" loc="(3240,1370)" name="Tunnel">
+      <a name="label" val="rb2_13"/>
+    </comp>
+    <comp lib="2" loc="(3240,1380)" name="Tunnel">
+      <a name="label" val="rb2_14"/>
+    </comp>
+    <comp lib="2" loc="(3240,1390)" name="Tunnel">
+      <a name="label" val="rb2_15"/>
     </comp>
     <comp lib="2" loc="(3240,140)" name="Tunnel">
       <a name="label" val="fi12"/>
@@ -1241,56 +1337,65 @@
     <comp lib="2" loc="(3240,150)" name="Tunnel">
       <a name="label" val="fi13"/>
     </comp>
-    <comp lib="2" loc="(3240,1530)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="rb3_12"/>
-    </comp>
-    <comp lib="2" loc="(3240,1540)" name="Tunnel">
-      <a name="label" val="rb3_13"/>
-    </comp>
-    <comp lib="2" loc="(3240,1550)" name="Tunnel">
-      <a name="label" val="rb3_14"/>
-    </comp>
-    <comp lib="2" loc="(3240,1560)" name="Tunnel">
-      <a name="label" val="rb3_15"/>
-    </comp>
     <comp lib="2" loc="(3240,160)" name="Tunnel">
       <a name="label" val="fi14"/>
     </comp>
     <comp lib="2" loc="(3240,170)" name="Tunnel">
       <a name="label" val="fi15"/>
     </comp>
-    <comp lib="2" loc="(3240,480)" name="Tunnel">
+    <comp lib="2" loc="(3240,1770)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="rb3_12"/>
+    </comp>
+    <comp lib="2" loc="(3240,1780)" name="Tunnel">
+      <a name="label" val="rb3_13"/>
+    </comp>
+    <comp lib="2" loc="(3240,1790)" name="Tunnel">
+      <a name="label" val="rb3_14"/>
+    </comp>
+    <comp lib="2" loc="(3240,1800)" name="Tunnel">
+      <a name="label" val="rb3_15"/>
+    </comp>
+    <comp lib="2" loc="(3240,540)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb0_12"/>
     </comp>
-    <comp lib="2" loc="(3240,490)" name="Tunnel">
+    <comp lib="2" loc="(3240,550)" name="Tunnel">
       <a name="label" val="rb0_13"/>
     </comp>
-    <comp lib="2" loc="(3240,500)" name="Tunnel">
+    <comp lib="2" loc="(3240,560)" name="Tunnel">
       <a name="label" val="rb0_14"/>
     </comp>
-    <comp lib="2" loc="(3240,510)" name="Tunnel">
+    <comp lib="2" loc="(3240,570)" name="Tunnel">
       <a name="label" val="rb0_15"/>
     </comp>
-    <comp lib="2" loc="(3240,830)" name="Tunnel">
+    <comp lib="2" loc="(3240,950)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb1_12"/>
     </comp>
-    <comp lib="2" loc="(3240,840)" name="Tunnel">
+    <comp lib="2" loc="(3240,960)" name="Tunnel">
       <a name="label" val="rb1_13"/>
     </comp>
-    <comp lib="2" loc="(3240,850)" name="Tunnel">
+    <comp lib="2" loc="(3240,970)" name="Tunnel">
       <a name="label" val="rb1_14"/>
     </comp>
-    <comp lib="2" loc="(3240,860)" name="Tunnel">
+    <comp lib="2" loc="(3240,980)" name="Tunnel">
       <a name="label" val="rb1_15"/>
     </comp>
-    <comp lib="2" loc="(3610,1340)" name="Splitter">
+    <comp lib="2" loc="(3610,1110)" name="Splitter">
       <a name="fanout" val="16"/>
       <a name="incoming" val="16"/>
     </comp>
-    <comp lib="2" loc="(3610,1340)" name="Tunnel">
+    <comp lib="2" loc="(3610,1110)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="r2"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3610,1520)" name="Splitter">
+      <a name="fanout" val="16"/>
+      <a name="incoming" val="16"/>
+    </comp>
+    <comp lib="2" loc="(3610,1520)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="r3"/>
       <a name="width" val="16"/>
@@ -1304,82 +1409,106 @@
       <a name="label" val="r0"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(3610,640)" name="Splitter">
+    <comp lib="2" loc="(3610,700)" name="Splitter">
       <a name="fanout" val="16"/>
       <a name="incoming" val="16"/>
     </comp>
-    <comp lib="2" loc="(3610,640)" name="Tunnel">
+    <comp lib="2" loc="(3610,700)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="r1"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(3610,990)" name="Splitter">
-      <a name="fanout" val="16"/>
-      <a name="incoming" val="16"/>
+    <comp lib="2" loc="(3630,1000)" name="Tunnel">
+      <a name="label" val="rb2_5"/>
     </comp>
-    <comp lib="2" loc="(3610,990)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="r2"/>
-      <a name="width" val="16"/>
+    <comp lib="2" loc="(3630,1010)" name="Tunnel">
+      <a name="label" val="rb2_6"/>
     </comp>
-    <comp lib="2" loc="(3630,1180)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="rb3_0"/>
+    <comp lib="2" loc="(3630,1020)" name="Tunnel">
+      <a name="label" val="rb2_7"/>
     </comp>
-    <comp lib="2" loc="(3630,1190)" name="Tunnel">
-      <a name="label" val="rb3_1"/>
+    <comp lib="2" loc="(3630,1030)" name="Tunnel">
+      <a name="label" val="rb2_8"/>
     </comp>
-    <comp lib="2" loc="(3630,1200)" name="Tunnel">
-      <a name="label" val="rb3_2"/>
+    <comp lib="2" loc="(3630,1040)" name="Tunnel">
+      <a name="label" val="rb2_9"/>
     </comp>
-    <comp lib="2" loc="(3630,1210)" name="Tunnel">
-      <a name="label" val="rb3_3"/>
+    <comp lib="2" loc="(3630,1050)" name="Tunnel">
+      <a name="label" val="rb2_10"/>
     </comp>
-    <comp lib="2" loc="(3630,1220)" name="Tunnel">
-      <a name="label" val="rb3_4"/>
+    <comp lib="2" loc="(3630,1060)" name="Tunnel">
+      <a name="label" val="rb2_11"/>
     </comp>
-    <comp lib="2" loc="(3630,1230)" name="Tunnel">
-      <a name="label" val="rb3_5"/>
+    <comp lib="2" loc="(3630,1070)" name="Tunnel">
+      <a name="label" val="rb2_12"/>
     </comp>
-    <comp lib="2" loc="(3630,1240)" name="Tunnel">
-      <a name="label" val="rb3_6"/>
+    <comp lib="2" loc="(3630,1080)" name="Tunnel">
+      <a name="label" val="rb2_13"/>
     </comp>
-    <comp lib="2" loc="(3630,1250)" name="Tunnel">
-      <a name="label" val="rb3_7"/>
+    <comp lib="2" loc="(3630,1090)" name="Tunnel">
+      <a name="label" val="rb2_14"/>
     </comp>
-    <comp lib="2" loc="(3630,1260)" name="Tunnel">
-      <a name="label" val="rb3_8"/>
-    </comp>
-    <comp lib="2" loc="(3630,1270)" name="Tunnel">
-      <a name="label" val="rb3_9"/>
-    </comp>
-    <comp lib="2" loc="(3630,1280)" name="Tunnel">
-      <a name="label" val="rb3_10"/>
-    </comp>
-    <comp lib="2" loc="(3630,1290)" name="Tunnel">
-      <a name="label" val="rb3_11"/>
+    <comp lib="2" loc="(3630,1100)" name="Tunnel">
+      <a name="label" val="rb2_15"/>
     </comp>
     <comp lib="2" loc="(3630,130)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb0_0"/>
     </comp>
-    <comp lib="2" loc="(3630,1300)" name="Tunnel">
-      <a name="label" val="rb3_12"/>
+    <comp lib="2" loc="(3630,1360)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="rb3_0"/>
     </comp>
-    <comp lib="2" loc="(3630,1310)" name="Tunnel">
-      <a name="label" val="rb3_13"/>
+    <comp lib="2" loc="(3630,1370)" name="Tunnel">
+      <a name="label" val="rb3_1"/>
     </comp>
-    <comp lib="2" loc="(3630,1320)" name="Tunnel">
-      <a name="label" val="rb3_14"/>
+    <comp lib="2" loc="(3630,1380)" name="Tunnel">
+      <a name="label" val="rb3_2"/>
     </comp>
-    <comp lib="2" loc="(3630,1330)" name="Tunnel">
-      <a name="label" val="rb3_15"/>
+    <comp lib="2" loc="(3630,1390)" name="Tunnel">
+      <a name="label" val="rb3_3"/>
     </comp>
     <comp lib="2" loc="(3630,140)" name="Tunnel">
       <a name="label" val="rb0_1"/>
     </comp>
+    <comp lib="2" loc="(3630,1400)" name="Tunnel">
+      <a name="label" val="rb3_4"/>
+    </comp>
+    <comp lib="2" loc="(3630,1410)" name="Tunnel">
+      <a name="label" val="rb3_5"/>
+    </comp>
+    <comp lib="2" loc="(3630,1420)" name="Tunnel">
+      <a name="label" val="rb3_6"/>
+    </comp>
+    <comp lib="2" loc="(3630,1430)" name="Tunnel">
+      <a name="label" val="rb3_7"/>
+    </comp>
+    <comp lib="2" loc="(3630,1440)" name="Tunnel">
+      <a name="label" val="rb3_8"/>
+    </comp>
+    <comp lib="2" loc="(3630,1450)" name="Tunnel">
+      <a name="label" val="rb3_9"/>
+    </comp>
+    <comp lib="2" loc="(3630,1460)" name="Tunnel">
+      <a name="label" val="rb3_10"/>
+    </comp>
+    <comp lib="2" loc="(3630,1470)" name="Tunnel">
+      <a name="label" val="rb3_11"/>
+    </comp>
+    <comp lib="2" loc="(3630,1480)" name="Tunnel">
+      <a name="label" val="rb3_12"/>
+    </comp>
+    <comp lib="2" loc="(3630,1490)" name="Tunnel">
+      <a name="label" val="rb3_13"/>
+    </comp>
     <comp lib="2" loc="(3630,150)" name="Tunnel">
       <a name="label" val="rb0_2"/>
+    </comp>
+    <comp lib="2" loc="(3630,1500)" name="Tunnel">
+      <a name="label" val="rb3_14"/>
+    </comp>
+    <comp lib="2" loc="(3630,1510)" name="Tunnel">
+      <a name="label" val="rb3_15"/>
     </comp>
     <comp lib="2" loc="(3630,160)" name="Tunnel">
       <a name="label" val="rb0_3"/>
@@ -1420,181 +1549,160 @@
     <comp lib="2" loc="(3630,280)" name="Tunnel">
       <a name="label" val="rb0_15"/>
     </comp>
-    <comp lib="2" loc="(3630,480)" name="Tunnel">
+    <comp lib="2" loc="(3630,540)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb1_0"/>
     </comp>
-    <comp lib="2" loc="(3630,490)" name="Tunnel">
+    <comp lib="2" loc="(3630,550)" name="Tunnel">
       <a name="label" val="rb1_1"/>
     </comp>
-    <comp lib="2" loc="(3630,500)" name="Tunnel">
+    <comp lib="2" loc="(3630,560)" name="Tunnel">
       <a name="label" val="rb1_2"/>
     </comp>
-    <comp lib="2" loc="(3630,510)" name="Tunnel">
+    <comp lib="2" loc="(3630,570)" name="Tunnel">
       <a name="label" val="rb1_3"/>
     </comp>
-    <comp lib="2" loc="(3630,520)" name="Tunnel">
+    <comp lib="2" loc="(3630,580)" name="Tunnel">
       <a name="label" val="rb1_4"/>
     </comp>
-    <comp lib="2" loc="(3630,530)" name="Tunnel">
+    <comp lib="2" loc="(3630,590)" name="Tunnel">
       <a name="label" val="rb1_5"/>
     </comp>
-    <comp lib="2" loc="(3630,540)" name="Tunnel">
+    <comp lib="2" loc="(3630,600)" name="Tunnel">
       <a name="label" val="rb1_6"/>
     </comp>
-    <comp lib="2" loc="(3630,550)" name="Tunnel">
+    <comp lib="2" loc="(3630,610)" name="Tunnel">
       <a name="label" val="rb1_7"/>
     </comp>
-    <comp lib="2" loc="(3630,560)" name="Tunnel">
+    <comp lib="2" loc="(3630,620)" name="Tunnel">
       <a name="label" val="rb1_8"/>
     </comp>
-    <comp lib="2" loc="(3630,570)" name="Tunnel">
+    <comp lib="2" loc="(3630,630)" name="Tunnel">
       <a name="label" val="rb1_9"/>
     </comp>
-    <comp lib="2" loc="(3630,580)" name="Tunnel">
+    <comp lib="2" loc="(3630,640)" name="Tunnel">
       <a name="label" val="rb1_10"/>
     </comp>
-    <comp lib="2" loc="(3630,590)" name="Tunnel">
+    <comp lib="2" loc="(3630,650)" name="Tunnel">
       <a name="label" val="rb1_11"/>
     </comp>
-    <comp lib="2" loc="(3630,600)" name="Tunnel">
+    <comp lib="2" loc="(3630,660)" name="Tunnel">
       <a name="label" val="rb1_12"/>
     </comp>
-    <comp lib="2" loc="(3630,610)" name="Tunnel">
+    <comp lib="2" loc="(3630,670)" name="Tunnel">
       <a name="label" val="rb1_13"/>
     </comp>
-    <comp lib="2" loc="(3630,620)" name="Tunnel">
+    <comp lib="2" loc="(3630,680)" name="Tunnel">
       <a name="label" val="rb1_14"/>
     </comp>
-    <comp lib="2" loc="(3630,630)" name="Tunnel">
+    <comp lib="2" loc="(3630,690)" name="Tunnel">
       <a name="label" val="rb1_15"/>
     </comp>
-    <comp lib="2" loc="(3630,830)" name="Tunnel">
+    <comp lib="2" loc="(3630,950)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb2_0"/>
     </comp>
-    <comp lib="2" loc="(3630,840)" name="Tunnel">
+    <comp lib="2" loc="(3630,960)" name="Tunnel">
       <a name="label" val="rb2_1"/>
     </comp>
-    <comp lib="2" loc="(3630,850)" name="Tunnel">
+    <comp lib="2" loc="(3630,970)" name="Tunnel">
       <a name="label" val="rb2_2"/>
     </comp>
-    <comp lib="2" loc="(3630,860)" name="Tunnel">
+    <comp lib="2" loc="(3630,980)" name="Tunnel">
       <a name="label" val="rb2_3"/>
     </comp>
-    <comp lib="2" loc="(3630,870)" name="Tunnel">
+    <comp lib="2" loc="(3630,990)" name="Tunnel">
       <a name="label" val="rb2_4"/>
     </comp>
-    <comp lib="2" loc="(3630,880)" name="Tunnel">
-      <a name="label" val="rb2_5"/>
-    </comp>
-    <comp lib="2" loc="(3630,890)" name="Tunnel">
-      <a name="label" val="rb2_6"/>
-    </comp>
-    <comp lib="2" loc="(3630,900)" name="Tunnel">
-      <a name="label" val="rb2_7"/>
-    </comp>
-    <comp lib="2" loc="(3630,910)" name="Tunnel">
-      <a name="label" val="rb2_8"/>
-    </comp>
-    <comp lib="2" loc="(3630,920)" name="Tunnel">
-      <a name="label" val="rb2_9"/>
-    </comp>
-    <comp lib="2" loc="(3630,930)" name="Tunnel">
-      <a name="label" val="rb2_10"/>
-    </comp>
-    <comp lib="2" loc="(3630,940)" name="Tunnel">
-      <a name="label" val="rb2_11"/>
-    </comp>
-    <comp lib="2" loc="(3630,950)" name="Tunnel">
-      <a name="label" val="rb2_12"/>
-    </comp>
-    <comp lib="2" loc="(3630,960)" name="Tunnel">
-      <a name="label" val="rb2_13"/>
-    </comp>
-    <comp lib="2" loc="(3630,970)" name="Tunnel">
-      <a name="label" val="rb2_14"/>
-    </comp>
-    <comp lib="2" loc="(3630,980)" name="Tunnel">
-      <a name="label" val="rb2_15"/>
-    </comp>
-    <comp lib="2" loc="(370,2920)" name="Tunnel">
+    <comp lib="2" loc="(370,3400)" name="Tunnel">
       <a name="label" val="cIF0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,2940)" name="Tunnel">
+    <comp lib="2" loc="(370,3420)" name="Tunnel">
       <a name="label" val="cIF1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,2960)" name="Tunnel">
+    <comp lib="2" loc="(370,3440)" name="Tunnel">
       <a name="label" val="cIF2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,2980)" name="Tunnel">
+    <comp lib="2" loc="(370,3460)" name="Tunnel">
       <a name="label" val="cIF3"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3000)" name="Tunnel">
+    <comp lib="2" loc="(370,3480)" name="Tunnel">
       <a name="label" val="cIF4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3020)" name="Tunnel">
+    <comp lib="2" loc="(370,3500)" name="Tunnel">
       <a name="label" val="cIF5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3040)" name="Tunnel">
+    <comp lib="2" loc="(370,3520)" name="Tunnel">
       <a name="label" val="cIF6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3060)" name="Tunnel">
+    <comp lib="2" loc="(370,3540)" name="Tunnel">
       <a name="label" val="cIF7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3080)" name="Tunnel">
+    <comp lib="2" loc="(370,3560)" name="Tunnel">
       <a name="label" val="cIF8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3100)" name="Tunnel">
+    <comp lib="2" loc="(370,3580)" name="Tunnel">
       <a name="label" val="cIF9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3120)" name="Tunnel">
+    <comp lib="2" loc="(370,3600)" name="Tunnel">
       <a name="label" val="cIF10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3140)" name="Tunnel">
+    <comp lib="2" loc="(370,3620)" name="Tunnel">
       <a name="label" val="cIF11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3160)" name="Tunnel">
+    <comp lib="2" loc="(370,3640)" name="Tunnel">
       <a name="label" val="cIF12"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3180)" name="Tunnel">
+    <comp lib="2" loc="(370,3660)" name="Tunnel">
       <a name="label" val="cIF13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(370,3200)" name="Tunnel">
+    <comp lib="2" loc="(370,3680)" name="Tunnel">
       <a name="label" val="cIF14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(400,1170)" name="Tunnel">
+    <comp lib="2" loc="(370,3700)" name="Tunnel">
+      <a name="label" val="cIF15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(370,3720)" name="Tunnel">
+      <a name="label" val="cIF16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(370,3740)" name="Tunnel">
+      <a name="label" val="cIF17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(400,1350)" name="Tunnel">
       <a name="label" val="if_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(400,1190)" name="Tunnel">
+    <comp lib="2" loc="(400,1370)" name="Tunnel">
       <a name="label" val="if_instr"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(400,1210)" name="Tunnel">
+    <comp lib="2" loc="(400,1390)" name="Tunnel">
       <a name="label" val="if_imm"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(4000,1220)" name="Splitter">
+    <comp lib="2" loc="(4000,1400)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(4000,1220)" name="Tunnel">
+    <comp lib="2" loc="(4000,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR3_0"/>
       <a name="width" val="4"/>
@@ -1608,40 +1716,40 @@
       <a name="label" val="nibR0_0"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4000,520)" name="Splitter">
+    <comp lib="2" loc="(4000,580)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(4000,520)" name="Tunnel">
+    <comp lib="2" loc="(4000,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR1_0"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4000,870)" name="Splitter">
+    <comp lib="2" loc="(4000,990)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(4000,870)" name="Tunnel">
+    <comp lib="2" loc="(4000,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR2_0"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4020,1180)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="rb3_0"/>
-    </comp>
-    <comp lib="2" loc="(4020,1190)" name="Tunnel">
-      <a name="label" val="rb3_1"/>
-    </comp>
-    <comp lib="2" loc="(4020,1200)" name="Tunnel">
-      <a name="label" val="rb3_2"/>
-    </comp>
-    <comp lib="2" loc="(4020,1210)" name="Tunnel">
-      <a name="label" val="rb3_3"/>
-    </comp>
     <comp lib="2" loc="(4020,130)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb0_0"/>
+    </comp>
+    <comp lib="2" loc="(4020,1360)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="rb3_0"/>
+    </comp>
+    <comp lib="2" loc="(4020,1370)" name="Tunnel">
+      <a name="label" val="rb3_1"/>
+    </comp>
+    <comp lib="2" loc="(4020,1380)" name="Tunnel">
+      <a name="label" val="rb3_2"/>
+    </comp>
+    <comp lib="2" loc="(4020,1390)" name="Tunnel">
+      <a name="label" val="rb3_3"/>
     </comp>
     <comp lib="2" loc="(4020,140)" name="Tunnel">
       <a name="label" val="rb0_1"/>
@@ -1652,33 +1760,33 @@
     <comp lib="2" loc="(4020,160)" name="Tunnel">
       <a name="label" val="rb0_3"/>
     </comp>
-    <comp lib="2" loc="(4020,480)" name="Tunnel">
+    <comp lib="2" loc="(4020,540)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb1_0"/>
     </comp>
-    <comp lib="2" loc="(4020,490)" name="Tunnel">
+    <comp lib="2" loc="(4020,550)" name="Tunnel">
       <a name="label" val="rb1_1"/>
     </comp>
-    <comp lib="2" loc="(4020,500)" name="Tunnel">
+    <comp lib="2" loc="(4020,560)" name="Tunnel">
       <a name="label" val="rb1_2"/>
     </comp>
-    <comp lib="2" loc="(4020,510)" name="Tunnel">
+    <comp lib="2" loc="(4020,570)" name="Tunnel">
       <a name="label" val="rb1_3"/>
     </comp>
-    <comp lib="2" loc="(4020,830)" name="Tunnel">
+    <comp lib="2" loc="(4020,950)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb2_0"/>
     </comp>
-    <comp lib="2" loc="(4020,840)" name="Tunnel">
+    <comp lib="2" loc="(4020,960)" name="Tunnel">
       <a name="label" val="rb2_1"/>
     </comp>
-    <comp lib="2" loc="(4020,850)" name="Tunnel">
+    <comp lib="2" loc="(4020,970)" name="Tunnel">
       <a name="label" val="rb2_2"/>
     </comp>
-    <comp lib="2" loc="(4020,860)" name="Tunnel">
+    <comp lib="2" loc="(4020,980)" name="Tunnel">
       <a name="label" val="rb2_3"/>
     </comp>
-    <comp lib="2" loc="(4080,1210)" name="Tunnel">
+    <comp lib="2" loc="(4080,1390)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR3_3"/>
       <a name="width" val="4"/>
@@ -1688,17 +1796,17 @@
       <a name="label" val="nibR0_3"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4080,510)" name="Tunnel">
+    <comp lib="2" loc="(4080,570)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR1_3"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4080,860)" name="Tunnel">
+    <comp lib="2" loc="(4080,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR2_3"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4100,1210)" name="Tunnel">
+    <comp lib="2" loc="(4100,1390)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
@@ -1706,19 +1814,19 @@
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(4100,510)" name="Tunnel">
+    <comp lib="2" loc="(4100,570)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(4100,860)" name="Tunnel">
+    <comp lib="2" loc="(4100,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(4390,1220)" name="Splitter">
+    <comp lib="2" loc="(4390,1400)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(4390,1220)" name="Tunnel">
+    <comp lib="2" loc="(4390,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR3_1"/>
       <a name="width" val="4"/>
@@ -1732,40 +1840,40 @@
       <a name="label" val="nibR0_1"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4390,520)" name="Splitter">
+    <comp lib="2" loc="(4390,580)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(4390,520)" name="Tunnel">
+    <comp lib="2" loc="(4390,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR1_1"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4390,870)" name="Splitter">
+    <comp lib="2" loc="(4390,990)" name="Splitter">
       <a name="fanout" val="4"/>
       <a name="incoming" val="4"/>
     </comp>
-    <comp lib="2" loc="(4390,870)" name="Tunnel">
+    <comp lib="2" loc="(4390,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="nibR2_1"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4410,1180)" name="Tunnel">
-      <a name="facing" val="south"/>
-      <a name="label" val="rb3_4"/>
-    </comp>
-    <comp lib="2" loc="(4410,1190)" name="Tunnel">
-      <a name="label" val="rb3_5"/>
-    </comp>
-    <comp lib="2" loc="(4410,1200)" name="Tunnel">
-      <a name="label" val="rb3_6"/>
-    </comp>
-    <comp lib="2" loc="(4410,1210)" name="Tunnel">
-      <a name="label" val="rb3_7"/>
-    </comp>
     <comp lib="2" loc="(4410,130)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb0_4"/>
+    </comp>
+    <comp lib="2" loc="(4410,1360)" name="Tunnel">
+      <a name="facing" val="south"/>
+      <a name="label" val="rb3_4"/>
+    </comp>
+    <comp lib="2" loc="(4410,1370)" name="Tunnel">
+      <a name="label" val="rb3_5"/>
+    </comp>
+    <comp lib="2" loc="(4410,1380)" name="Tunnel">
+      <a name="label" val="rb3_6"/>
+    </comp>
+    <comp lib="2" loc="(4410,1390)" name="Tunnel">
+      <a name="label" val="rb3_7"/>
     </comp>
     <comp lib="2" loc="(4410,140)" name="Tunnel">
       <a name="label" val="rb0_5"/>
@@ -1776,33 +1884,33 @@
     <comp lib="2" loc="(4410,160)" name="Tunnel">
       <a name="label" val="rb0_7"/>
     </comp>
-    <comp lib="2" loc="(4410,480)" name="Tunnel">
+    <comp lib="2" loc="(4410,540)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb1_4"/>
     </comp>
-    <comp lib="2" loc="(4410,490)" name="Tunnel">
+    <comp lib="2" loc="(4410,550)" name="Tunnel">
       <a name="label" val="rb1_5"/>
     </comp>
-    <comp lib="2" loc="(4410,500)" name="Tunnel">
+    <comp lib="2" loc="(4410,560)" name="Tunnel">
       <a name="label" val="rb1_6"/>
     </comp>
-    <comp lib="2" loc="(4410,510)" name="Tunnel">
+    <comp lib="2" loc="(4410,570)" name="Tunnel">
       <a name="label" val="rb1_7"/>
     </comp>
-    <comp lib="2" loc="(4410,830)" name="Tunnel">
+    <comp lib="2" loc="(4410,950)" name="Tunnel">
       <a name="facing" val="south"/>
       <a name="label" val="rb2_4"/>
     </comp>
-    <comp lib="2" loc="(4410,840)" name="Tunnel">
+    <comp lib="2" loc="(4410,960)" name="Tunnel">
       <a name="label" val="rb2_5"/>
     </comp>
-    <comp lib="2" loc="(4410,850)" name="Tunnel">
+    <comp lib="2" loc="(4410,970)" name="Tunnel">
       <a name="label" val="rb2_6"/>
     </comp>
-    <comp lib="2" loc="(4410,860)" name="Tunnel">
+    <comp lib="2" loc="(4410,980)" name="Tunnel">
       <a name="label" val="rb2_7"/>
     </comp>
-    <comp lib="2" loc="(4470,1210)" name="Tunnel">
+    <comp lib="2" loc="(4470,1390)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR3_2"/>
       <a name="width" val="4"/>
@@ -1812,17 +1920,17 @@
       <a name="label" val="nibR0_2"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4470,510)" name="Tunnel">
+    <comp lib="2" loc="(4470,570)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR1_2"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4470,860)" name="Tunnel">
+    <comp lib="2" loc="(4470,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR2_2"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4490,1210)" name="Tunnel">
+    <comp lib="2" loc="(4490,1390)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
@@ -1830,15 +1938,15 @@
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(4490,510)" name="Tunnel">
+    <comp lib="2" loc="(4490,570)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(4490,860)" name="Tunnel">
+    <comp lib="2" loc="(4490,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(4860,1210)" name="Tunnel">
+    <comp lib="2" loc="(4860,1390)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR3_1"/>
       <a name="width" val="4"/>
@@ -1848,17 +1956,17 @@
       <a name="label" val="nibR0_1"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4860,510)" name="Tunnel">
+    <comp lib="2" loc="(4860,570)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR1_1"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4860,860)" name="Tunnel">
+    <comp lib="2" loc="(4860,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR2_1"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(4880,1210)" name="Tunnel">
+    <comp lib="2" loc="(4880,1390)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
@@ -1866,30 +1974,30 @@
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(4880,510)" name="Tunnel">
+    <comp lib="2" loc="(4880,570)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(4880,860)" name="Tunnel">
+    <comp lib="2" loc="(4880,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(500,860)" name="Tunnel">
+    <comp lib="2" loc="(500,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(510,860)" name="Tunnel">
+    <comp lib="2" loc="(510,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(520,860)" name="Tunnel">
+    <comp lib="2" loc="(520,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(5250,1210)" name="Tunnel">
+    <comp lib="2" loc="(5250,1390)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR3_0"/>
       <a name="width" val="4"/>
@@ -1899,17 +2007,17 @@
       <a name="label" val="nibR0_0"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(5250,510)" name="Tunnel">
+    <comp lib="2" loc="(5250,570)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR1_0"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(5250,860)" name="Tunnel">
+    <comp lib="2" loc="(5250,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="nibR2_0"/>
       <a name="width" val="4"/>
     </comp>
-    <comp lib="2" loc="(5270,1210)" name="Tunnel">
+    <comp lib="2" loc="(5270,1390)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
@@ -1917,15 +2025,15 @@
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(5270,510)" name="Tunnel">
+    <comp lib="2" loc="(5270,570)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(5270,860)" name="Tunnel">
+    <comp lib="2" loc="(5270,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="z1h"/>
     </comp>
-    <comp lib="2" loc="(530,860)" name="Tunnel">
+    <comp lib="2" loc="(530,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID3"/>
       <a name="width" val="6"/>
@@ -2181,12 +2289,12 @@
       <a name="label" val="id_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(540,2920)" name="Tunnel">
+    <comp lib="2" loc="(540,3400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="id_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(540,860)" name="Tunnel">
+    <comp lib="2" loc="(540,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID4"/>
       <a name="width" val="6"/>
@@ -2200,55 +2308,55 @@
       <a name="facing" val="east"/>
       <a name="label" val="ns"/>
     </comp>
-    <comp lib="2" loc="(550,1530)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="mem_pc"/>
-      <a name="width" val="16"/>
-    </comp>
-    <comp lib="2" loc="(550,1550)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="one1"/>
-    </comp>
-    <comp lib="2" loc="(550,1570)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
     <comp lib="2" loc="(550,170)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(550,480)" name="Tunnel">
+    <comp lib="2" loc="(550,1770)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="mem_pc"/>
+      <a name="width" val="16"/>
+    </comp>
+    <comp lib="2" loc="(550,1790)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="one1"/>
+    </comp>
+    <comp lib="2" loc="(550,1810)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(550,540)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="id_imm"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(550,500)" name="Tunnel">
+    <comp lib="2" loc="(550,560)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(550,520)" name="Tunnel">
+    <comp lib="2" loc="(550,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(550,830)" name="Tunnel">
+    <comp lib="2" loc="(550,950)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(550,850)" name="Tunnel">
+    <comp lib="2" loc="(550,970)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(550,860)" name="Tunnel">
+    <comp lib="2" loc="(550,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(550,870)" name="Tunnel">
+    <comp lib="2" loc="(550,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(560,860)" name="Tunnel">
+    <comp lib="2" loc="(560,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID6"/>
       <a name="width" val="6"/>
@@ -2256,60 +2364,64 @@
     <comp lib="2" loc="(5620,450)" name="Tunnel">
       <a name="label" val="reads_flags"/>
     </comp>
-    <comp lib="2" loc="(570,1170)" name="Tunnel">
+    <comp lib="2" loc="(570,1350)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(570,1180)" name="Tunnel">
+    <comp lib="2" loc="(570,1360)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(570,1190)" name="Tunnel">
+    <comp lib="2" loc="(570,1370)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(570,1200)" name="Tunnel">
+    <comp lib="2" loc="(570,1380)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(570,1210)" name="Tunnel">
+    <comp lib="2" loc="(570,1390)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="id_instr"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(570,1220)" name="Tunnel">
+    <comp lib="2" loc="(570,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(570,1230)" name="Tunnel">
+    <comp lib="2" loc="(570,1410)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="zf_reg"/>
     </comp>
-    <comp lib="2" loc="(570,1250)" name="Tunnel">
+    <comp lib="2" loc="(570,1430)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="cf_reg"/>
     </comp>
-    <comp lib="2" loc="(570,1270)" name="Tunnel">
+    <comp lib="2" loc="(570,1450)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="w_we"/>
     </comp>
-    <comp lib="2" loc="(570,1290)" name="Tunnel">
+    <comp lib="2" loc="(570,1470)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="wb_rd_q"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="2" loc="(570,1310)" name="Tunnel">
+    <comp lib="2" loc="(570,1490)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="w_wdata"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(570,860)" name="Tunnel">
+    <comp lib="2" loc="(570,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(580,1590)" name="Tunnel">
+    <comp lib="2" loc="(580,1010)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
+    </comp>
+    <comp lib="2" loc="(580,1830)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
@@ -2317,18 +2429,14 @@
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(580,540)" name="Tunnel">
+    <comp lib="2" loc="(580,600)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(580,860)" name="Tunnel">
+    <comp lib="2" loc="(580,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID8"/>
       <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(580,890)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
     </comp>
     <comp lib="2" loc="(5810,120)" name="Tunnel">
       <a name="facing" val="east"/>
@@ -2408,16 +2516,16 @@
     <comp lib="2" loc="(5840,370)" name="Tunnel">
       <a name="label" val="mem_fw"/>
     </comp>
-    <comp lib="2" loc="(590,860)" name="Tunnel">
+    <comp lib="2" loc="(590,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(600,1240)" name="Tunnel">
+    <comp lib="2" loc="(600,1420)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(600,860)" name="Tunnel">
+    <comp lib="2" loc="(600,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID10"/>
       <a name="width" val="6"/>
@@ -2463,19 +2571,19 @@
       <a name="label" val="id_imm"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(610,1530)" name="Tunnel">
+    <comp lib="2" loc="(610,1770)" name="Tunnel">
       <a name="label" val="wb_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(610,480)" name="Tunnel">
+    <comp lib="2" loc="(610,540)" name="Tunnel">
       <a name="label" val="ex_imm"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(610,830)" name="Tunnel">
+    <comp lib="2" loc="(610,950)" name="Tunnel">
       <a name="label" val="mem_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(610,860)" name="Tunnel">
+    <comp lib="2" loc="(610,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID11"/>
       <a name="width" val="6"/>
@@ -2502,7 +2610,7 @@
       <a name="label" val="z16"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(620,860)" name="Tunnel">
+    <comp lib="2" loc="(620,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID12"/>
       <a name="width" val="6"/>
@@ -2521,16 +2629,16 @@
     <comp lib="2" loc="(6220,430)" name="Tunnel">
       <a name="label" val="any_fw"/>
     </comp>
-    <comp lib="2" loc="(630,1180)" name="Tunnel">
+    <comp lib="2" loc="(630,1360)" name="Tunnel">
       <a name="label" val="wb_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(630,860)" name="Tunnel">
+    <comp lib="2" loc="(630,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(640,860)" name="Tunnel">
+    <comp lib="2" loc="(640,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cID14"/>
       <a name="width" val="6"/>
@@ -2546,6 +2654,16 @@
     <comp lib="2" loc="(6460,130)" name="Tunnel">
       <a name="label" val="flag_stall"/>
     </comp>
+    <comp lib="2" loc="(650,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cID15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(660,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cID16"/>
+      <a name="width" val="6"/>
+    </comp>
     <comp lib="2" loc="(6660,110)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="dhz"/>
@@ -2553,6 +2671,11 @@
     <comp lib="2" loc="(6660,150)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="flag_stall"/>
+    </comp>
+    <comp lib="2" loc="(670,980)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="cID17"/>
+      <a name="width" val="6"/>
     </comp>
     <comp lib="2" loc="(6710,130)" name="Tunnel">
       <a name="label" val="stall"/>
@@ -2610,122 +2733,134 @@
       <a name="facing" val="east"/>
       <a name="label" val="stall"/>
     </comp>
-    <comp lib="2" loc="(760,2920)" name="Tunnel">
+    <comp lib="2" loc="(760,3400)" name="Tunnel">
       <a name="label" val="cID0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,2940)" name="Tunnel">
+    <comp lib="2" loc="(760,3420)" name="Tunnel">
       <a name="label" val="cID1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,2960)" name="Tunnel">
+    <comp lib="2" loc="(760,3440)" name="Tunnel">
       <a name="label" val="cID2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,2980)" name="Tunnel">
+    <comp lib="2" loc="(760,3460)" name="Tunnel">
       <a name="label" val="cID3"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3000)" name="Tunnel">
+    <comp lib="2" loc="(760,3480)" name="Tunnel">
       <a name="label" val="cID4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3020)" name="Tunnel">
+    <comp lib="2" loc="(760,3500)" name="Tunnel">
       <a name="label" val="cID5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3040)" name="Tunnel">
+    <comp lib="2" loc="(760,3520)" name="Tunnel">
       <a name="label" val="cID6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3060)" name="Tunnel">
+    <comp lib="2" loc="(760,3540)" name="Tunnel">
       <a name="label" val="cID7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3080)" name="Tunnel">
+    <comp lib="2" loc="(760,3560)" name="Tunnel">
       <a name="label" val="cID8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3100)" name="Tunnel">
+    <comp lib="2" loc="(760,3580)" name="Tunnel">
       <a name="label" val="cID9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3120)" name="Tunnel">
+    <comp lib="2" loc="(760,3600)" name="Tunnel">
       <a name="label" val="cID10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3140)" name="Tunnel">
+    <comp lib="2" loc="(760,3620)" name="Tunnel">
       <a name="label" val="cID11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3160)" name="Tunnel">
+    <comp lib="2" loc="(760,3640)" name="Tunnel">
       <a name="label" val="cID12"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3180)" name="Tunnel">
+    <comp lib="2" loc="(760,3660)" name="Tunnel">
       <a name="label" val="cID13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(760,3200)" name="Tunnel">
+    <comp lib="2" loc="(760,3680)" name="Tunnel">
       <a name="label" val="cID14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(790,1170)" name="Tunnel">
+    <comp lib="2" loc="(760,3700)" name="Tunnel">
+      <a name="label" val="cID15"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(760,3720)" name="Tunnel">
+      <a name="label" val="cID16"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(760,3740)" name="Tunnel">
+      <a name="label" val="cID17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(790,1350)" name="Tunnel">
       <a name="label" val="id_vrd"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(790,1190)" name="Tunnel">
+    <comp lib="2" loc="(790,1370)" name="Tunnel">
       <a name="label" val="id_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(790,1210)" name="Tunnel">
+    <comp lib="2" loc="(790,1390)" name="Tunnel">
       <a name="label" val="r0"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(790,1230)" name="Tunnel">
+    <comp lib="2" loc="(790,1410)" name="Tunnel">
       <a name="label" val="r1"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(790,1250)" name="Tunnel">
+    <comp lib="2" loc="(790,1430)" name="Tunnel">
       <a name="label" val="r2"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(790,1270)" name="Tunnel">
+    <comp lib="2" loc="(790,1450)" name="Tunnel">
       <a name="label" val="r3"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(790,1290)" name="Tunnel">
+    <comp lib="2" loc="(790,1470)" name="Tunnel">
       <a name="label" val="id_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(790,1310)" name="Tunnel">
+    <comp lib="2" loc="(790,1490)" name="Tunnel">
       <a name="label" val="id_rd"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="2" loc="(790,1330)" name="Tunnel">
+    <comp lib="2" loc="(790,1510)" name="Tunnel">
       <a name="label" val="id_rs"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="2" loc="(790,1350)" name="Tunnel">
+    <comp lib="2" loc="(790,1530)" name="Tunnel">
       <a name="label" val="id_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(890,860)" name="Tunnel">
+    <comp lib="2" loc="(890,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(900,860)" name="Tunnel">
+    <comp lib="2" loc="(900,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(910,860)" name="Tunnel">
+    <comp lib="2" loc="(910,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(920,860)" name="Tunnel">
+    <comp lib="2" loc="(920,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX3"/>
       <a name="width" val="6"/>
@@ -2739,84 +2874,84 @@
       <a name="facing" val="east"/>
       <a name="label" val="ns"/>
     </comp>
-    <comp lib="2" loc="(930,1530)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_z"/>
-    </comp>
-    <comp lib="2" loc="(930,1550)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="wb_fw"/>
-    </comp>
-    <comp lib="2" loc="(930,1570)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="clk"/>
-    </comp>
     <comp lib="2" loc="(930,170)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(930,2920)" name="Tunnel">
+    <comp lib="2" loc="(930,1770)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_z"/>
+    </comp>
+    <comp lib="2" loc="(930,1790)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="wb_fw"/>
+    </comp>
+    <comp lib="2" loc="(930,1810)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="clk"/>
+    </comp>
+    <comp lib="2" loc="(930,3400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_op"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(930,480)" name="Tunnel">
+    <comp lib="2" loc="(930,540)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="id_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(930,500)" name="Tunnel">
+    <comp lib="2" loc="(930,560)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(930,520)" name="Tunnel">
+    <comp lib="2" loc="(930,580)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(930,860)" name="Tunnel">
+    <comp lib="2" loc="(930,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(940,1180)" name="Tunnel">
+    <comp lib="2" loc="(940,1360)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="mem_rd"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="2" loc="(940,1200)" name="Tunnel">
+    <comp lib="2" loc="(940,1380)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(940,1220)" name="Tunnel">
+    <comp lib="2" loc="(940,1400)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(940,860)" name="Tunnel">
+    <comp lib="2" loc="(940,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(950,1170)" name="Tunnel">
+    <comp lib="2" loc="(950,1350)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_ctrl"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(950,1190)" name="Tunnel">
+    <comp lib="2" loc="(950,1370)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_vrd"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(950,1210)" name="Tunnel">
+    <comp lib="2" loc="(950,1390)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_vrs"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(950,860)" name="Tunnel">
+    <comp lib="2" loc="(950,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(960,1590)" name="Tunnel">
+    <comp lib="2" loc="(960,1830)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
@@ -2824,60 +2959,60 @@
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(960,540)" name="Tunnel">
+    <comp lib="2" loc="(960,600)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(960,830)" name="Tunnel">
+    <comp lib="2" loc="(960,950)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="ex_alu_z"/>
     </comp>
-    <comp lib="2" loc="(960,850)" name="Tunnel">
+    <comp lib="2" loc="(960,970)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="one1"/>
     </comp>
-    <comp lib="2" loc="(960,860)" name="Tunnel">
+    <comp lib="2" loc="(960,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(960,870)" name="Tunnel">
+    <comp lib="2" loc="(960,990)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="clk"/>
     </comp>
-    <comp lib="2" loc="(970,1240)" name="Tunnel">
+    <comp lib="2" loc="(970,1420)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="rst"/>
     </comp>
-    <comp lib="2" loc="(970,860)" name="Tunnel">
+    <comp lib="2" loc="(970,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(980,860)" name="Tunnel">
+    <comp lib="2" loc="(980,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX9"/>
       <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(990,1010)" name="Tunnel">
+      <a name="facing" val="north"/>
+      <a name="label" val="rst"/>
     </comp>
     <comp lib="2" loc="(990,130)" name="Tunnel">
       <a name="label" val="id_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(990,1530)" name="Tunnel">
+    <comp lib="2" loc="(990,1770)" name="Tunnel">
       <a name="label" val="zf_reg"/>
     </comp>
-    <comp lib="2" loc="(990,480)" name="Tunnel">
+    <comp lib="2" loc="(990,540)" name="Tunnel">
       <a name="label" val="ex_pc"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="2" loc="(990,860)" name="Tunnel">
+    <comp lib="2" loc="(990,980)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="label" val="cEX10"/>
       <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(990,890)" name="Tunnel">
-      <a name="facing" val="north"/>
-      <a name="label" val="rst"/>
     </comp>
     <comp lib="3" loc="(5840,120)" name="BitSelector">
       <a name="width" val="16"/>
@@ -2906,11 +3041,11 @@
     <comp lib="3" loc="(6880,250)" name="Multiplexer">
       <a name="width" val="5"/>
     </comp>
-    <comp lib="6" loc="(1320,1500)" name="Register">
+    <comp lib="6" loc="(1320,1740)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="1"/>
     </comp>
-    <comp lib="6" loc="(1330,450)" name="Register">
+    <comp lib="6" loc="(1330,510)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
@@ -2918,39 +3053,39 @@
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(1340,1150)" name="Register">
+    <comp lib="6" loc="(1340,1330)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(1350,800)" name="Register">
+    <comp lib="6" loc="(1350,920)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="1"/>
     </comp>
-    <comp lib="6" loc="(150,1500)" name="Register">
+    <comp lib="6" loc="(150,1740)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="1"/>
     </comp>
-    <comp lib="6" loc="(150,450)" name="Register">
+    <comp lib="6" loc="(150,510)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="6" loc="(160,1850)" name="Register">
+    <comp lib="6" loc="(160,2150)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="6" loc="(160,800)" name="Register">
+    <comp lib="6" loc="(160,920)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(170,1150)" name="Register">
+    <comp lib="6" loc="(170,1330)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(1710,1500)" name="Register">
+    <comp lib="6" loc="(1710,1740)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="6" loc="(1710,800)" name="Register">
+    <comp lib="6" loc="(1710,920)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
@@ -2958,11 +3093,11 @@
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(1730,1150)" name="Register">
+    <comp lib="6" loc="(1730,1330)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(1730,450)" name="Register">
+    <comp lib="6" loc="(1730,510)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
@@ -2970,15 +3105,15 @@
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(2100,1150)" name="Register">
+    <comp lib="6" loc="(2100,1330)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="1"/>
     </comp>
-    <comp lib="6" loc="(2100,1500)" name="Register">
+    <comp lib="6" loc="(2100,1740)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="6" loc="(2100,450)" name="Register">
+    <comp lib="6" loc="(2100,510)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="2"/>
     </comp>
@@ -2986,7 +3121,7 @@
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(2120,800)" name="Register">
+    <comp lib="6" loc="(2120,920)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
@@ -3003,19 +3138,19 @@
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(550,1500)" name="Register">
+    <comp lib="6" loc="(550,1740)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(550,450)" name="Register">
+    <comp lib="6" loc="(550,510)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(550,800)" name="Register">
+    <comp lib="6" loc="(550,920)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(570,1150)" name="Register">
+    <comp lib="6" loc="(570,1330)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
@@ -3023,70 +3158,70 @@
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(930,1500)" name="Register">
+    <comp lib="6" loc="(930,1740)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="1"/>
     </comp>
-    <comp lib="6" loc="(930,450)" name="Register">
+    <comp lib="6" loc="(930,510)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="16"/>
     </comp>
-    <comp lib="6" loc="(940,1150)" name="Register">
+    <comp lib="6" loc="(940,1330)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="2"/>
     </comp>
-    <comp lib="6" loc="(960,800)" name="Register">
+    <comp lib="6" loc="(960,920)" name="Register">
       <a name="appearance" val="logisim_evolution"/>
       <a name="width" val="1"/>
     </comp>
-    <comp lib="7" loc="(110,860)" name="DotMatrix">
-      <a name="matrixcols" val="15"/>
+    <comp lib="7" loc="(110,980)" name="DotMatrix">
+      <a name="matrixcols" val="18"/>
       <a name="matrixrows" val="6"/>
     </comp>
-    <comp lib="7" loc="(1280,860)" name="DotMatrix">
-      <a name="matrixcols" val="15"/>
+    <comp lib="7" loc="(1280,980)" name="DotMatrix">
+      <a name="matrixcols" val="18"/>
       <a name="matrixrows" val="6"/>
     </comp>
-    <comp lib="7" loc="(1670,860)" name="DotMatrix">
-      <a name="matrixcols" val="15"/>
+    <comp lib="7" loc="(1670,980)" name="DotMatrix">
+      <a name="matrixcols" val="18"/>
       <a name="matrixrows" val="6"/>
     </comp>
     <comp lib="7" loc="(2490,110)" name="LED"/>
-    <comp lib="7" loc="(4080,1210)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(4080,1390)" name="Hex Digit Display"/>
     <comp lib="7" loc="(4080,160)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(4080,510)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(4080,860)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(4470,1210)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(4080,570)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(4080,980)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(4470,1390)" name="Hex Digit Display"/>
     <comp lib="7" loc="(4470,160)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(4470,510)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(4470,860)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(4860,1210)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(4470,570)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(4470,980)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(4860,1390)" name="Hex Digit Display"/>
     <comp lib="7" loc="(4860,160)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(4860,510)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(4860,860)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(500,860)" name="DotMatrix">
-      <a name="matrixcols" val="15"/>
+    <comp lib="7" loc="(4860,570)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(4860,980)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(500,980)" name="DotMatrix">
+      <a name="matrixcols" val="18"/>
       <a name="matrixrows" val="6"/>
     </comp>
-    <comp lib="7" loc="(5250,1210)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(5250,1390)" name="Hex Digit Display"/>
     <comp lib="7" loc="(5250,160)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(5250,510)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(5250,860)" name="Hex Digit Display"/>
-    <comp lib="7" loc="(890,860)" name="DotMatrix">
-      <a name="matrixcols" val="15"/>
+    <comp lib="7" loc="(5250,570)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(5250,980)" name="Hex Digit Display"/>
+    <comp lib="7" loc="(890,980)" name="DotMatrix">
+      <a name="matrixcols" val="18"/>
       <a name="matrixrows" val="6"/>
     </comp>
-    <comp loc="(1150,2920)" name="op_glyph"/>
-    <comp loc="(1170,1170)" name="ex_stage"/>
-    <comp loc="(1550,2920)" name="op_glyph"/>
-    <comp loc="(1570,1170)" name="mem_stage"/>
-    <comp loc="(1930,2920)" name="op_glyph"/>
-    <comp loc="(1950,1170)" name="wb_stage"/>
-    <comp loc="(370,2920)" name="op_glyph"/>
-    <comp loc="(400,1170)" name="if_stage"/>
+    <comp loc="(1150,3400)" name="op_glyph"/>
+    <comp loc="(1170,1350)" name="ex_stage"/>
+    <comp loc="(1550,3400)" name="op_glyph"/>
+    <comp loc="(1570,1350)" name="mem_stage"/>
+    <comp loc="(1930,3400)" name="op_glyph"/>
+    <comp loc="(1950,1350)" name="wb_stage"/>
+    <comp loc="(370,3400)" name="op_glyph"/>
+    <comp loc="(400,1350)" name="if_stage"/>
     <comp loc="(6220,120)" name="hazard"/>
-    <comp loc="(760,2920)" name="op_glyph"/>
-    <comp loc="(790,1170)" name="id_stage"/>
+    <comp loc="(760,3400)" name="op_glyph"/>
+    <comp loc="(790,1350)" name="id_stage"/>
   </circuit>
   <circuit name="regfile">
     <a name="appearance" val="logisim_evolution"/>
@@ -5520,71 +5655,106 @@
     <a name="appearance" val="logisim_evolution"/>
     <a name="circuit" val="op_glyph"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
-    <comp lib="2" loc="(160,110)" name="Pin">
-      <a name="appearance" val="classic"/>
+    <comp lib="2" loc="(1140,160)" name="Tunnel">
+      <a name="label" val="col2"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1140,360)" name="Tunnel">
+      <a name="label" val="col7"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1140,560)" name="Tunnel">
+      <a name="label" val="col12"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1140,760)" name="Tunnel">
+      <a name="label" val="col17"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1270,110)" name="Tunnel">
+      <a name="facing" val="east"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
+    </comp>
+    <comp lib="2" loc="(1270,310)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
+    </comp>
+    <comp lib="2" loc="(1270,510)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
+    </comp>
+    <comp lib="2" loc="(1510,160)" name="Tunnel">
+      <a name="label" val="col3"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1510,360)" name="Tunnel">
+      <a name="label" val="col8"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1510,560)" name="Tunnel">
+      <a name="label" val="col13"/>
+      <a name="width" val="6"/>
     </comp>
     <comp lib="2" loc="(160,110)" name="Tunnel">
-      <a name="label" val="opcode"/>
-      <a name="width" val="5"/>
-    </comp>
-    <comp lib="2" loc="(160,1150)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,1350)" name="Tunnel">
+    <comp lib="2" loc="(160,310)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,150)" name="Tunnel">
+    <comp lib="2" loc="(160,510)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,1550)" name="Tunnel">
+    <comp lib="2" loc="(160,710)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,1750)" name="Tunnel">
+    <comp lib="2" loc="(1640,110)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,1950)" name="Tunnel">
+    <comp lib="2" loc="(1640,310)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,2150)" name="Tunnel">
+    <comp lib="2" loc="(1640,510)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,2350)" name="Tunnel">
-      <a name="facing" val="east"/>
+    <comp lib="2" loc="(1880,160)" name="Tunnel">
+      <a name="label" val="col4"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1880,360)" name="Tunnel">
+      <a name="label" val="col9"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(1880,560)" name="Tunnel">
+      <a name="label" val="col14"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(2020,110)" name="Pin">
+      <a name="appearance" val="classic"/>
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,2550)" name="Tunnel">
-      <a name="facing" val="east"/>
+    <comp lib="2" loc="(2020,110)" name="Tunnel">
       <a name="label" val="opcode"/>
       <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(160,2750)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="opcode"/>
-      <a name="width" val="5"/>
-    </comp>
-    <comp lib="2" loc="(160,2950)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="opcode"/>
-      <a name="width" val="5"/>
-    </comp>
-    <comp lib="2" loc="(160,3150)" name="Pin">
+    <comp lib="2" loc="(2020,150)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col0"/>
@@ -5592,12 +5762,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3150)" name="Tunnel">
+    <comp lib="2" loc="(2020,150)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3190)" name="Pin">
+    <comp lib="2" loc="(2020,190)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col1"/>
@@ -5605,12 +5775,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3190)" name="Tunnel">
+    <comp lib="2" loc="(2020,190)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3230)" name="Pin">
+    <comp lib="2" loc="(2020,230)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col2"/>
@@ -5618,12 +5788,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3230)" name="Tunnel">
+    <comp lib="2" loc="(2020,230)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col2"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3270)" name="Pin">
+    <comp lib="2" loc="(2020,270)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col3"/>
@@ -5631,12 +5801,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3270)" name="Tunnel">
+    <comp lib="2" loc="(2020,270)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col3"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3310)" name="Pin">
+    <comp lib="2" loc="(2020,310)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col4"/>
@@ -5644,12 +5814,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3310)" name="Tunnel">
+    <comp lib="2" loc="(2020,310)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col4"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3350)" name="Pin">
+    <comp lib="2" loc="(2020,350)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col5"/>
@@ -5657,12 +5827,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3350)" name="Tunnel">
+    <comp lib="2" loc="(2020,350)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3390)" name="Pin">
+    <comp lib="2" loc="(2020,390)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col6"/>
@@ -5670,12 +5840,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3390)" name="Tunnel">
+    <comp lib="2" loc="(2020,390)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3430)" name="Pin">
+    <comp lib="2" loc="(2020,430)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col7"/>
@@ -5683,12 +5853,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3430)" name="Tunnel">
+    <comp lib="2" loc="(2020,430)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col7"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3470)" name="Pin">
+    <comp lib="2" loc="(2020,470)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col8"/>
@@ -5696,17 +5866,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3470)" name="Tunnel">
+    <comp lib="2" loc="(2020,470)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col8"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,350)" name="Tunnel">
-      <a name="facing" val="east"/>
-      <a name="label" val="opcode"/>
-      <a name="width" val="5"/>
-    </comp>
-    <comp lib="2" loc="(160,3510)" name="Pin">
+    <comp lib="2" loc="(2020,510)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col9"/>
@@ -5714,12 +5879,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3510)" name="Tunnel">
+    <comp lib="2" loc="(2020,510)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col9"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3550)" name="Pin">
+    <comp lib="2" loc="(2020,550)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col10"/>
@@ -5727,12 +5892,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3550)" name="Tunnel">
+    <comp lib="2" loc="(2020,550)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3590)" name="Pin">
+    <comp lib="2" loc="(2020,590)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col11"/>
@@ -5740,12 +5905,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3590)" name="Tunnel">
+    <comp lib="2" loc="(2020,590)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3630)" name="Pin">
+    <comp lib="2" loc="(2020,630)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col12"/>
@@ -5753,12 +5918,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3630)" name="Tunnel">
+    <comp lib="2" loc="(2020,630)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col12"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3670)" name="Pin">
+    <comp lib="2" loc="(2020,670)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col13"/>
@@ -5766,12 +5931,12 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3670)" name="Tunnel">
+    <comp lib="2" loc="(2020,670)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col13"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3710)" name="Pin">
+    <comp lib="2" loc="(2020,710)" name="Pin">
       <a name="appearance" val="classic"/>
       <a name="facing" val="west"/>
       <a name="label" val="col14"/>
@@ -5779,216 +5944,123 @@
       <a name="type" val="output"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,3710)" name="Tunnel">
+    <comp lib="2" loc="(2020,710)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="label" val="col14"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,550)" name="Tunnel">
+    <comp lib="2" loc="(2020,750)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="col15"/>
+      <a name="radix" val="10unsigned"/>
+      <a name="type" val="output"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(2020,750)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="opcode"/>
-      <a name="width" val="5"/>
+      <a name="label" val="col15"/>
+      <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,750)" name="Tunnel">
+    <comp lib="2" loc="(2020,790)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="col16"/>
+      <a name="radix" val="10unsigned"/>
+      <a name="type" val="output"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(2020,790)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="opcode"/>
-      <a name="width" val="5"/>
+      <a name="label" val="col16"/>
+      <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(160,950)" name="Tunnel">
+    <comp lib="2" loc="(2020,830)" name="Pin">
+      <a name="appearance" val="classic"/>
+      <a name="facing" val="west"/>
+      <a name="label" val="col17"/>
+      <a name="radix" val="10unsigned"/>
+      <a name="type" val="output"/>
+      <a name="width" val="6"/>
+    </comp>
+    <comp lib="2" loc="(2020,830)" name="Tunnel">
       <a name="facing" val="east"/>
-      <a name="label" val="opcode"/>
-      <a name="width" val="5"/>
-    </comp>
-    <comp lib="2" loc="(400,1000)" name="Tunnel">
-      <a name="label" val="col4"/>
+      <a name="label" val="col17"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(400,1200)" name="Tunnel">
-      <a name="label" val="col5"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(400,1400)" name="Tunnel">
-      <a name="label" val="col6"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(400,1600)" name="Tunnel">
-      <a name="label" val="col7"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(400,1800)" name="Tunnel">
-      <a name="label" val="col8"/>
-      <a name="width" val="6"/>
-    </comp>
-    <comp lib="2" loc="(400,200)" name="Tunnel">
+    <comp lib="2" loc="(400,160)" name="Tunnel">
       <a name="label" val="col0"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(400,2000)" name="Tunnel">
-      <a name="label" val="col9"/>
+    <comp lib="2" loc="(400,360)" name="Tunnel">
+      <a name="label" val="col5"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(400,2200)" name="Tunnel">
+    <comp lib="2" loc="(400,560)" name="Tunnel">
       <a name="label" val="col10"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(400,2400)" name="Tunnel">
-      <a name="label" val="col11"/>
+    <comp lib="2" loc="(400,760)" name="Tunnel">
+      <a name="label" val="col15"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(400,2600)" name="Tunnel">
-      <a name="label" val="col12"/>
-      <a name="width" val="6"/>
+    <comp lib="2" loc="(530,110)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(400,2800)" name="Tunnel">
-      <a name="label" val="col13"/>
-      <a name="width" val="6"/>
+    <comp lib="2" loc="(530,310)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(400,3000)" name="Tunnel">
-      <a name="label" val="col14"/>
-      <a name="width" val="6"/>
+    <comp lib="2" loc="(530,510)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
     </comp>
-    <comp lib="2" loc="(400,400)" name="Tunnel">
+    <comp lib="2" loc="(530,710)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
+    </comp>
+    <comp lib="2" loc="(770,160)" name="Tunnel">
       <a name="label" val="col1"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(400,600)" name="Tunnel">
-      <a name="label" val="col2"/>
+    <comp lib="2" loc="(770,360)" name="Tunnel">
+      <a name="label" val="col6"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="2" loc="(400,800)" name="Tunnel">
-      <a name="label" val="col3"/>
+    <comp lib="2" loc="(770,560)" name="Tunnel">
+      <a name="label" val="col11"/>
       <a name="width" val="6"/>
     </comp>
-    <comp lib="6" loc="(160,1140)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-1e 3f 1e 21 3f 1 3f 1f
-3f 3f 1e 4*3f 31 3f 1e 3f
-22 1e 3e 3f
-</a>
-      <a name="dataWidth" val="6"/>
+    <comp lib="2" loc="(770,760)" name="Tunnel">
+      <a name="label" val="col16"/>
+      <a name="width" val="6"/>
     </comp>
-    <comp lib="6" loc="(160,1340)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-21 20 21 21 21 1 21 20
-2 5 21 2 4 4 2 29
-2 21 2 25 21 9 25
-</a>
-      <a name="dataWidth" val="6"/>
+    <comp lib="2" loc="(900,110)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
     </comp>
-    <comp lib="6" loc="(160,140)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-5*3f 22 3e 22 3e 1e 21 1e
-22 22 5*10 3f 3f 1e 3f
-</a>
-      <a name="dataWidth" val="6"/>
+    <comp lib="2" loc="(900,310)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
     </comp>
-    <comp lib="6" loc="(160,1540)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-21 20 21 3f 21 3f 21 20
-4 d 21 4*4 25 4 21 4
-25 21 9 25
-</a>
-      <a name="dataWidth" val="6"/>
+    <comp lib="2" loc="(900,510)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
     </comp>
-    <comp lib="6" loc="(160,1740)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-21 20 21 21 21 1 21 20
-8 15 21 2 4 4 2 23
-8 21 8 25 21 9 25
-</a>
-      <a name="dataWidth" val="6"/>
+    <comp lib="2" loc="(900,710)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="label" val="opcode"/>
+      <a name="width" val="5"/>
     </comp>
-    <comp lib="6" loc="(160,1940)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-1e 20 1e 21 1e 1 1e 1f
-3f 22 1e 4*3f 21 3f 21 3f
-19 1e 3e 21
-</a>
-      <a name="dataWidth" val="6"/>
-    </comp>
-    <comp lib="6" loc="(160,2140)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-3f 1 f 0 0 0 3f 3f
-3f 0 5*3f 0 31 0 1e 3f
-3f 3f 1
-</a>
-      <a name="dataWidth" val="6"/>
-    </comp>
-    <comp lib="6" loc="(160,2340)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-5 1 10 0 0 0 21 25
-21 0 5 5 20 5 5 0
-29 0 21 4 5 20 1
-</a>
-      <a name="dataWidth" val="6"/>
-    </comp>
-    <comp lib="6" loc="(160,2540)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-5 3f 20 0 0 0 21 25
-21 0 d 5 20 d 5 0
-25 0 21 4 5 20 3f
-</a>
-      <a name="dataWidth" val="6"/>
-    </comp>
-    <comp lib="6" loc="(160,2740)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-5 1 10 0 0 0 21 25
-21 0 15 5 20 15 5 0
-23 0 21 4 5 20 1
-</a>
-      <a name="dataWidth" val="6"/>
-    </comp>
-    <comp lib="6" loc="(160,2940)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-2 1 f 0 0 0 1e 1a
-1e 0 22 2 20 22 2 0
-21 0 21 3f 2 20 1
-</a>
-      <a name="dataWidth" val="6"/>
-    </comp>
-    <comp lib="6" loc="(160,340)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-2 4 2 20 20 25 9 25
-9 21 12 21 25 25 5*20 5
-5 21 5
-</a>
-      <a name="dataWidth" val="6"/>
-    </comp>
-    <comp lib="6" loc="(160,540)" name="ROM">
-      <a name="addrWidth" val="5"/>
-      <a name="appearance" val="logisim_evolution"/>
-      <a name="contents">addr/data: 5 6
-4 4 4 20 20 25 9 25
-9 21 c 21 25 25 5*21 5
-5 21 d
-</a>
-      <a name="dataWidth" val="6"/>
-    </comp>
-    <comp lib="6" loc="(160,740)" name="ROM">
+    <comp lib="6" loc="(1270,100)" name="ROM">
       <a name="addrWidth" val="5"/>
       <a name="appearance" val="logisim_evolution"/>
       <a name="contents">addr/data: 5 6
@@ -5998,13 +6070,166 @@
 </a>
       <a name="dataWidth" val="6"/>
     </comp>
-    <comp lib="6" loc="(160,940)" name="ROM">
+    <comp lib="6" loc="(1270,300)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+21 20 21 3f 21 3f 21 20
+4 d 21 4*4 25 4 21 4
+25 21 9 25
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(1270,500)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+5 1 10 0 0 0 21 25
+21 0 5 5 20 5 5 0
+29 0 21 4 5 20 1
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(160,100)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+5*3f 22 3e 22 3e 1e 21 1e
+22 22 5*10 3f 3f 1e 3f
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(160,300)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+0
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(160,500)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+1e 20 1e 21 1e 1 1e 1f
+3f 22 1e 4*3f 21 3f 21 3f
+19 1e 3e 21
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(160,700)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+5 1 10 0 0 0 21 25
+21 0 15 5 20 15 5 0
+23 0 21 4 5 20 1
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(1640,100)" name="ROM">
       <a name="addrWidth" val="5"/>
       <a name="appearance" val="logisim_evolution"/>
       <a name="contents">addr/data: 5 6
 3f 3f 3f 20 20 19 3e 19
 3e 1e 21 21 19 19 5*1 2
 2 21 22
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(1640,300)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+21 20 21 21 21 1 21 20
+8 15 21 2 4 4 2 23
+8 21 8 25 21 9 25
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(1640,500)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+5 3f 20 0 0 0 21 25
+21 0 d 5 20 d 5 0
+25 0 21 4 5 20 3f
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(530,100)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+2 4 2 20 20 25 9 25
+9 21 12 21 25 25 5*20 5
+5 21 5
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(530,300)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+1e 3f 1e 21 3f 1 3f 1f
+3f 3f 1e 4*3f 31 3f 1e 3f
+22 1e 3e 3f
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(530,500)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+0
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(530,700)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+2 1 f 0 0 0 1e 1a
+1e 0 22 2 20 22 2 0
+21 0 21 3f 2 20 1
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(900,100)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+4 4 4 20 20 25 9 25
+9 21 c 21 25 25 5*21 5
+5 21 d
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(900,300)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+21 20 21 21 21 1 21 20
+2 5 21 2 4 4 2 29
+2 21 2 25 21 9 25
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(900,500)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+3f 1 f 0 0 0 3f 3f
+3f 0 5*3f 0 31 0 1e 3f
+3f 3f 1
+</a>
+      <a name="dataWidth" val="6"/>
+    </comp>
+    <comp lib="6" loc="(900,700)" name="ROM">
+      <a name="addrWidth" val="5"/>
+      <a name="appearance" val="logisim_evolution"/>
+      <a name="contents">addr/data: 5 6
+0
 </a>
       <a name="dataWidth" val="6"/>
     </comp>
