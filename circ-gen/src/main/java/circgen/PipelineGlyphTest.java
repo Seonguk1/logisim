@@ -19,8 +19,8 @@ public final class PipelineGlyphTest {
   /** {opcode, col0 기대, col4 기대} — gen_font.py 열테이블에서. NOP·LI·ADD. col0=글자0 맨왼쪽 열. */
   private static final int[][] CASES = {
     {0, 63, 63},   // NOP — N 좌측 풀열(6비트)
-    {3, 63, 32},   // LI  — L 좌측 풀열, L 5번째 열은 바닥만(32)
-    {6, 62, 62},   // ADD — A 양끝 기둥
+    {3, 63, 1},    // LI  — L 좌측 풀열, L 5번째 열은 바닥만(bit0=아래행 → 1)
+    {6, 31, 31},   // ADD — A 양끝 기둥(상하반전 후)
   };
 
   private PipelineGlyphTest() {}

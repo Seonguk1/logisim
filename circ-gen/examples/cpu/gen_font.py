@@ -88,7 +88,9 @@ def build_col_tables():
                 glyph = FONT[chars[ci]]  # 6행 문자열
                 for r in range(6):
                     if glyph[r][within] == "#":
-                        val |= 1 << r
+                        val |= 1 << (
+                            5 - r
+                        )  # DotMatrix Col은 bit0=아래행 → 위행(r=0)을 상위비트로
             tables[c][op] = val
     return tables
 
