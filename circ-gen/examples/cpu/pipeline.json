@@ -339,7 +339,45 @@
          "ports": {"Col0": "cWB0", "Col1": "cWB1", "Col2": "cWB2", "Col3": "cWB3", "Col4": "cWB4", "Col5": "cWB5", "Col6": "cWB6", "Col7": "cWB7", "Col8": "cWB8", "Col9": "cWB9", "Col10": "cWB10", "Col11": "cWB11", "Col12": "cWB12", "Col13": "cWB13", "Col14": "cWB14"}},
 
         {"_c": "stall LED. (pc 점격자는 글자판이 대체해 제거.)",
-         "id": "stall_led", "type": "LED", "layout": {"x": 6, "y": 0}, "ports": {"In": "stall"}}
+         "id": "stall_led", "type": "LED", "layout": {"x": 6, "y": 0}, "ports": {"In": "stall"}},
+        {"_c": "PP6e 레지스터 큰 16진수 디스플레이 — r0~r3를 4자리 HexDigit으로. 16비트를 Splitter로 16개 비트→니블4개로 묶어(Splitter는 헤드리스 안전; BitSelector group=4는 솔버를 깨뜨려 회피) 각 자리 표시. d3(MSB) 왼쪽.",
+         "id": "z1h", "type": "Constant", "value": 0, "width": 1, "ports": {"Out": "z1h"}}
+        ,{"id": "spR0", "type": "Splitter", "width": 16, "ports": {"Combined": "r0", "0": "rb0_0", "1": "rb0_1", "2": "rb0_2", "3": "rb0_3", "4": "rb0_4", "5": "rb0_5", "6": "rb0_6", "7": "rb0_7", "8": "rb0_8", "9": "rb0_9", "10": "rb0_10", "11": "rb0_11", "12": "rb0_12", "13": "rb0_13", "14": "rb0_14", "15": "rb0_15"}}
+        ,{"id": "cmbR0_0", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR0_0", "0": "rb0_0", "1": "rb0_1", "2": "rb0_2", "3": "rb0_3"}}
+        ,{"id": "cmbR0_1", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR0_1", "0": "rb0_4", "1": "rb0_5", "2": "rb0_6", "3": "rb0_7"}}
+        ,{"id": "cmbR0_2", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR0_2", "0": "rb0_8", "1": "rb0_9", "2": "rb0_10", "3": "rb0_11"}}
+        ,{"id": "cmbR0_3", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR0_3", "0": "rb0_12", "1": "rb0_13", "2": "rb0_14", "3": "rb0_15"}}
+        ,{"id": "hexR0_0", "type": "HexDigit", "layout": {"x": 13, "y": 0}, "ports": {"Hex": "nibR0_0", "DecPoint": "z1h"}}
+        ,{"id": "hexR0_1", "type": "HexDigit", "layout": {"x": 12, "y": 0}, "ports": {"Hex": "nibR0_1", "DecPoint": "z1h"}}
+        ,{"id": "hexR0_2", "type": "HexDigit", "layout": {"x": 11, "y": 0}, "ports": {"Hex": "nibR0_2", "DecPoint": "z1h"}}
+        ,{"id": "hexR0_3", "type": "HexDigit", "layout": {"x": 10, "y": 0}, "ports": {"Hex": "nibR0_3", "DecPoint": "z1h"}}
+        ,{"id": "spR1", "type": "Splitter", "width": 16, "ports": {"Combined": "r1", "0": "rb1_0", "1": "rb1_1", "2": "rb1_2", "3": "rb1_3", "4": "rb1_4", "5": "rb1_5", "6": "rb1_6", "7": "rb1_7", "8": "rb1_8", "9": "rb1_9", "10": "rb1_10", "11": "rb1_11", "12": "rb1_12", "13": "rb1_13", "14": "rb1_14", "15": "rb1_15"}}
+        ,{"id": "cmbR1_0", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR1_0", "0": "rb1_0", "1": "rb1_1", "2": "rb1_2", "3": "rb1_3"}}
+        ,{"id": "cmbR1_1", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR1_1", "0": "rb1_4", "1": "rb1_5", "2": "rb1_6", "3": "rb1_7"}}
+        ,{"id": "cmbR1_2", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR1_2", "0": "rb1_8", "1": "rb1_9", "2": "rb1_10", "3": "rb1_11"}}
+        ,{"id": "cmbR1_3", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR1_3", "0": "rb1_12", "1": "rb1_13", "2": "rb1_14", "3": "rb1_15"}}
+        ,{"id": "hexR1_0", "type": "HexDigit", "layout": {"x": 13, "y": 1}, "ports": {"Hex": "nibR1_0", "DecPoint": "z1h"}}
+        ,{"id": "hexR1_1", "type": "HexDigit", "layout": {"x": 12, "y": 1}, "ports": {"Hex": "nibR1_1", "DecPoint": "z1h"}}
+        ,{"id": "hexR1_2", "type": "HexDigit", "layout": {"x": 11, "y": 1}, "ports": {"Hex": "nibR1_2", "DecPoint": "z1h"}}
+        ,{"id": "hexR1_3", "type": "HexDigit", "layout": {"x": 10, "y": 1}, "ports": {"Hex": "nibR1_3", "DecPoint": "z1h"}}
+        ,{"id": "spR2", "type": "Splitter", "width": 16, "ports": {"Combined": "r2", "0": "rb2_0", "1": "rb2_1", "2": "rb2_2", "3": "rb2_3", "4": "rb2_4", "5": "rb2_5", "6": "rb2_6", "7": "rb2_7", "8": "rb2_8", "9": "rb2_9", "10": "rb2_10", "11": "rb2_11", "12": "rb2_12", "13": "rb2_13", "14": "rb2_14", "15": "rb2_15"}}
+        ,{"id": "cmbR2_0", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR2_0", "0": "rb2_0", "1": "rb2_1", "2": "rb2_2", "3": "rb2_3"}}
+        ,{"id": "cmbR2_1", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR2_1", "0": "rb2_4", "1": "rb2_5", "2": "rb2_6", "3": "rb2_7"}}
+        ,{"id": "cmbR2_2", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR2_2", "0": "rb2_8", "1": "rb2_9", "2": "rb2_10", "3": "rb2_11"}}
+        ,{"id": "cmbR2_3", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR2_3", "0": "rb2_12", "1": "rb2_13", "2": "rb2_14", "3": "rb2_15"}}
+        ,{"id": "hexR2_0", "type": "HexDigit", "layout": {"x": 13, "y": 2}, "ports": {"Hex": "nibR2_0", "DecPoint": "z1h"}}
+        ,{"id": "hexR2_1", "type": "HexDigit", "layout": {"x": 12, "y": 2}, "ports": {"Hex": "nibR2_1", "DecPoint": "z1h"}}
+        ,{"id": "hexR2_2", "type": "HexDigit", "layout": {"x": 11, "y": 2}, "ports": {"Hex": "nibR2_2", "DecPoint": "z1h"}}
+        ,{"id": "hexR2_3", "type": "HexDigit", "layout": {"x": 10, "y": 2}, "ports": {"Hex": "nibR2_3", "DecPoint": "z1h"}}
+        ,{"id": "spR3", "type": "Splitter", "width": 16, "ports": {"Combined": "r3", "0": "rb3_0", "1": "rb3_1", "2": "rb3_2", "3": "rb3_3", "4": "rb3_4", "5": "rb3_5", "6": "rb3_6", "7": "rb3_7", "8": "rb3_8", "9": "rb3_9", "10": "rb3_10", "11": "rb3_11", "12": "rb3_12", "13": "rb3_13", "14": "rb3_14", "15": "rb3_15"}}
+        ,{"id": "cmbR3_0", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR3_0", "0": "rb3_0", "1": "rb3_1", "2": "rb3_2", "3": "rb3_3"}}
+        ,{"id": "cmbR3_1", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR3_1", "0": "rb3_4", "1": "rb3_5", "2": "rb3_6", "3": "rb3_7"}}
+        ,{"id": "cmbR3_2", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR3_2", "0": "rb3_8", "1": "rb3_9", "2": "rb3_10", "3": "rb3_11"}}
+        ,{"id": "cmbR3_3", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR3_3", "0": "rb3_12", "1": "rb3_13", "2": "rb3_14", "3": "rb3_15"}}
+        ,{"id": "hexR3_0", "type": "HexDigit", "layout": {"x": 13, "y": 3}, "ports": {"Hex": "nibR3_0", "DecPoint": "z1h"}}
+        ,{"id": "hexR3_1", "type": "HexDigit", "layout": {"x": 12, "y": 3}, "ports": {"Hex": "nibR3_1", "DecPoint": "z1h"}}
+        ,{"id": "hexR3_2", "type": "HexDigit", "layout": {"x": 11, "y": 3}, "ports": {"Hex": "nibR3_2", "DecPoint": "z1h"}}
+        ,{"id": "hexR3_3", "type": "HexDigit", "layout": {"x": 10, "y": 3}, "ports": {"Hex": "nibR3_3", "DecPoint": "z1h"}}
       ]
     }
   ]
