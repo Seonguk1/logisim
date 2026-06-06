@@ -181,6 +181,23 @@
     },
 
     {
+      "_c": "PP6b 글자판 — opcode(5b) → mnemonic(5×7 폰트). 행 ROM 7개(opcode 주소→그 행 15비트 패턴)가 DotMatrix(7행×15열 row입력)를 구동. row0..6도 출력핀(헤드리스 검증). 폰트=gen_font.py 생성(단일 출처).",
+      "name": "op_glyph",
+      "io": {"in": ["opcode"], "out": ["row0","row1","row2","row3","row4","row5","row6"],
+             "widths": {"opcode": 5, "row0":15,"row1":15,"row2":15,"row3":15,"row4":15,"row5":15,"row6":15}},
+      "components": [
+        {"id": "FONTR0", "type": "ROM", "addr_bits": 5, "data_bits": 15, "contents": [15825, 31793, 17873, 993, 481, 1022, 15854, 15934, 15918, 494, 15825, 15934, 1598, 15934, 15935, 1023, 32319, 991, 31295, 18383, 15823, 1502, 32751, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ports": {"A": "opcode", "D": "row0"}},
+        {"id": "FONTR1", "type": "ROM", "addr_bits": 5, "data_bits": 15, "contents": [17971, 4145, 17979, 129, 545, 129, 17969, 17953, 18033, 561, 17969, 18273, 1569, 17953, 18280, 520, 17000, 40, 1640, 17457, 17969, 1569, 4145, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ports": {"A": "opcode", "D": "row1"}},
+        {"id": "FONTR2", "type": "ROM", "addr_bits": 5, "data_bits": 15, "contents": [17973, 4145, 17973, 129, 545, 129, 17969, 17953, 18097, 561, 17962, 18081, 1569, 17953, 18088, 264, 8872, 40, 1704, 17457, 17969, 1569, 4145, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ports": {"A": "opcode", "D": "row2"}},
+        {"id": "FONTR3", "type": "ROM", "addr_bits": 5, "data_bits": 15, "contents": [15925, 4159, 17973, 129, 545, 142, 17983, 15918, 18111, 497, 15908, 16033, 2030, 16366, 16040, 136, 4776, 40, 1704, 32207, 15919, 2017, 4591, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ports": {"A": "opcode", "D": "row3"}},
+        {"id": "FONTR4", "type": "ROM", "addr_bits": 5, "data_bits": 15, "contents": [1593, 4145, 17969, 129, 545, 144, 17969, 17968, 18225, 177, 5674, 1569, 1584, 5680, 1577, 73, 2857, 41, 1833, 17921, 1569, 1569, 4133, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ports": {"A": "opcode", "D": "row4"}},
+        {"id": "FONTR5", "type": "ROM", "addr_bits": 5, "data_bits": 15, "contents": [1585, 4145, 10801, 129, 545, 144, 17969, 17968, 17969, 305, 9777, 1569, 1584, 9776, 1577, 41, 1577, 41, 1577, 17921, 1569, 1569, 4137, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ports": {"A": "opcode", "D": "row5"}},
+        {"id": "FONTR6", "type": "ROM", "addr_bits": 5, "data_bits": 15, "contents": [1489, 5105, 4561, 1023, 511, 143, 15857, 15823, 15921, 558, 17873, 1598, 32303, 17967, 1574, 998, 32294, 966, 31270, 17889, 1473, 32318, 5105, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ports": {"A": "opcode", "D": "row6"}},
+        {"id": "disp", "type": "DotMatrix", "rows": 7, "cols": 15, "input_type": "row",
+         "ports": {"Row0": "row0", "Row1": "row1", "Row2": "row2", "Row3": "row3", "Row4": "row4", "Row5": "row5", "Row6": "row6"}}
+      ]
+    },
+    {
       "_comment": "PP1e 통합 파이프라인 코어 — 5단계 + 파이프라인 레지스터(단계마다 ctrl/rd/imm/값 한 클럭 지연) + WB→ID 되쓰기. 해저드 처리 없음(PP2~). clk/rst 핀 + 레지스터 출력(r0~r3)으로 헤드리스 검증. 명령ROM은 if_stage 내 IMEM(loadRom으로 주입).",
       "name": "main",
       "_c": "PP5 데모 = 진짜 5단계 파이프라인(IF/ID/EX/MEM/WB 서브회로가 이 회로에 그대로 보임) + viz. clk/rst는 핀 — 시뮬에서 clk를 poke하면 한 틱씩 단계 진행(임의 틱). r0..r3·if_pc..wb_pc 출력핀이 값 표시, 격자는 명령 흐름, LED는 stall. 헤드리스 테스트도 이 회로를 그대로 구동(단일 소스).",
@@ -291,6 +308,13 @@
         {"id": "r_op2", "type": "Register", "width": 5, "ports": {"D": "op2_d", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "ex_op"}},
         {"id": "r_op3", "type": "Register", "width": 5, "ports": {"D": "ex_op", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "mem_op"}},
         {"id": "r_op4", "type": "Register", "width": 5, "ports": {"D": "mem_op", "Clk": "clk", "Reset": "rst", "En": "one1", "Q": "wb_op"}},
+
+        {"_c": "PP6c 단계별 라이브 명령어 글자판 — 각 단계 opcode를 op_glyph(mnemonic 표시)로. 단계 박스(y=3) 바로 위(y=2)에 IF→WB 한 줄. 틱마다 명령어가 오른쪽으로 흐르고 stall이면 그 자리 머묾(EX는 NOP 거품).",
+         "id": "glyph_IF", "type": "SUBCIRCUIT", "of": "op_glyph", "layout": {"x": 0, "y": 2}, "ports": {"opcode": "if_op"}},
+        {"id": "glyph_ID", "type": "SUBCIRCUIT", "of": "op_glyph", "layout": {"x": 1, "y": 2}, "ports": {"opcode": "id_op"}},
+        {"id": "glyph_EX", "type": "SUBCIRCUIT", "of": "op_glyph", "layout": {"x": 2, "y": 2}, "ports": {"opcode": "ex_op"}},
+        {"id": "glyph_MEM", "type": "SUBCIRCUIT", "of": "op_glyph", "layout": {"x": 3, "y": 2}, "ports": {"opcode": "mem_op"}},
+        {"id": "glyph_WB", "type": "SUBCIRCUIT", "of": "op_glyph", "layout": {"x": 4, "y": 2}, "ports": {"opcode": "wb_op"}},
 
         {"_c": "PP5 viz (read-only 탭 — 파이프라인 로직 불간섭). 각 단계 pc 하위3비트를 Decoder로 one-hot(6)→묶어 DotMatrix 열에. 켜진 점 대각선=명령이 단계를 타고 흐름. stall은 LED.",
          "id": "stall_led", "type": "LED", "layout": {"x": 6, "y": 0}, "ports": {"In": "stall"}},
