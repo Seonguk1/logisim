@@ -5,7 +5,7 @@
   "imports": ["./regfile.json", "./alu16.json", "./data_ram.json"],
   "circuits": [
     {
-      "_comment": "IF 인출(PP1a) — PC + 명령메모리 2개(instr=ROM[pc], imm=ROM[pc+1] 동시) + 다음PC. 명령이 2워드(LI/분기/CALL)면 pc+2, 아니면 pc+1(tw_rom으로 판별). redirect_en이면 분기목표로. stall이면 PC 정지. 내장 프로그램: LI R0,5 / ADD / HALT.",
+      "_comment": "IF 인출(PP1a) — PC + 명령메모리 2개(instr=ROM[pc], imm=ROM[pc+1] 동시) + 다음PC. 명령이 2워드(LI/분기/CALL)면 pc+2, 아니면 pc+1(tw_rom으로 판별). redirect_en이면 분기목표로. stall이면 PC 정지. 내장(데모) 프로그램=multiply.asm: 곱셈 6×7=42(7을 6번 더함) LI R0,0/R1,7/R2,6/R3,1 / loop:ADD R0,R1 / SUB R2,R3 / JNZ loop / HALT — 루프 분기flush+stall 시연, R0이 0→…→42.",
       "name": "if_stage",
       "io": {"in": ["clk", "rst", "stall", "redirect_pc", "redirect_en"],
              "out": ["pc", "instr", "imm"],
@@ -20,9 +20,9 @@
          "ports": {"D": "next_pc", "Clk": "clk", "Reset": "rst", "En": "pc_en", "Q": "pc"}},
 
         {"id": "irom", "type": "ROM", "label": "IMEM0", "addr_bits": 16, "data_bits": 16,
-         "contents": [6144, 5, 6656, 6, 7168, 7, 7680, 8, 2048], "ports": {"A": "pc", "D": "instr"}},
+         "contents": [6144, 0, 6656, 7, 7168, 6, 7680, 1, 12416, 15744, 32768, 8, 2048], "ports": {"A": "pc", "D": "instr"}},
         {"id": "irom2", "type": "ROM", "label": "IMEM1", "addr_bits": 16, "data_bits": 16,
-         "contents": [6144, 5, 6656, 6, 7168, 7, 7680, 8, 2048], "ports": {"A": "pc1", "D": "imm"}},
+         "contents": [6144, 0, 6656, 7, 7168, 6, 7680, 1, 12416, 15744, 32768, 8, 2048], "ports": {"A": "pc1", "D": "imm"}},
 
         {"id": "addp1", "type": "Adder", "width": 16,
          "ports": {"A": "pc", "B": "c1", "Cin": "zero1", "S": "pc1", "Cout": "_co1"}},
@@ -353,7 +353,7 @@
         ,{"id": "hexR0_0", "type": "HexDigit", "layout": {"x": 13, "y": 0}, "ports": {"Hex": "nibR0_0", "DecPoint": "z1h"}}
         ,{"id": "hexR0_1", "type": "HexDigit", "layout": {"x": 12, "y": 0}, "ports": {"Hex": "nibR0_1", "DecPoint": "z1h"}}
         ,{"id": "hexR0_2", "type": "HexDigit", "layout": {"x": 11, "y": 0}, "ports": {"Hex": "nibR0_2", "DecPoint": "z1h"}}
-        ,{"id": "hexR0_3", "type": "HexDigit", "layout": {"x": 10, "y": 0}, "ports": {"Hex": "nibR0_3", "DecPoint": "z1h"}}
+        ,{"id": "hexR0_3", "type": "HexDigit", "label": "R0:", "layout": {"x": 10, "y": 0}, "ports": {"Hex": "nibR0_3", "DecPoint": "z1h"}}
         ,{"id": "spR1", "type": "Splitter", "width": 16, "ports": {"Combined": "r1", "0": "rb1_0", "1": "rb1_1", "2": "rb1_2", "3": "rb1_3", "4": "rb1_4", "5": "rb1_5", "6": "rb1_6", "7": "rb1_7", "8": "rb1_8", "9": "rb1_9", "10": "rb1_10", "11": "rb1_11", "12": "rb1_12", "13": "rb1_13", "14": "rb1_14", "15": "rb1_15"}}
         ,{"id": "cmbR1_0", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR1_0", "0": "rb1_0", "1": "rb1_1", "2": "rb1_2", "3": "rb1_3"}}
         ,{"id": "cmbR1_1", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR1_1", "0": "rb1_4", "1": "rb1_5", "2": "rb1_6", "3": "rb1_7"}}
@@ -362,7 +362,7 @@
         ,{"id": "hexR1_0", "type": "HexDigit", "layout": {"x": 13, "y": 1}, "ports": {"Hex": "nibR1_0", "DecPoint": "z1h"}}
         ,{"id": "hexR1_1", "type": "HexDigit", "layout": {"x": 12, "y": 1}, "ports": {"Hex": "nibR1_1", "DecPoint": "z1h"}}
         ,{"id": "hexR1_2", "type": "HexDigit", "layout": {"x": 11, "y": 1}, "ports": {"Hex": "nibR1_2", "DecPoint": "z1h"}}
-        ,{"id": "hexR1_3", "type": "HexDigit", "layout": {"x": 10, "y": 1}, "ports": {"Hex": "nibR1_3", "DecPoint": "z1h"}}
+        ,{"id": "hexR1_3", "type": "HexDigit", "label": "R1:", "layout": {"x": 10, "y": 1}, "ports": {"Hex": "nibR1_3", "DecPoint": "z1h"}}
         ,{"id": "spR2", "type": "Splitter", "width": 16, "ports": {"Combined": "r2", "0": "rb2_0", "1": "rb2_1", "2": "rb2_2", "3": "rb2_3", "4": "rb2_4", "5": "rb2_5", "6": "rb2_6", "7": "rb2_7", "8": "rb2_8", "9": "rb2_9", "10": "rb2_10", "11": "rb2_11", "12": "rb2_12", "13": "rb2_13", "14": "rb2_14", "15": "rb2_15"}}
         ,{"id": "cmbR2_0", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR2_0", "0": "rb2_0", "1": "rb2_1", "2": "rb2_2", "3": "rb2_3"}}
         ,{"id": "cmbR2_1", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR2_1", "0": "rb2_4", "1": "rb2_5", "2": "rb2_6", "3": "rb2_7"}}
@@ -371,7 +371,7 @@
         ,{"id": "hexR2_0", "type": "HexDigit", "layout": {"x": 13, "y": 2}, "ports": {"Hex": "nibR2_0", "DecPoint": "z1h"}}
         ,{"id": "hexR2_1", "type": "HexDigit", "layout": {"x": 12, "y": 2}, "ports": {"Hex": "nibR2_1", "DecPoint": "z1h"}}
         ,{"id": "hexR2_2", "type": "HexDigit", "layout": {"x": 11, "y": 2}, "ports": {"Hex": "nibR2_2", "DecPoint": "z1h"}}
-        ,{"id": "hexR2_3", "type": "HexDigit", "layout": {"x": 10, "y": 2}, "ports": {"Hex": "nibR2_3", "DecPoint": "z1h"}}
+        ,{"id": "hexR2_3", "type": "HexDigit", "label": "R2:", "layout": {"x": 10, "y": 2}, "ports": {"Hex": "nibR2_3", "DecPoint": "z1h"}}
         ,{"id": "spR3", "type": "Splitter", "width": 16, "ports": {"Combined": "r3", "0": "rb3_0", "1": "rb3_1", "2": "rb3_2", "3": "rb3_3", "4": "rb3_4", "5": "rb3_5", "6": "rb3_6", "7": "rb3_7", "8": "rb3_8", "9": "rb3_9", "10": "rb3_10", "11": "rb3_11", "12": "rb3_12", "13": "rb3_13", "14": "rb3_14", "15": "rb3_15"}}
         ,{"id": "cmbR3_0", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR3_0", "0": "rb3_0", "1": "rb3_1", "2": "rb3_2", "3": "rb3_3"}}
         ,{"id": "cmbR3_1", "type": "Splitter", "width": 4, "ports": {"Combined": "nibR3_1", "0": "rb3_4", "1": "rb3_5", "2": "rb3_6", "3": "rb3_7"}}
@@ -380,7 +380,7 @@
         ,{"id": "hexR3_0", "type": "HexDigit", "layout": {"x": 13, "y": 3}, "ports": {"Hex": "nibR3_0", "DecPoint": "z1h"}}
         ,{"id": "hexR3_1", "type": "HexDigit", "layout": {"x": 12, "y": 3}, "ports": {"Hex": "nibR3_1", "DecPoint": "z1h"}}
         ,{"id": "hexR3_2", "type": "HexDigit", "layout": {"x": 11, "y": 3}, "ports": {"Hex": "nibR3_2", "DecPoint": "z1h"}}
-        ,{"id": "hexR3_3", "type": "HexDigit", "layout": {"x": 10, "y": 3}, "ports": {"Hex": "nibR3_3", "DecPoint": "z1h"}}
+        ,{"id": "hexR3_3", "type": "HexDigit", "label": "R3:", "layout": {"x": 10, "y": 3}, "ports": {"Hex": "nibR3_3", "DecPoint": "z1h"}}
       ]
     }
   ]

@@ -6,7 +6,7 @@
 
 ---
 
-## 이점
+# 이점
 
 Logisim은 GUI로만 회로를 그릴 수 있어서, 크거나 반복적이거나 프로그램으로 만들어야 하는 회로는 손으로 그리기 번거롭고 시간이 많이 든다. circ-gen은 다음을 가능하게 한다.
 
@@ -18,15 +18,7 @@ Logisim은 GUI로만 회로를 그릴 수 있어서, 크거나 반복적이거�
 
 쓰는 사람: **Logisim으로 디지털 논리를 배우거나, 가르치거나, 만드는 사람.**
 
-## 예시 작품
-
-### 8비트 ALU
-
-`alu_8bit.json` (204줄)로 기술하면, 좌표와 배선을 한 줄도 적지 않아도 circ-gen이 자동으로 배치하고 이어 완성한 8비트 ALU 회로가 나온다.
-
-![circ-gen으로 생성한 8비트 ALU](assets/alu_8bit.png)
-
-## 기본 사용법 — 전가산기
+# 기본 사용법 — 전가산기
 
 전가산기(full adder)를 만들고 싶다면, 부품과 연결을 JSON으로 적는다 (`full_adder.json`):
 
@@ -48,30 +40,35 @@ Logisim은 GUI로만 회로를 그릴 수 있어서, 크거나 반복적이거�
 명령 한 줄을 실행하면 `.circ` 파일이 생성된다 (빌드 준비는 [`circ-gen/`](circ-gen/) 참조):
 
 ```bash
-java -cp "circ-gen/build/classes;circ-gen/vendor/jars/*" \
-     circgen.Main full_adder.json full_adder.circ
+java -cp "circ-gen/build/classes;circ-gen/vendor/jars/*" circgen.Main full_adder.json full_adder.circ
 ```
 
 생성된 `.circ`를 Logisim Evolution에서 열면, 좌표나 배선을 직접 그리지 않았는데도 완성된 회로가 나타난다:
 
-<!-- circ-gen이 생성한 full_adder.circ를 Logisim에서 연 모습 -->
-> 🖼 *(생성된 full_adder 회로 내부 모습 — 이미지 추가 예정)*
+![circ-gen으로 생성한 full_adder](assets/full_adder.png)
 
-## 16비트 CPU를 회로로
+# 예시 작품
 
-circ-gen으로 **고급 언어를 게이트에서 실행하는 16비트 CPU**를 생성했다. C 유사 코드가 어셈블리 → 기계어 → **순수 논리 게이트**로 내려가 돌아간다. 결과(임의 계산)가 복잡한 회로를 *반드시* 요구하므로 — 가짜로는 안 나온다.
+## 8비트 ALU
 
-- **풀 툴체인** — 컴파일러·어셈블러(Python)가 C 유사 소스를 기계어로 낮추고, ROM에 구워 클럭을 주면 게이트가 실행한다. 재귀(`fib(10)=55`·`gcd`)부터 MMIO 터미널 `"Hello, World!"`까지. ISA ~23개 opcode, Harvard(명령 ROM + 데이터 RAM), 마이크로코드 제어.
-- **단일사이클 → 파이프라인** — 같은 ISA를 **5단계 파이프라인**(IF·ID·EX·MEM·WB)으로 재구현. 포워딩 없는 stall 인터록으로 데이터·제어·플래그 해저드를 처리한다.
-- **검증** — 모든 프로그램의 최종 상태가 Python 레퍼런스 시뮬(오라클)과 **일치**함을 헤드리스 테스트로 확인. 결과가 이 회로의 실제 실행 없이는 안 나온다 = **가짜 불가**.
+`alu_8bit.json` (204줄)로 기술하면, 좌표와 배선을 한 줄도 적지 않아도 circ-gen이 자동으로 배치하고 이어 완성한 8비트 ALU 회로가 나온다.
 
-**시연(파이프라인)** — 클럭을 줄 때마다 **각 단계 디스플레이에 지금 실행 중인 명령어가 글자로** 뜨고(`LI`→`ADD`→`JMP`…) 명령들이 단계를 타고 대각선으로 흐른다. 해저드가 걸리면 거품(`NOP`)이 흘러들어가고 stall LED가 켜진다 — **파이프라이닝의 병렬 실행과 거품이 눈에 보인다**. 레지스터 값은 16진수로 표시.
+![circ-gen으로 생성한 8비트 ALU](assets/alu_8bit.png)
+---
 
-> 🖼 *(파이프라인 명령어 흐름 — GIF 추가 예정)*
+## 5단계 파이프라인 CPU
+
+circ-gen으로 **명령이 단계를 흘러가며 실행되는 16비트 파이프라인 CPU**를 생성했다. C 유사 코드가 어셈블리 → 기계어 → **순수 논리 게이트**로 내려가고, 게이트 위에서 명령들이 **IF·ID·EX·MEM·WB** 다섯 단계를 겹쳐 타고 흐른다.
+
+- **5단계 파이프라인** — IF(인출)·ID(디코드)·EX(실행)·MEM(메모리)·WB(되쓰기)로 한 명령을 나눠 여러 명령을 동시에 처리한다. 포워딩 없는 stall 인터록으로 데이터·제어·플래그 해저드를 막고, 단계마다 실행 중인 명령을 글자판에 띄워 **명령이 흐르고 거품(bubble)이 생기는 과정을 눈으로 본다**.
+- **풀 툴체인** — 컴파일러·어셈블러(Python)가 C 유사 소스를 기계어로 낮추고, ROM에 구워 클럭을 주면 게이트가 실행한다. 같은 ISA의 단일사이클 구현에선 재귀(`fib(10)=55`·`gcd`)부터 MMIO 터미널 `"Hello, World!"`까지. ISA ~23개 opcode, Harvard(명령 ROM + 데이터 RAM), 마이크로코드 제어.
+- **검증** — 모든 프로그램의 최종 상태가 Python 레퍼런스 시뮬(오라클)과 **일치**함을 헤드리스 테스트로 확인.
+
+![circ-gen으로 생성한 pipeline](assets/pipeline.png)
 
 설계는 [`examples/cpu/pipeline-design.md`](circ-gen/examples/cpu/pipeline-design.md), 단일사이클 데모 가이드는 [`examples/cpu/DEMO.md`](circ-gen/examples/cpu/DEMO.md) 참조.
 
-## 컴퓨터비전을 회로로
+# 컴퓨터비전을 회로로
 
 circ-gen으로 **손글씨 숫자를 알아보는 신경망을 순수 논리 게이트로** 합성했다. CPU도 소프트웨어도 없이 게이트만으로 추론한다 — 학습은 오프라인(Python), 추론은 회로. 온디바이스 AI(NPU)가 GPU로 학습한 가중치를 칩에 굽는 방식 그대로다.
 

@@ -15,13 +15,15 @@ import com.cburch.logisim.file.LogisimFile;
 public final class PipelineTest {
   private static final String JSON_PATH = "examples/cpu/pipeline.json";
   private static final String CIRCUIT = "main";
-  // 내장 프로그램(if_stage 명령 ROM): LI R0,5 / LI R1,6 / LI R2,7 / LI R3,8 / HALT (해저드 없음).
+  /** 의존성 없는 프로그램(서로 다른 레지스터에 LI): LI R0,5 / LI R1,6 / LI R2,7 / LI R3,8 / HALT. */
+  private static final long[] PROGRAM = {6144, 5, 6656, 6, 7168, 7, 7680, 8, 2048};
 
   private PipelineTest() {}
 
   public static int run(String[] args) throws Exception {
-    // 1. 빌드 (의존성 없는 LI 프로그램이 if_stage 명령 ROM에 내장됨)
+    // 1. 빌드 + 의존성 없는 LI 프로그램 주입(IMEM) — baked 데모는 PipelineDemoTest가 검증.
     LogisimFile lf = SimulateMain.buildFromJson(JSON_PATH);
+    SimulateMain.loadRom(lf, "if_stage", PROGRAM, "IMEM");
     CircuitState s = SimulateMain.newState(lf, lf.getCircuit(CIRCUIT));
     // 2. 리셋 + 파이프라인이 드레인될 때까지 클럭
     reset(s);
