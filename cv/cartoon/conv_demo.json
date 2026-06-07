@@ -834,15 +834,6 @@
           }
         },
         {
-          "id": "cthr",
-          "type": "Constant",
-          "value": 8,
-          "width": 16,
-          "ports": {
-            "Out": "cthr"
-          }
-        },
-        {
           "id": "keq4",
           "type": "Comparator",
           "width": 4,
@@ -911,7 +902,7 @@
           "width": 16,
           "ports": {
             "A": "cenG16",
-            "B": "cthr",
+            "B": "thrC",
             "Cin": "zero1",
             "S": "cgC",
             "Cout": "_cgc"
@@ -1138,7 +1129,7 @@
           "ports": {
             "D": "curn",
             "Clk": "clk",
-            "En": "odedgeD",
+            "En": "cur_swap_en",
             "Reset": "zero1",
             "Q": "cur"
           }
@@ -1215,7 +1206,8 @@
           "type": "AND",
           "in": [
             "cur",
-            "ovalid"
+            "ovalid",
+            "nedge"
           ],
           "out": "fbaW"
         },
@@ -1224,7 +1216,8 @@
           "type": "AND",
           "in": [
             "curn",
-            "ovalid"
+            "ovalid",
+            "nedge"
           ],
           "out": "fbbW"
         },
@@ -1251,6 +1244,15 @@
             "In1": "imgpix",
             "Out": "neighbor"
           }
+        },
+        {
+          "id": "curswapen",
+          "type": "AND",
+          "in": [
+            "odedgeD",
+            "nedge"
+          ],
+          "out": "cur_swap_en"
         },
         {
           "id": "clk0",
@@ -1289,6 +1291,51 @@
           "label": "EDGE",
           "ports": {
             "Out": "edgeb"
+          }
+        },
+        {
+          "id": "thrsld",
+          "type": "Slider",
+          "label": "EDGE \uc784\uacc4\uac12",
+          "attrs": {
+            "width": "8"
+          },
+          "ports": {
+            "Out": "thr8"
+          }
+        },
+        {
+          "id": "thrext",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "16",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "thr8",
+            "Out": "thr16"
+          }
+        },
+        {
+          "id": "thrbase",
+          "type": "Constant",
+          "value": 16,
+          "width": 16,
+          "ports": {
+            "Out": "thrbase"
+          }
+        },
+        {
+          "id": "thradd",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "thr16",
+            "B": "thrbase",
+            "Cin": "zero1",
+            "S": "thrC",
+            "Cout": "_thc"
           }
         },
         {

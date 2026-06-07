@@ -4,6 +4,7 @@ import com.cburch.logisim.comp.ComponentFactory;
 import com.cburch.logisim.std.gates.GatesLibrary;
 import com.cburch.logisim.std.arith.ArithmeticLibrary;
 import com.cburch.logisim.std.io.IoLibrary;
+import com.cburch.logisim.std.io.extra.ExtraIoLibrary;
 import com.cburch.logisim.std.memory.MemoryLibrary;
 import com.cburch.logisim.std.plexers.PlexersLibrary;
 import com.cburch.logisim.std.wiring.WiringLibrary;
@@ -31,6 +32,7 @@ public final class FactoryRegistry {
     Library wiring  = new WiringLibrary();
     Library memory  = new MemoryLibrary();
     Library io      = new IoLibrary();
+    Library ioExtra = new ExtraIoLibrary();
     Library plexers = new PlexersLibrary();
     Library arith   = new ArithmeticLibrary();
 
@@ -74,6 +76,7 @@ public final class FactoryRegistry {
     bind("RgbLed",       "RGBLED",            io);
     bind("LedBar",       "LedBar",            io);
     bind("DipSwitch",    "DipSwitch",         io);
+    bind("Slider",       "Slider",            ioExtra);
     bind("Adder",      "Adder",      arith);
     bind("Comparator", "Comparator", arith);
     bind("Shifter",    "Shifter",    arith);

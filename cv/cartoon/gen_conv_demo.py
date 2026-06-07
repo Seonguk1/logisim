@@ -18,16 +18,27 @@ import sys
 import gen_conv
 
 HERE = os.path.dirname(__file__)
+# GUI EDGE 기본 문턱값(C). 실제 thrC = EDGE_BASE + Slider(0~255). Slider는 항상 0에서 시작하므로
+# 기본값을 base로 주고, 오른쪽으로 끌수록 문턱↑=외곽선↓. (C=8이 선이 너무 많다 하여 기본 16부터.)
+EDGE_BASE = 16
 
 
-def framebuffer_components(n):
+def framebuffer_components(n, with_post=True):
     """프레임버퍼 핑퐁(RAM 2개) + 원본 ROM + 읽기/쓰기 mux. core에 neighbor 공급, vp 노출.
 
     cur=0 → A=읽기(naddr)/B=쓰기(vp), cur=1 → 반대. neighbor = load ? IMG[naddr] : 현재FB[naddr].
     cur은 odone 상승에지마다 토글(스캔 1회당 1번; odone이 끝에서 계속 1이라 에지검출 필요).
+
+    EDGE 비파괴: with_post면 edge 스캔일 때 FB write·cur swap을 nedge(=NOT edge, core가 구동)로
+    막아 버퍼를 직전(비-edge) 상태로 유지 — 화면(Video)만 갱신. 그래서 문턱값만 바꿔 EDGE 재적용
+    가능하고, 이후 다른 버튼은 edge 안 입혀진 토대(블러/포스터화) 위에 누적됨. C3(with_post=False)는
+    edge 넷이 없으므로 게이팅 안 함.
     """
     _, addr, _ = gen_conv.dims(n)
-    return [
+    swap_en = "cur_swap_en" if with_post else "odedgeD"
+    fbawe_in = ["cur", "ovalid", "nedge"] if with_post else ["cur", "ovalid"]
+    fbbwe_in = ["curn", "ovalid", "nedge"] if with_post else ["curn", "ovalid"]
+    comps = [
         # 쓰기 포인터 vp (출력 픽셀 순서 = p). 버튼 누름(start)때 0.
         {
             "id": "vpcnt",
@@ -76,7 +87,7 @@ def framebuffer_components(n):
             "ports": {
                 "D": "curn",
                 "Clk": "clk",
-                "En": "odedgeD",
+                "En": swap_en,
                 "Reset": "zero1",
                 "Q": "cur",
             },
@@ -133,8 +144,8 @@ def framebuffer_components(n):
             "width": addr,
             "ports": {"Sel": "cur", "In0": "vp", "In1": "naddr", "Out": "fbbA"},
         },
-        {"id": "fbaWe", "type": "AND", "in": ["cur", "ovalid"], "out": "fbaW"},
-        {"id": "fbbWe", "type": "AND", "in": ["curn", "ovalid"], "out": "fbbW"},
+        {"id": "fbaWe", "type": "AND", "in": fbawe_in, "out": "fbaW"},
+        {"id": "fbbWe", "type": "AND", "in": fbbwe_in, "out": "fbbW"},
         {
             "id": "curmux",
             "type": "Multiplexer",
@@ -155,6 +166,17 @@ def framebuffer_components(n):
             },
         },
     ]
+    if with_post:
+        # cur swap 게이팅: edge면 odedgeD를 막아 버퍼 교체 안 함(직전 상태 유지).
+        comps.append(
+            {
+                "id": "curswapen",
+                "type": "AND",
+                "in": ["odedgeD", "nedge"],
+                "out": "cur_swap_en",
+            }
+        )
+    return comps
 
 
 def latch_control(with_post=True):
@@ -267,6 +289,39 @@ def gui_wrapper(n, with_post=True):
                 "ports": {"Out": "edgeb"},
             }
         )
+        # EDGE 문턱값 조절: Slider(0~255) + 기본값 EDGE_BASE → thrC(16bit). 끌수록 외곽선↓.
+        ctrl.append(
+            {
+                "id": "thrsld",
+                "type": "Slider",
+                "label": "EDGE 임계값",
+                "attrs": {"width": "8"},
+                "ports": {"Out": "thr8"},
+            }
+        )
+        ctrl.append(
+            {
+                "id": "thrext",
+                "type": "BitExtender",
+                "attrs": {"in_width": "8", "out_width": "16", "type": "zero"},
+                "ports": {"In": "thr8", "Out": "thr16"},
+            }
+        )
+        ctrl.append(gen_conv.const("thrbase", EDGE_BASE, 16))
+        ctrl.append(
+            {
+                "id": "thradd",
+                "type": "Adder",
+                "width": 16,
+                "ports": {
+                    "A": "thr16",
+                    "B": "thrbase",
+                    "Cin": "zero1",
+                    "S": "thrC",
+                    "Cout": "_thc",
+                },
+            }
+        )
     return (
         ctrl
         + latch_control(with_post)
@@ -318,11 +373,13 @@ def run():
     with_post = not nopost
     nums = [a for a in args if a.isdigit()]
     n = int(nums[0]) if nums else (256 if mode == "gui" else 8)
-    comps = gen_conv.core_components(n, with_post=with_post) + framebuffer_components(n)
+    comps = gen_conv.core_components(n, with_post=with_post) + framebuffer_components(
+        n, with_post=with_post
+    )
     # 2. 모드별 조립
     if mode == "headless":
         io = {
-            "in": ["clk", "start", "blur", "load", "post", "edge"],
+            "in": ["clk", "start", "blur", "load", "post", "edge", "thrC"],
             "out": ["opix", "ovalid", "odone"],
             "widths": {
                 "clk": 1,
@@ -331,6 +388,7 @@ def run():
                 "load": 1,
                 "post": 1,
                 "edge": 1,
+                "thrC": 16,
                 "opix": 24,
                 "ovalid": 1,
                 "odone": 1,
@@ -341,7 +399,7 @@ def run():
         # GUI 제어경로(latch_control)를 핀으로 구동 — rst/blurb/postb/edgeb는 버튼 대신 핀.
         comps += latch_control()
         io = {
-            "in": ["clk", "rst", "blurb", "postb", "edgeb"],
+            "in": ["clk", "rst", "blurb", "postb", "edgeb", "thrC"],
             "out": ["opix", "ovalid", "odone"],
             "widths": {
                 "clk": 1,
@@ -349,6 +407,7 @@ def run():
                 "blurb": 1,
                 "postb": 1,
                 "edgeb": 1,
+                "thrC": 16,
                 "opix": 24,
                 "ovalid": 1,
                 "odone": 1,

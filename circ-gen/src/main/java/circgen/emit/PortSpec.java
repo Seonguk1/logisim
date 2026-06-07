@@ -69,6 +69,12 @@ public final class PortSpec {
         Map.of("In", 0, "Out", 1),
         Set.of("Out")));
 
+    // Slider: GUI 입력 부품(io.extra). 단일 출력 포트 1개 — 사용자가 드래그한 값을 N비트로 출력.
+    // 폭은 커스텀 WIDTH attr(StdAttr.WIDTH 아님) — AttrsBuilder가 attrs.width로 처리.
+    REGISTRY.put("Slider", new PortSpec(
+        Map.of("Out", 0),
+        Set.of("Out")));
+
     // TFlipFlop: 1-input FF — DFF 패턴 동일하되 D 대신 T. T=0 유지, T=1 토글.
     REGISTRY.put("TFlipFlop", new PortSpec(
         Map.of("T", 0, "Clk", 1, "Q", 2, "Qn", 3, "Reset", 4, "Preset", 5),

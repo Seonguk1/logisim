@@ -18,32 +18,37 @@ public final class FbTest {
       img[i] = ((long) r << 16) | (g << 8) | b;
     }
     long[] blur1 = colorBoxBlur(img);
-    long[] postBlur = posterize(blur1);  // 블러 위에 포스터화
-    long[] cartoon = edge(postBlur);     // 그 위에 엣지 = 카툰 (누적 파이프라인)
-    // 2. 회로 1개 상태에서 네 스캔 연속 (FB RAM 상태 유지 = 누적)
+    long[] postBlur = posterize(blur1);   // 블러 위에 포스터화
+    long[] cartoon8 = edge(postBlur, 8);  // 그 위에 엣지(C=8) = 카툰
+    long[] cartoon40 = edge(postBlur, 40); // 같은 토대에 문턱만 ↑ (비파괴 재적용 → 외곽선↓)
+    long[] blurPost = colorBoxBlur(postBlur); // edge 비파괴 → 버퍼는 여전히 postBlur, 그 위 블러
+    // 2. 회로 1개 상태에서 연속 스캔 (FB RAM 상태 유지 = 누적). EDGE는 버퍼 안 건드림(화면만).
     LogisimFile lf = SimulateMain.buildFromJson(JSON);
     SimulateMain.loadRom(lf, "main", img, "IMG");
     CircuitState st = SimulateMain.newState(lf, lf.getCircuit("main"));
     int fails = 0;
-    fails += check(scan(st, 1, 0, 0, 0), img, "RST  (원본)");
-    fails += check(scan(st, 0, 1, 0, 0), blur1, "BLUR (블러)");
-    fails += check(scan(st, 0, 0, 1, 0), postBlur, "POST (블러 위 포스터화)");
-    fails += check(scan(st, 0, 0, 0, 1), cartoon, "EDGE (그 위 외곽선=카툰)");
+    fails += check(scan(st, 1, 0, 0, 0, 0), img, "RST  (원본)");
+    fails += check(scan(st, 0, 1, 0, 0, 0), blur1, "BLUR (블러)");
+    fails += check(scan(st, 0, 0, 1, 0, 0), postBlur, "POST (블러 위 포스터화)");
+    fails += check(scan(st, 0, 0, 0, 1, 8), cartoon8, "EDGE C=8 (그 위 외곽선=카툰)");
+    fails += check(scan(st, 0, 0, 0, 1, 40), cartoon40, "EDGE C=40 (문턱↑ 비파괴 재적용)");
+    fails += check(scan(st, 0, 1, 0, 0, 0), blurPost, "BLUR 재차 (edge 비파괴 → postBlur 위 블러)");
     // 3. 판정
     if (fails == 0) {
-      System.out.println("FB TEST PASS — 원본/블러/포스터화/엣지(누적) == numpy 비트일치");
+      System.out.println("FB TEST PASS — 누적+EDGE 비파괴(문턱 외부조정) 모두 == numpy 비트일치");
       return 0;
     }
     System.out.println("FB TEST FAILED");
     return 1;
   }
 
-  /** 한 스캔: load/blur/post/edge 세팅 → start 펄스 → ovalid마다 opix(24bit) 수집. (FB 상태는 스캔 간 유지) */
-  private static long[] scan(CircuitState st, int load, int blur, int post, int edge) {
+  /** 한 스캔: load/blur/post/edge/thrC 세팅 → start 펄스 → ovalid마다 opix(24bit) 수집. (FB 상태는 스캔 간 유지) */
+  private static long[] scan(CircuitState st, int load, int blur, int post, int edge, int thrC) {
     SimulateMain.setPin(st, "load", load);
     SimulateMain.setPin(st, "blur", blur);
     SimulateMain.setPin(st, "post", post);
     SimulateMain.setPin(st, "edge", edge);
+    SimulateMain.setPin(st, "thrC", thrC);
     SimulateMain.setPin(st, "clk", 0); SimulateMain.setPin(st, "start", 1); SimulateMain.propagate(st);
     SimulateMain.setPin(st, "clk", 1); SimulateMain.propagate(st);
     SimulateMain.setPin(st, "start", 0); SimulateMain.setPin(st, "clk", 0); SimulateMain.propagate(st);
@@ -114,14 +119,12 @@ public final class FbTest {
   }
 
   /** EDGE adaptiveThreshold(녹색): 중앙이 박스블러보다 C 어두우면 검은선, 아니면 유지 — 회로 오라클. */
-  private static final int EDGE_C = 8;
-
-  private static long[] edge(long[] in) {
+  private static long[] edge(long[] in, int c) {
     long[] mean = colorBoxBlur(in);
     long[] out = new long[N * N];
     for (int i = 0; i < N * N; i++) {
       int meanG = (int) ((mean[i] >> 8) & 0xFF), cenG = (int) ((in[i] >> 8) & 0xFF);
-      out[i] = (meanG > cenG + EDGE_C) ? 0L : in[i];
+      out[i] = (meanG > cenG + c) ? 0L : in[i];
     }
     return out;
   }

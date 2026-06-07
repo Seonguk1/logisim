@@ -11,7 +11,8 @@
           "start",
           "blur",
           "post",
-          "edge"
+          "edge",
+          "thrC"
         ],
         "out": [
           "opix",
@@ -24,6 +25,7 @@
           "blur": 1,
           "post": 1,
           "edge": 1,
+          "thrC": 16,
           "opix": 24,
           "ovalid": 1,
           "odone": 1
@@ -854,15 +856,6 @@
           }
         },
         {
-          "id": "cthr",
-          "type": "Constant",
-          "value": 8,
-          "width": 16,
-          "ports": {
-            "Out": "cthr"
-          }
-        },
-        {
           "id": "keq4",
           "type": "Comparator",
           "width": 4,
@@ -931,7 +924,7 @@
           "width": 16,
           "ports": {
             "A": "cenG16",
-            "B": "cthr",
+            "B": "thrC",
             "Cin": "zero1",
             "S": "cgC",
             "Cout": "_cgc"

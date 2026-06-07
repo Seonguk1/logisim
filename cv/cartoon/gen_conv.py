@@ -15,7 +15,8 @@ import os
 import sys
 
 HERE = os.path.dirname(__file__)
-EDGE_C = 8  # EDGE adaptiveThreshold 문턱 (녹색 0~255 기준; 클수록 외곽선 적게). ConvTest 오라클과 일치 필수.
+# EDGE 문턱값(C)은 코어 밖에서 "thrC"(16bit) 넷으로 주입 — 헤드리스=핀, GUI=기본값+Slider.
+# (녹색 0~255 기준; 클수록 외곽선 적게. 테스트 오라클 EDGE_C와 일치하는 값을 핀에 넣어야 함.)
 
 
 def const(cid, val, w):
@@ -392,7 +393,6 @@ def core_components(n, reset_net="start", runn_net="_rn", with_post=True):
                 "out": "blur_or_edge",
             },
             const("c4", 4, 4),
-            const("cthr", EDGE_C, 16),
             {
                 "id": "keq4",
                 "type": "Comparator",
@@ -436,7 +436,7 @@ def core_components(n, reset_net="start", runn_net="_rn", with_post=True):
                 "width": 16,
                 "ports": {
                     "A": "cenG16",
-                    "B": "cthr",
+                    "B": "thrC",
                     "Cin": "zero1",
                     "S": "cgC",
                     "Cout": "_cgc",
@@ -557,7 +557,7 @@ def run():
         }
     )
     io = {
-        "in": ["clk", "start", "blur", "post", "edge"],
+        "in": ["clk", "start", "blur", "post", "edge", "thrC"],
         "out": ["opix", "ovalid", "odone"],
         "widths": {
             "clk": 1,
@@ -565,6 +565,7 @@ def run():
             "blur": 1,
             "post": 1,
             "edge": 1,
+            "thrC": 16,
             "opix": 24,
             "ovalid": 1,
             "odone": 1,

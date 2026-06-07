@@ -20,12 +20,13 @@ public final class GuiTest {
     }
     long[] blur1 = colorBoxBlur(img);
     long[] postBlur = posterize(blur1);
-    long[] cartoon = edge(postBlur);
+    long[] cartoon = edge(postBlur, 8);
     LogisimFile lf = SimulateMain.buildFromJson(JSON);
     SimulateMain.loadRom(lf, "main", img, "IMG");
     CircuitState st = SimulateMain.newState(lf, lf.getCircuit("main"));
     SimulateMain.setPin(st, "rst", 0); SimulateMain.setPin(st, "blurb", 0);
     SimulateMain.setPin(st, "postb", 0); SimulateMain.setPin(st, "edgeb", 0);
+    SimulateMain.setPin(st, "thrC", 8);  // 기본 문턱값 (GUI는 EDGE_BASE+Slider; 헤드리스는 핀 고정)
     SimulateMain.setPin(st, "clk", 0); SimulateMain.propagate(st);
     int fails = 0;
     fails += check(press(st, "rst"), img, "RST  (원본)");
@@ -109,14 +110,12 @@ public final class GuiTest {
     return m | (m >> 3);
   }
 
-  private static final int EDGE_C = 8;
-
-  private static long[] edge(long[] in) {
+  private static long[] edge(long[] in, int c) {
     long[] mean = colorBoxBlur(in);
     long[] out = new long[N * N];
     for (int i = 0; i < N * N; i++) {
       int meanG = (int) ((mean[i] >> 8) & 0xFF), cenG = (int) ((in[i] >> 8) & 0xFF);
-      out[i] = (meanG > cenG + EDGE_C) ? 0L : in[i];
+      out[i] = (meanG > cenG + c) ? 0L : in[i];
     }
     return out;
   }
