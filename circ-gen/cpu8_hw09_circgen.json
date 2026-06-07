@@ -1,0 +1,1145 @@
+{
+  "name": "hw09_cpu8_circgen",
+  "main": "main",
+  "_comment": "HW09 8-bit CPU for Logisim/circ-gen. main has a ROM test program: 0x4A, 0x5A, 0x6A, 0x7A, 0x19, 0x00. Toggle RESET 1->0, then clock. Expected after 5 instructions: A=0xAA, B=0xAA, Y=0x01.",
+  "circuits": [
+    {
+      "name": "Comp1",
+      "io": {
+        "in": [
+          "A",
+          "B"
+        ],
+        "out": [
+          "AEB",
+          "ALB",
+          "AGB"
+        ]
+      },
+      "components": [
+        {
+          "id": "na",
+          "type": "NOT",
+          "in": [
+            "A"
+          ],
+          "out": "nA"
+        },
+        {
+          "id": "nb",
+          "type": "NOT",
+          "in": [
+            "B"
+          ],
+          "out": "nB"
+        },
+        {
+          "id": "eq",
+          "type": "XNOR",
+          "in": [
+            "A",
+            "B"
+          ],
+          "out": "AEB"
+        },
+        {
+          "id": "lt",
+          "type": "AND",
+          "in": [
+            "nA",
+            "B"
+          ],
+          "out": "ALB"
+        },
+        {
+          "id": "gt",
+          "type": "AND",
+          "in": [
+            "A",
+            "nB"
+          ],
+          "out": "AGB"
+        }
+      ]
+    },
+    {
+      "name": "Comp1C",
+      "io": {
+        "in": [
+          "A",
+          "B",
+          "AEBI",
+          "ALBI",
+          "AGBI"
+        ],
+        "out": [
+          "AEBO",
+          "ALBO",
+          "AGBO"
+        ]
+      },
+      "components": [
+        {
+          "id": "c1",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1",
+          "ports": {
+            "A": "A",
+            "B": "B",
+            "AEB": "aeb",
+            "ALB": "alb",
+            "AGB": "agb"
+          }
+        },
+        {
+          "id": "aeo",
+          "type": "AND",
+          "in": [
+            "aeb",
+            "AEBI"
+          ],
+          "out": "AEBO"
+        },
+        {
+          "id": "alt",
+          "type": "AND",
+          "in": [
+            "aeb",
+            "ALBI"
+          ],
+          "out": "eq_and_lti"
+        },
+        {
+          "id": "alo",
+          "type": "OR",
+          "in": [
+            "alb",
+            "eq_and_lti"
+          ],
+          "out": "ALBO"
+        },
+        {
+          "id": "agt",
+          "type": "AND",
+          "in": [
+            "aeb",
+            "AGBI"
+          ],
+          "out": "eq_and_gti"
+        },
+        {
+          "id": "ago",
+          "type": "OR",
+          "in": [
+            "agb",
+            "eq_and_gti"
+          ],
+          "out": "AGBO"
+        }
+      ]
+    },
+    {
+      "name": "Comp8Unsigned",
+      "io": {
+        "in": [
+          "A",
+          "B"
+        ],
+        "out": [
+          "AEBO",
+          "ALBO",
+          "AGBO"
+        ],
+        "widths": {
+          "A": 8,
+          "B": 8,
+          "AEBO": 1,
+          "ALBO": 1,
+          "AGBO": 1
+        }
+      },
+      "components": [
+        {
+          "id": "spA",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "A",
+            "0": "a0",
+            "1": "a1",
+            "2": "a2",
+            "3": "a3",
+            "4": "a4",
+            "5": "a5",
+            "6": "a6",
+            "7": "a7"
+          }
+        },
+        {
+          "id": "spB",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "B",
+            "0": "b0",
+            "1": "b1",
+            "2": "b2",
+            "3": "b3",
+            "4": "b4",
+            "5": "b5",
+            "6": "b6",
+            "7": "b7"
+          }
+        },
+        {
+          "id": "one",
+          "type": "Constant",
+          "value": 1,
+          "width": 1,
+          "ports": {
+            "Out": "one1"
+          }
+        },
+        {
+          "id": "zero",
+          "type": "Constant",
+          "value": 0,
+          "width": 1,
+          "ports": {
+            "Out": "zero1"
+          }
+        },
+        {
+          "id": "c0",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1C",
+          "ports": {
+            "A": "a0",
+            "B": "b0",
+            "AEBI": "one1",
+            "ALBI": "zero1",
+            "AGBI": "zero1",
+            "AEBO": "e0",
+            "ALBO": "l0",
+            "AGBO": "g0"
+          }
+        },
+        {
+          "id": "c1",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1C",
+          "ports": {
+            "A": "a1",
+            "B": "b1",
+            "AEBI": "e0",
+            "ALBI": "l0",
+            "AGBI": "g0",
+            "AEBO": "e1",
+            "ALBO": "l1",
+            "AGBO": "g1"
+          }
+        },
+        {
+          "id": "c2",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1C",
+          "ports": {
+            "A": "a2",
+            "B": "b2",
+            "AEBI": "e1",
+            "ALBI": "l1",
+            "AGBI": "g1",
+            "AEBO": "e2",
+            "ALBO": "l2",
+            "AGBO": "g2"
+          }
+        },
+        {
+          "id": "c3",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1C",
+          "ports": {
+            "A": "a3",
+            "B": "b3",
+            "AEBI": "e2",
+            "ALBI": "l2",
+            "AGBI": "g2",
+            "AEBO": "e3",
+            "ALBO": "l3",
+            "AGBO": "g3"
+          }
+        },
+        {
+          "id": "c4",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1C",
+          "ports": {
+            "A": "a4",
+            "B": "b4",
+            "AEBI": "e3",
+            "ALBI": "l3",
+            "AGBI": "g3",
+            "AEBO": "e4",
+            "ALBO": "l4",
+            "AGBO": "g4"
+          }
+        },
+        {
+          "id": "c5",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1C",
+          "ports": {
+            "A": "a5",
+            "B": "b5",
+            "AEBI": "e4",
+            "ALBI": "l4",
+            "AGBI": "g4",
+            "AEBO": "e5",
+            "ALBO": "l5",
+            "AGBO": "g5"
+          }
+        },
+        {
+          "id": "c6",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1C",
+          "ports": {
+            "A": "a6",
+            "B": "b6",
+            "AEBI": "e5",
+            "ALBI": "l5",
+            "AGBI": "g5",
+            "AEBO": "e6",
+            "ALBO": "l6",
+            "AGBO": "g6"
+          }
+        },
+        {
+          "id": "c7",
+          "type": "SUBCIRCUIT",
+          "of": "Comp1C",
+          "ports": {
+            "A": "a7",
+            "B": "b7",
+            "AEBI": "e6",
+            "ALBI": "l6",
+            "AGBI": "g6",
+            "AEBO": "AEBO",
+            "ALBO": "ALBO",
+            "AGBO": "AGBO"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ALU8",
+      "io": {
+        "in": [
+          "A",
+          "B",
+          "OPCODE"
+        ],
+        "out": [
+          "Y",
+          "STATUS"
+        ],
+        "widths": {
+          "A": 8,
+          "B": 8,
+          "OPCODE": 4,
+          "Y": 8,
+          "STATUS": 1
+        }
+      },
+      "components": [
+        {
+          "id": "low",
+          "type": "Constant",
+          "value": 0,
+          "width": 1,
+          "ports": {
+            "Out": "low1"
+          }
+        },
+        {
+          "id": "zero8",
+          "type": "Constant",
+          "value": 0,
+          "width": 8,
+          "ports": {
+            "Out": "zero8"
+          }
+        },
+        {
+          "id": "one8",
+          "type": "Constant",
+          "value": 1,
+          "width": 8,
+          "ports": {
+            "Out": "one8"
+          }
+        },
+        {
+          "id": "spOp",
+          "type": "Splitter",
+          "width": 4,
+          "ports": {
+            "Combined": "OPCODE",
+            "0": "OP0",
+            "1": "OP1",
+            "2": "OP2",
+            "3": "OP3"
+          }
+        },
+        {
+          "id": "add",
+          "type": "Adder",
+          "width": 8,
+          "ports": {
+            "A": "A",
+            "B": "B",
+            "Cin": "low1",
+            "S": "add_s",
+            "Cout": "add_cout"
+          }
+        },
+        {
+          "id": "sub",
+          "type": "Subtractor",
+          "width": 8,
+          "ports": {
+            "A": "A",
+            "B": "B",
+            "Bin": "low1",
+            "Out": "sub_s",
+            "Bout": "sub_bout"
+          }
+        },
+        {
+          "id": "notA",
+          "type": "NOT",
+          "in": [
+            "A"
+          ],
+          "out": "not_a",
+          "width": 8
+        },
+        {
+          "id": "andAB",
+          "type": "AND",
+          "in": [
+            "A",
+            "B"
+          ],
+          "out": "and_ab",
+          "width": 8
+        },
+        {
+          "id": "orAB",
+          "type": "OR",
+          "in": [
+            "A",
+            "B"
+          ],
+          "out": "or_ab",
+          "width": 8
+        },
+        {
+          "id": "cmp",
+          "type": "SUBCIRCUIT",
+          "of": "Comp8Unsigned",
+          "ports": {
+            "A": "A",
+            "B": "B",
+            "AEBO": "eq",
+            "ALBO": "lt",
+            "AGBO": "gt"
+          }
+        },
+        {
+          "id": "le",
+          "type": "OR",
+          "in": [
+            "eq",
+            "lt"
+          ],
+          "out": "le"
+        },
+        {
+          "id": "ge",
+          "type": "OR",
+          "in": [
+            "eq",
+            "gt"
+          ],
+          "out": "ge"
+        },
+        {
+          "id": "ne",
+          "type": "OR",
+          "in": [
+            "lt",
+            "gt"
+          ],
+          "out": "ne"
+        },
+        {
+          "id": "ext_eq",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "8",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "eq",
+            "Out": "eq8"
+          }
+        },
+        {
+          "id": "ext_lt",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "8",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "lt",
+            "Out": "lt8"
+          }
+        },
+        {
+          "id": "ext_le",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "8",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "le",
+            "Out": "le8"
+          }
+        },
+        {
+          "id": "ext_gt",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "8",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "gt",
+            "Out": "gt8"
+          }
+        },
+        {
+          "id": "ext_ge",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "8",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "ge",
+            "Out": "ge8"
+          }
+        },
+        {
+          "id": "ext_ne",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "8",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "ne",
+            "Out": "ne8"
+          }
+        },
+        {
+          "id": "status_mux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 1,
+          "ports": {
+            "Sel": "OP0",
+            "Out": "STATUS",
+            "In0": "add_cout",
+            "In1": "sub_bout"
+          }
+        },
+        {
+          "id": "result_mux",
+          "type": "Multiplexer",
+          "select_bits": 4,
+          "width": 8,
+          "ports": {
+            "Sel": "OPCODE",
+            "Out": "Y",
+            "In0": "add_s",
+            "In1": "sub_s",
+            "In2": "zero8",
+            "In3": "zero8",
+            "In4": "not_a",
+            "In5": "and_ab",
+            "In6": "or_ab",
+            "In7": "zero8",
+            "In8": "zero8",
+            "In9": "eq8",
+            "In10": "lt8",
+            "In11": "le8",
+            "In12": "gt8",
+            "In13": "ge8",
+            "In14": "ne8",
+            "In15": "one8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register8HL",
+      "io": {
+        "in": [
+          "D",
+          "WL",
+          "WH",
+          "Clk",
+          "Reset"
+        ],
+        "out": [
+          "Q"
+        ],
+        "widths": {
+          "D": 8,
+          "WL": 1,
+          "WH": 1,
+          "Clk": 1,
+          "Reset": 1,
+          "Q": 8
+        }
+      },
+      "components": [
+        {
+          "id": "spD8",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "D",
+            "0": "d0",
+            "1": "d1",
+            "2": "d2",
+            "3": "d3",
+            "4": "d4",
+            "5": "d5",
+            "6": "d6",
+            "7": "d7"
+          }
+        },
+        {
+          "id": "mkDlo",
+          "type": "Splitter",
+          "width": 4,
+          "ports": {
+            "Combined": "Dlo",
+            "0": "d0",
+            "1": "d1",
+            "2": "d2",
+            "3": "d3"
+          }
+        },
+        {
+          "id": "mkDhi",
+          "type": "Splitter",
+          "width": 4,
+          "ports": {
+            "Combined": "Dhi",
+            "0": "d4",
+            "1": "d5",
+            "2": "d6",
+            "3": "d7"
+          }
+        },
+        {
+          "id": "rlo",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "Dlo",
+            "Clk": "Clk",
+            "Reset": "Reset",
+            "En": "WL",
+            "Q": "Qlo"
+          },
+          "label": "LO"
+        },
+        {
+          "id": "rhi",
+          "type": "Register",
+          "width": 4,
+          "ports": {
+            "D": "Dhi",
+            "Clk": "Clk",
+            "Reset": "Reset",
+            "En": "WH",
+            "Q": "Qhi"
+          },
+          "label": "HI"
+        },
+        {
+          "id": "spQlo",
+          "type": "Splitter",
+          "width": 4,
+          "ports": {
+            "Combined": "Qlo",
+            "0": "q0",
+            "1": "q1",
+            "2": "q2",
+            "3": "q3"
+          }
+        },
+        {
+          "id": "spQhi",
+          "type": "Splitter",
+          "width": 4,
+          "ports": {
+            "Combined": "Qhi",
+            "0": "q4",
+            "1": "q5",
+            "2": "q6",
+            "3": "q7"
+          }
+        },
+        {
+          "id": "mkQ8",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "Q",
+            "0": "q0",
+            "1": "q1",
+            "2": "q2",
+            "3": "q3",
+            "4": "q4",
+            "5": "q5",
+            "6": "q6",
+            "7": "q7"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CPU8",
+      "io": {
+        "in": [
+          "CLK",
+          "RESET",
+          "INSTRUCT"
+        ],
+        "out": [
+          "Y",
+          "A",
+          "B",
+          "ADDR",
+          "STATUS"
+        ],
+        "widths": {
+          "CLK": 1,
+          "RESET": 1,
+          "INSTRUCT": 8,
+          "Y": 8,
+          "A": 8,
+          "B": 8,
+          "ADDR": 8,
+          "STATUS": 1
+        }
+      },
+      "components": [
+        {
+          "id": "one",
+          "type": "Constant",
+          "value": 1,
+          "width": 1,
+          "ports": {
+            "Out": "one1"
+          }
+        },
+        {
+          "id": "zero8",
+          "type": "Constant",
+          "value": 0,
+          "width": 8,
+          "ports": {
+            "Out": "zero8_unused"
+          }
+        },
+        {
+          "id": "spInst",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "INSTRUCT",
+            "0": "I0",
+            "1": "I1",
+            "2": "I2",
+            "3": "I3",
+            "4": "I4",
+            "5": "I5",
+            "6": "I6",
+            "7": "I7"
+          }
+        },
+        {
+          "id": "mkOpcode",
+          "type": "Splitter",
+          "width": 4,
+          "ports": {
+            "Combined": "OPCODE",
+            "0": "I0",
+            "1": "I1",
+            "2": "I2",
+            "3": "I3"
+          }
+        },
+        {
+          "id": "mkImmDup",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "IMM_DUP",
+            "0": "I0",
+            "1": "I1",
+            "2": "I2",
+            "3": "I3",
+            "4": "I0",
+            "5": "I1",
+            "6": "I2",
+            "7": "I3"
+          }
+        },
+        {
+          "id": "nI4",
+          "type": "NOT",
+          "in": [
+            "I4"
+          ],
+          "out": "nI4"
+        },
+        {
+          "id": "nI5",
+          "type": "NOT",
+          "in": [
+            "I5"
+          ],
+          "out": "nI5"
+        },
+        {
+          "id": "nI6",
+          "type": "NOT",
+          "in": [
+            "I6"
+          ],
+          "out": "nI6"
+        },
+        {
+          "id": "nI7",
+          "type": "NOT",
+          "in": [
+            "I7"
+          ],
+          "out": "nI7"
+        },
+        {
+          "id": "pc_en",
+          "type": "OR",
+          "in": [
+            "I0",
+            "I1",
+            "I2",
+            "I3",
+            "I4",
+            "I5",
+            "I6",
+            "I7"
+          ],
+          "out": "PC_ENABLE",
+          "inputs": 8
+        },
+        {
+          "id": "y_w",
+          "type": "AND",
+          "in": [
+            "nI7",
+            "nI6",
+            "nI5",
+            "I4"
+          ],
+          "out": "Y_W",
+          "inputs": 4
+        },
+        {
+          "id": "a_from_y",
+          "type": "AND",
+          "in": [
+            "nI7",
+            "nI6",
+            "I5",
+            "nI4"
+          ],
+          "out": "A_FROM_Y",
+          "inputs": 4
+        },
+        {
+          "id": "b_from_y",
+          "type": "AND",
+          "in": [
+            "nI7",
+            "nI6",
+            "I5",
+            "I4"
+          ],
+          "out": "B_FROM_Y",
+          "inputs": 4
+        },
+        {
+          "id": "al_load",
+          "type": "AND",
+          "in": [
+            "nI7",
+            "I6",
+            "nI5",
+            "nI4"
+          ],
+          "out": "AL_LOAD",
+          "inputs": 4
+        },
+        {
+          "id": "ah_load",
+          "type": "AND",
+          "in": [
+            "nI7",
+            "I6",
+            "nI5",
+            "I4"
+          ],
+          "out": "AH_LOAD",
+          "inputs": 4
+        },
+        {
+          "id": "bl_load",
+          "type": "AND",
+          "in": [
+            "nI7",
+            "I6",
+            "I5",
+            "nI4"
+          ],
+          "out": "BL_LOAD",
+          "inputs": 4
+        },
+        {
+          "id": "bh_load",
+          "type": "AND",
+          "in": [
+            "nI7",
+            "I6",
+            "I5",
+            "I4"
+          ],
+          "out": "BH_LOAD",
+          "inputs": 4
+        },
+        {
+          "id": "a_wl",
+          "type": "OR",
+          "in": [
+            "A_FROM_Y",
+            "AL_LOAD"
+          ],
+          "out": "A_WL"
+        },
+        {
+          "id": "a_wh",
+          "type": "OR",
+          "in": [
+            "A_FROM_Y",
+            "AH_LOAD"
+          ],
+          "out": "A_WH"
+        },
+        {
+          "id": "b_wl",
+          "type": "OR",
+          "in": [
+            "B_FROM_Y",
+            "BL_LOAD"
+          ],
+          "out": "B_WL"
+        },
+        {
+          "id": "b_wh",
+          "type": "OR",
+          "in": [
+            "B_FROM_Y",
+            "BH_LOAD"
+          ],
+          "out": "B_WH"
+        },
+        {
+          "id": "a_d_mux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 8,
+          "ports": {
+            "Sel": "A_FROM_Y",
+            "Out": "A_D",
+            "In0": "IMM_DUP",
+            "In1": "Y"
+          }
+        },
+        {
+          "id": "b_d_mux",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 8,
+          "ports": {
+            "Sel": "B_FROM_Y",
+            "Out": "B_D",
+            "In0": "IMM_DUP",
+            "In1": "Y"
+          }
+        },
+        {
+          "id": "areg",
+          "type": "SUBCIRCUIT",
+          "of": "Register8HL",
+          "ports": {
+            "D": "A_D",
+            "WL": "A_WL",
+            "WH": "A_WH",
+            "Clk": "CLK",
+            "Reset": "RESET",
+            "Q": "A"
+          }
+        },
+        {
+          "id": "breg",
+          "type": "SUBCIRCUIT",
+          "of": "Register8HL",
+          "ports": {
+            "D": "B_D",
+            "WL": "B_WL",
+            "WH": "B_WH",
+            "Clk": "CLK",
+            "Reset": "RESET",
+            "Q": "B"
+          }
+        },
+        {
+          "id": "alu",
+          "type": "SUBCIRCUIT",
+          "of": "ALU8",
+          "ports": {
+            "A": "A",
+            "B": "B",
+            "OPCODE": "OPCODE",
+            "Y": "ALU_Y",
+            "STATUS": "STATUS"
+          }
+        },
+        {
+          "id": "yreg",
+          "type": "Register",
+          "width": 8,
+          "ports": {
+            "D": "ALU_Y",
+            "Clk": "CLK",
+            "Reset": "RESET",
+            "En": "Y_W",
+            "Q": "Y"
+          },
+          "label": "Y"
+        },
+        {
+          "id": "pc",
+          "type": "Counter",
+          "width": 8,
+          "label": "PC",
+          "ports": {
+            "Clk": "CLK",
+            "Reset": "RESET",
+            "En": "PC_ENABLE",
+            "UpDown": "one1",
+            "Q": "ADDR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "main",
+      "io": {
+        "in": [
+          "CLK",
+          "RESET"
+        ],
+        "out": [
+          "Y",
+          "A",
+          "B",
+          "ADDR",
+          "STATUS",
+          "INSTRUCT"
+        ],
+        "widths": {
+          "CLK": 1,
+          "RESET": 1,
+          "Y": 8,
+          "A": 8,
+          "B": 8,
+          "ADDR": 8,
+          "STATUS": 1,
+          "INSTRUCT": 8
+        }
+      },
+      "components": [
+        {
+          "id": "rom",
+          "type": "ROM",
+          "addr_bits": 8,
+          "data_bits": 8,
+          "contents": [
+            74,
+            90,
+            106,
+            122,
+            25,
+            0
+          ],
+          "ports": {
+            "A": "ADDR",
+            "D": "INSTRUCT"
+          }
+        },
+        {
+          "id": "cpu",
+          "type": "SUBCIRCUIT",
+          "of": "CPU8",
+          "ports": {
+            "CLK": "CLK",
+            "RESET": "RESET",
+            "INSTRUCT": "INSTRUCT",
+            "Y": "Y",
+            "A": "A",
+            "B": "B",
+            "ADDR": "ADDR",
+            "STATUS": "STATUS"
+          }
+        }
+      ]
+    }
+  ]
+}

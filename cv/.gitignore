@@ -8,3 +8,6 @@ cartoon/conv_c3.*
 cartoon/conv_fb.*
 cartoon/conv_gui.*
 cartoon/*.mem.png
+
+# EDGE 설계 탐색용 비교 이미지 (스크래치, 재생성 가능)
+cartoon/_edge_*.png

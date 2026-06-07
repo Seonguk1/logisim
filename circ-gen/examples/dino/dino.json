@@ -1,0 +1,83 @@
+{
+  "name": "dino_game",
+  "main": "main",
+  "_comment": "다이노 게임. 16x8 DotMatrix. 공룡=col2(bit13), 땅=row6/7, 점프=row3/4. 장애물 col15->col0 이동(1칸/tick). RESET 먼저 누르고(Counter/DFF 0 초기화) START로 시작, JUMP로 회피. 충돌 시 game_over, 통과 시 score+1(HexDigit). auto-tick 켜진 상태 전제.",
+  "circuits": [
+    {
+      "name": "main",
+      "components": [
+
+        {"_comment": "--- 상수 ---"},
+        {"id":"low",     "type":"Constant", "value":0,    "width":1,  "ports":{"Out":"low"}},
+        {"id":"hi",      "type":"Constant", "value":1,    "width":1,  "ports":{"Out":"hi"}},
+        {"id":"zero16",  "type":"Constant", "value":0,    "width":16, "ports":{"Out":"zero16"}},
+        {"id":"dinocol", "type":"Constant", "value":8192, "width":16, "ports":{"Out":"dino_col"}, "_comment":"bit13 = col2"},
+        {"id":"c0",      "type":"Constant", "value":0,    "width":4,  "ports":{"Out":"c0"}},
+        {"id":"c2",      "type":"Constant", "value":2,    "width":4,  "ports":{"Out":"c2"}, "_comment":"공룡 열 = 충돌/통과 판정 위치"},
+
+        {"_comment": "--- 입력 / 클럭 ---"},
+        {"id":"btn_rst",   "type":"Button", "label":"RESET", "ports":{"Out":"rst"}},
+        {"id":"btn_start", "type":"Button", "label":"START", "ports":{"Out":"start"}},
+        {"id":"btn_jump",  "type":"Button", "label":"JUMP",  "ports":{"Out":"jump_btn"}},
+        {"id":"clk",       "type":"Clock",                   "ports":{"Out":"tick"}},
+
+        {"_comment": "--- 점프: 1-tick 버튼 -> 5-tick 체공(펄스 스트레처) ---"},
+        {"id":"j1", "type":"DFF", "ports":{"D":"jump_btn", "Clk":"tick", "Reset":"rst", "Q":"j1"}},
+        {"id":"j2", "type":"DFF", "ports":{"D":"j1",       "Clk":"tick", "Reset":"rst", "Q":"j2"}},
+        {"id":"j3", "type":"DFF", "ports":{"D":"j2",       "Clk":"tick", "Reset":"rst", "Q":"j3"}},
+        {"id":"j4", "type":"DFF", "ports":{"D":"j3",       "Clk":"tick", "Reset":"rst", "Q":"j4"}},
+        {"id":"jump_or",  "type":"OR",  "inputs":5, "in":["jump_btn","j1","j2","j3","j4"], "out":"jumping"},
+        {"id":"not_jump", "type":"NOT", "in":["jumping"], "out":"not_jumping"},
+
+        {"_comment": "--- 게임 상태: running / game_over ---"},
+        {"id":"not_go", "type":"NOT", "in":["game_over"], "out":"not_go"},
+        {"id":"alive",  "type":"AND", "inputs":2, "in":["running","not_go"], "out":"alive", "_comment":"실행 중 & 안 죽음"},
+        {"id":"d_run",  "type":"OR",  "inputs":2, "in":["start","alive"],    "out":"d_run", "_comment":"start로 set, alive로 유지, game_over면 다음 tick에 0"},
+        {"id":"ff_run", "type":"DFF", "ports":{"D":"d_run", "Clk":"tick", "Reset":"rst", "Q":"running"}},
+        {"id":"d_go",   "type":"OR",  "inputs":2, "in":["collide","game_over"], "out":"d_go", "_comment":"충돌하면 sticky로 game_over 유지(reset 전까지)"},
+        {"id":"ff_go",  "type":"DFF", "ports":{"D":"d_go", "Clk":"tick", "Reset":"rst", "Q":"game_over"}},
+
+        {"_comment": "--- 장애물 이동: 4-bit down counter (reset=0 -> 첫 tick에 15로 wrap = 우측에서 등장) ---"},
+        {"id":"obs_cnt", "type":"Counter", "width":4, "label":"ObsX",
+         "ports":{"Clk":"tick", "Reset":"rst", "En":"alive", "UpDown":"low", "Q":"obs_x"}},
+        {"id":"cmp2", "type":"Comparator", "width":4, "ports":{"A":"obs_x", "B":"c2", "EQ":"is2"}, "_comment":"장애물이 공룡 열(2)에"},
+        {"id":"cmp0", "type":"Comparator", "width":4, "ports":{"A":"obs_x", "B":"c0", "EQ":"is0"}, "_comment":"장애물이 좌측 끝 통과"},
+        {"id":"collide", "type":"AND", "inputs":3, "in":["is2","not_jumping","alive"], "out":"collide"},
+
+        {"_comment": "--- 점수: 장애물 통과(col0) & 생존 -> +1 ---"},
+        {"id":"score_and", "type":"AND", "inputs":2, "in":["is0","alive"], "out":"score_pulse"},
+        {"id":"score_cnt", "type":"Counter", "width":4, "label":"Score",
+         "ports":{"Clk":"tick", "Reset":"rst", "En":"score_pulse", "UpDown":"hi", "Q":"score"}},
+        {"id":"disp", "type":"HexDigit", "ports":{"Hex":"score", "DecPoint":"low"}},
+
+        {"_comment": "--- 렌더링: 장애물 위치 -> 16-bit one-hot 마스크 ---"},
+        {"id":"obs_idx", "type":"NOT", "width":4, "in":["obs_x"], "out":"obs_idx", "_comment":"col c -> bit(15-c) = ~obs_x"},
+        {"id":"dec", "type":"Decoder", "select_bits":4,
+         "ports":{"Sel":"obs_idx",
+           "Out0":"o0","Out1":"o1","Out2":"o2","Out3":"o3","Out4":"o4","Out5":"o5","Out6":"o6","Out7":"o7",
+           "Out8":"o8","Out9":"o9","Out10":"o10","Out11":"o11","Out12":"o12","Out13":"o13","Out14":"o14","Out15":"o15"}},
+        {"id":"sp", "type":"Splitter", "width":16,
+         "ports":{"Combined":"obs_onehot",
+           "0":"o0","1":"o1","2":"o2","3":"o3","4":"o4","5":"o5","6":"o6","7":"o7",
+           "8":"o8","9":"o9","10":"o10","11":"o11","12":"o12","13":"o13","14":"o14","15":"o15"}},
+        {"id":"obs_mux", "type":"Multiplexer", "select_bits":1, "width":16,
+         "ports":{"Sel":"running", "In0":"zero16", "In1":"obs_onehot", "Out":"obs_mask"}, "_comment":"시작 전엔 장애물 숨김"},
+
+        {"_comment": "--- 렌더링: 공룡 (점프=위 2행, 땅=아래 2행) ---"},
+        {"id":"dino_up",  "type":"Multiplexer", "select_bits":1, "width":16,
+         "ports":{"Sel":"jumping", "In0":"zero16", "In1":"dino_col", "Out":"dino_up_mask"}},
+        {"id":"dino_gnd", "type":"Multiplexer", "select_bits":1, "width":16,
+         "ports":{"Sel":"jumping", "In0":"dino_col", "In1":"zero16", "Out":"dino_ground_part"}},
+        {"id":"gnd_or",   "type":"OR", "inputs":2, "width":16, "in":["dino_ground_part","obs_mask"], "out":"ground_mask"},
+
+        {"_comment": "--- 디스플레이: 16x8 DotMatrix (row 모드, 각 Row 16-bit; bit0=우측끝) ---"},
+        {"id":"matrix", "type":"DotMatrix", "cols":16, "rows":8, "input_type":"row",
+         "ports":{
+           "Row0":"zero16", "Row1":"zero16", "Row2":"zero16",
+           "Row3":"dino_up_mask", "Row4":"dino_up_mask",
+           "Row5":"zero16",
+           "Row6":"ground_mask", "Row7":"ground_mask"}}
+      ]
+    }
+  ]
+}
