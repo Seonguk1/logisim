@@ -15,6 +15,7 @@ import os
 import sys
 
 HERE = os.path.dirname(__file__)
+EDGE_C = 8  # EDGE adaptiveThreshold 문턱 (녹색 0~255 기준; 클수록 외곽선 적게). ConvTest 오라클과 일치 필수.
 
 
 def const(cid, val, w):
@@ -49,6 +50,8 @@ def core_components(n, reset_net="start", runn_net="_rn", with_post=True):
     with_post=False면 POSTERIZE(post mux)를 빼고 opix=opix24 그대로 — POST 이전(C3) 버전 재현용.
     """
     b, addr, shw = dims(n)
+    # 커널 선택: EDGE도 박스커널(주변평균)이 필요하므로 blur OR edge. with_post 아니면 그냥 blur.
+    kgate = "blur_or_edge" if with_post else "blur"
     comps = [
         const("zero1", 0, 1),
         const("one1", 1, 1),
@@ -132,7 +135,7 @@ def core_components(n, reset_net="start", runn_net="_rn", with_post=True):
             "type": "Multiplexer",
             "select_bits": 1,
             "width": addr,
-            "ports": {"Sel": "blur", "In0": "zaddr", "In1": "koffraw", "Out": "koffd"},
+            "ports": {"Sel": kgate, "In0": "zaddr", "In1": "koffraw", "Out": "koffd"},
         },
         {
             "id": "dxs",
@@ -376,6 +379,129 @@ def core_components(n, reset_net="start", runn_net="_rn", with_post=True):
                 "type": "OR",
                 "width": 24,
                 "in": ["selp", "selo"],
+                "out": "post_out",
+            },
+        ]
+        # --- EDGE: 중앙픽셀이 주변평균(박스블러)보다 C 어두우면(녹색 기준) 검은선, 아니면 유지(adaptiveThreshold) ---
+        # mean_g=opixG(박스평균 녹색), center=k=4 이웃 래치. opix_final = edge ? (edge?0:cen) : post_out.
+        comps += [
+            {
+                "id": "blurore",
+                "type": "OR",
+                "in": ["blur", "edge"],
+                "out": "blur_or_edge",
+            },
+            const("c4", 4, 4),
+            const("cthr", EDGE_C, 16),
+            {
+                "id": "keq4",
+                "type": "Comparator",
+                "width": 4,
+                "ports": {"A": "k", "B": "c4", "EQ": "keq4", "GT": "_g4", "LT": "_l4"},
+            },
+            {
+                "id": "cenreg",
+                "type": "Register",
+                "width": 24,
+                "ports": {
+                    "D": "neighbor",
+                    "Clk": "clk",
+                    "En": "keq4",
+                    "Reset": reset_net,
+                    "Q": "cen24",
+                },
+            },
+            {
+                "id": "cenGs",
+                "type": "BitSelector",
+                "width": 24,
+                "attrs": {"group": "8"},
+                "ports": {"In": "cen24", "Sel": "csel1", "Out": "cenG"},
+            },
+            {
+                "id": "cenGx",
+                "type": "BitExtender",
+                "attrs": {"in_width": "8", "out_width": "16", "type": "zero"},
+                "ports": {"In": "cenG", "Out": "cenG16"},
+            },
+            {
+                "id": "meanGx",
+                "type": "BitExtender",
+                "attrs": {"in_width": "8", "out_width": "16", "type": "zero"},
+                "ports": {"In": "opixG", "Out": "meanG16"},
+            },
+            {
+                "id": "cgadd",
+                "type": "Adder",
+                "width": 16,
+                "ports": {
+                    "A": "cenG16",
+                    "B": "cthr",
+                    "Cin": "zero1",
+                    "S": "cgC",
+                    "Cout": "_cgc",
+                },
+            },
+            {
+                "id": "isedge",
+                "type": "Comparator",
+                "width": 16,
+                "ports": {
+                    "A": "meanG16",
+                    "B": "cgC",
+                    "GT": "isedge",
+                    "EQ": "_ee",
+                    "LT": "_le",
+                },
+            },
+            # edge_result = isedge ? 0 : cen24  (cen24 AND ~isedge복제)
+            {"id": "nise", "type": "NOT", "width": 1, "in": ["isedge"], "out": "nise"},
+            {
+                "id": "nise24",
+                "type": "BitExtender",
+                "attrs": {"in_width": "1", "out_width": "24", "type": "sign"},
+                "ports": {"In": "nise", "Out": "nise24"},
+            },
+            {
+                "id": "edgeres",
+                "type": "AND",
+                "width": 24,
+                "in": ["cen24", "nise24"],
+                "out": "edge_result",
+            },
+            # opix_final = edge ? edge_result : post_out  (X-안전 AND/OR)
+            {
+                "id": "edge24",
+                "type": "BitExtender",
+                "attrs": {"in_width": "1", "out_width": "24", "type": "sign"},
+                "ports": {"In": "edge", "Out": "edge24"},
+            },
+            {"id": "nedge", "type": "NOT", "width": 1, "in": ["edge"], "out": "nedge"},
+            {
+                "id": "nedge24",
+                "type": "BitExtender",
+                "attrs": {"in_width": "1", "out_width": "24", "type": "sign"},
+                "ports": {"In": "nedge", "Out": "nedge24"},
+            },
+            {
+                "id": "esel",
+                "type": "AND",
+                "width": 24,
+                "in": ["edge_result", "edge24"],
+                "out": "esel",
+            },
+            {
+                "id": "psel",
+                "type": "AND",
+                "width": 24,
+                "in": ["post_out", "nedge24"],
+                "out": "psel",
+            },
+            {
+                "id": "edgesel",
+                "type": "OR",
+                "width": 24,
+                "in": ["esel", "psel"],
                 "out": "opix_final",
             },
         ]
@@ -431,13 +557,14 @@ def run():
         }
     )
     io = {
-        "in": ["clk", "start", "blur", "post"],
+        "in": ["clk", "start", "blur", "post", "edge"],
         "out": ["opix", "ovalid", "odone"],
         "widths": {
             "clk": 1,
             "start": 1,
             "blur": 1,
             "post": 1,
+            "edge": 1,
             "opix": 24,
             "ovalid": 1,
             "odone": 1,

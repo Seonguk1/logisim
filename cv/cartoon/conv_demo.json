@@ -246,7 +246,7 @@
           "select_bits": 1,
           "width": 16,
           "ports": {
-            "Sel": "blur",
+            "Sel": "blur_or_edge",
             "In0": "zaddr",
             "In1": "koffraw",
             "Out": "koffd"
@@ -813,6 +813,217 @@
             "selp",
             "selo"
           ],
+          "out": "post_out"
+        },
+        {
+          "id": "blurore",
+          "type": "OR",
+          "in": [
+            "blur",
+            "edge"
+          ],
+          "out": "blur_or_edge"
+        },
+        {
+          "id": "c4",
+          "type": "Constant",
+          "value": 4,
+          "width": 4,
+          "ports": {
+            "Out": "c4"
+          }
+        },
+        {
+          "id": "cthr",
+          "type": "Constant",
+          "value": 8,
+          "width": 16,
+          "ports": {
+            "Out": "cthr"
+          }
+        },
+        {
+          "id": "keq4",
+          "type": "Comparator",
+          "width": 4,
+          "ports": {
+            "A": "k",
+            "B": "c4",
+            "EQ": "keq4",
+            "GT": "_g4",
+            "LT": "_l4"
+          }
+        },
+        {
+          "id": "cenreg",
+          "type": "Register",
+          "width": 24,
+          "ports": {
+            "D": "neighbor",
+            "Clk": "clk",
+            "En": "keq4",
+            "Reset": "start",
+            "Q": "cen24"
+          }
+        },
+        {
+          "id": "cenGs",
+          "type": "BitSelector",
+          "width": 24,
+          "attrs": {
+            "group": "8"
+          },
+          "ports": {
+            "In": "cen24",
+            "Sel": "csel1",
+            "Out": "cenG"
+          }
+        },
+        {
+          "id": "cenGx",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "16",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "cenG",
+            "Out": "cenG16"
+          }
+        },
+        {
+          "id": "meanGx",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "8",
+            "out_width": "16",
+            "type": "zero"
+          },
+          "ports": {
+            "In": "opixG",
+            "Out": "meanG16"
+          }
+        },
+        {
+          "id": "cgadd",
+          "type": "Adder",
+          "width": 16,
+          "ports": {
+            "A": "cenG16",
+            "B": "cthr",
+            "Cin": "zero1",
+            "S": "cgC",
+            "Cout": "_cgc"
+          }
+        },
+        {
+          "id": "isedge",
+          "type": "Comparator",
+          "width": 16,
+          "ports": {
+            "A": "meanG16",
+            "B": "cgC",
+            "GT": "isedge",
+            "EQ": "_ee",
+            "LT": "_le"
+          }
+        },
+        {
+          "id": "nise",
+          "type": "NOT",
+          "width": 1,
+          "in": [
+            "isedge"
+          ],
+          "out": "nise"
+        },
+        {
+          "id": "nise24",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "24",
+            "type": "sign"
+          },
+          "ports": {
+            "In": "nise",
+            "Out": "nise24"
+          }
+        },
+        {
+          "id": "edgeres",
+          "type": "AND",
+          "width": 24,
+          "in": [
+            "cen24",
+            "nise24"
+          ],
+          "out": "edge_result"
+        },
+        {
+          "id": "edge24",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "24",
+            "type": "sign"
+          },
+          "ports": {
+            "In": "edge",
+            "Out": "edge24"
+          }
+        },
+        {
+          "id": "nedge",
+          "type": "NOT",
+          "width": 1,
+          "in": [
+            "edge"
+          ],
+          "out": "nedge"
+        },
+        {
+          "id": "nedge24",
+          "type": "BitExtender",
+          "attrs": {
+            "in_width": "1",
+            "out_width": "24",
+            "type": "sign"
+          },
+          "ports": {
+            "In": "nedge",
+            "Out": "nedge24"
+          }
+        },
+        {
+          "id": "esel",
+          "type": "AND",
+          "width": 24,
+          "in": [
+            "edge_result",
+            "edge24"
+          ],
+          "out": "esel"
+        },
+        {
+          "id": "psel",
+          "type": "AND",
+          "width": 24,
+          "in": [
+            "post_out",
+            "nedge24"
+          ],
+          "out": "psel"
+        },
+        {
+          "id": "edgesel",
+          "type": "OR",
+          "width": 24,
+          "in": [
+            "esel",
+            "psel"
+          ],
           "out": "opix_final"
         },
         {
@@ -1073,41 +1284,63 @@
           }
         },
         {
+          "id": "edgebtn",
+          "type": "Button",
+          "label": "EDGE",
+          "ports": {
+            "Out": "edgeb"
+          }
+        },
+        {
           "id": "startor",
           "type": "OR",
           "in": [
             "rst",
             "blurb",
-            "postb"
+            "postb",
+            "edgeb"
           ],
           "out": "start"
         },
         {
-          "id": "orbp",
+          "id": "orR",
           "type": "OR",
           "in": [
             "blurb",
-            "postb"
+            "postb",
+            "edgeb"
           ],
           "out": "rst_r"
         },
         {
-          "id": "orrp",
+          "id": "orB",
           "type": "OR",
           "in": [
             "rst",
-            "postb"
+            "postb",
+            "edgeb"
           ],
           "out": "blur_r"
         },
         {
-          "id": "orrb",
+          "id": "orP",
           "type": "OR",
           "in": [
             "rst",
-            "blurb"
+            "blurb",
+            "edgeb"
           ],
           "out": "post_r"
+        },
+        {
+          "id": "orE",
+          "type": "OR",
+          "in": [
+            "rst",
+            "blurb",
+            "postb"
+          ],
+          "out": "edge_r"
         },
         {
           "id": "rstff",
@@ -1140,6 +1373,17 @@
             "Clk": "clk",
             "Q": "post",
             "Qn": "_po"
+          }
+        },
+        {
+          "id": "edgeff",
+          "type": "SRFlipFlop",
+          "ports": {
+            "S": "edgeb",
+            "R": "edge_r",
+            "Clk": "clk",
+            "Q": "edge",
+            "Qn": "_eo"
           }
         },
         {

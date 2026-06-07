@@ -19,27 +19,30 @@ public final class ConvTest {
     }
     long[] expBox = colorBoxBlur(img);
     long[] expPost = posterize(img);
+    long[] expEdge = edge(img);
     // identity = 원본 그대로
-    // 2. 세 모드 실행·비교 (blur, identity, posterize)
-    int rBox = runMode(img, 1, 0, expBox, "BLUR(color box)");
-    int rId = runMode(img, 0, 0, img, "IDENTITY(원본 컬러)");
-    int rPost = runMode(img, 0, 1, expPost, "POSTERIZE(상위3비트)");
+    // 2. 네 모드 실행·비교 (blur, identity, posterize, edge)
+    int rBox = runMode(img, 1, 0, 0, expBox, "BLUR(color box)");
+    int rId = runMode(img, 0, 0, 0, img, "IDENTITY(원본 컬러)");
+    int rPost = runMode(img, 0, 1, 0, expPost, "POSTERIZE(상위3비트)");
+    int rEdge = runMode(img, 0, 0, 1, expEdge, "EDGE(adaptiveThreshold)");
     // 3. 판정
-    if (rBox == 0 && rId == 0 && rPost == 0) {
-      System.out.println("CONV TEST PASS — box & identity & posterize 모두 == numpy 비트일치");
+    if (rBox == 0 && rId == 0 && rPost == 0 && rEdge == 0) {
+      System.out.println("CONV TEST PASS — box & identity & posterize & edge 모두 == numpy 비트일치");
       return 0;
     }
     System.out.println("CONV TEST FAILED");
     return 1;
   }
 
-  /** 한 모드 실행: blur/post 핀 세팅 → start 펄스 → ovalid마다 opix(24bit) 수집 → exp와 비교. */
-  private static int runMode(long[] img, int blur, int post, long[] exp, String tag) throws Exception {
+  /** 한 모드 실행: blur/post/edge 핀 세팅 → start 펄스 → ovalid마다 opix(24bit) 수집 → exp와 비교. */
+  private static int runMode(long[] img, int blur, int post, int edge, long[] exp, String tag) throws Exception {
     LogisimFile lf = SimulateMain.buildFromJson(JSON);
     SimulateMain.loadRom(lf, "main", img, "IMG");
     CircuitState st = SimulateMain.newState(lf, lf.getCircuit("main"));
     SimulateMain.setPin(st, "blur", blur);
     SimulateMain.setPin(st, "post", post);
+    SimulateMain.setPin(st, "edge", edge);
     SimulateMain.setPin(st, "clk", 0); SimulateMain.setPin(st, "start", 1); SimulateMain.propagate(st);
     SimulateMain.setPin(st, "clk", 1); SimulateMain.propagate(st);
     SimulateMain.setPin(st, "start", 0); SimulateMain.setPin(st, "clk", 0); SimulateMain.propagate(st);
@@ -101,6 +104,20 @@ public final class ConvTest {
   private static int pz(int c) {
     int m = c & 0xE0;
     return m | (m >> 3);
+  }
+
+  /** EDGE adaptiveThreshold(녹색 프록시): 중앙 녹색이 박스블러 녹색보다 C 어두우면 검은선, 아니면 유지. */
+  private static final int EDGE_C = 8;
+
+  private static long[] edge(long[] img) {
+    long[] mean = colorBoxBlur(img);
+    long[] out = new long[N * N];
+    for (int i = 0; i < N * N; i++) {
+      int meanG = (int) ((mean[i] >> 8) & 0xFF);
+      int cenG = (int) ((img[i] >> 8) & 0xFF);
+      out[i] = (meanG > cenG + EDGE_C) ? 0L : img[i];
+    }
+    return out;
   }
 
   public static void main(String[] args) {

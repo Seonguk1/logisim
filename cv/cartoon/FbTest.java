@@ -18,29 +18,32 @@ public final class FbTest {
       img[i] = ((long) r << 16) | (g << 8) | b;
     }
     long[] blur1 = colorBoxBlur(img);
-    long[] postBlur = posterize(blur1);  // 블러 위에 포스터화 (누적 파이프라인)
-    // 2. 회로 1개 상태에서 세 스캔 연속 (FB RAM 상태 유지 = 누적)
+    long[] postBlur = posterize(blur1);  // 블러 위에 포스터화
+    long[] cartoon = edge(postBlur);     // 그 위에 엣지 = 카툰 (누적 파이프라인)
+    // 2. 회로 1개 상태에서 네 스캔 연속 (FB RAM 상태 유지 = 누적)
     LogisimFile lf = SimulateMain.buildFromJson(JSON);
     SimulateMain.loadRom(lf, "main", img, "IMG");
     CircuitState st = SimulateMain.newState(lf, lf.getCircuit("main"));
     int fails = 0;
-    fails += check(scan(st, 1, 0, 0), img, "RST  (원본)");
-    fails += check(scan(st, 0, 1, 0), blur1, "BLUR (블러)");
-    fails += check(scan(st, 0, 0, 1), postBlur, "POST (블러 위 포스터화, 누적)");
+    fails += check(scan(st, 1, 0, 0, 0), img, "RST  (원본)");
+    fails += check(scan(st, 0, 1, 0, 0), blur1, "BLUR (블러)");
+    fails += check(scan(st, 0, 0, 1, 0), postBlur, "POST (블러 위 포스터화)");
+    fails += check(scan(st, 0, 0, 0, 1), cartoon, "EDGE (그 위 외곽선=카툰)");
     // 3. 판정
     if (fails == 0) {
-      System.out.println("FB TEST PASS — 원본/블러/포스터화(누적) == numpy 비트일치");
+      System.out.println("FB TEST PASS — 원본/블러/포스터화/엣지(누적) == numpy 비트일치");
       return 0;
     }
     System.out.println("FB TEST FAILED");
     return 1;
   }
 
-  /** 한 스캔: load/blur/post 세팅 → start 펄스 → ovalid마다 opix(24bit) 수집. (FB 상태는 스캔 간 유지) */
-  private static long[] scan(CircuitState st, int load, int blur, int post) {
+  /** 한 스캔: load/blur/post/edge 세팅 → start 펄스 → ovalid마다 opix(24bit) 수집. (FB 상태는 스캔 간 유지) */
+  private static long[] scan(CircuitState st, int load, int blur, int post, int edge) {
     SimulateMain.setPin(st, "load", load);
     SimulateMain.setPin(st, "blur", blur);
     SimulateMain.setPin(st, "post", post);
+    SimulateMain.setPin(st, "edge", edge);
     SimulateMain.setPin(st, "clk", 0); SimulateMain.setPin(st, "start", 1); SimulateMain.propagate(st);
     SimulateMain.setPin(st, "clk", 1); SimulateMain.propagate(st);
     SimulateMain.setPin(st, "start", 0); SimulateMain.setPin(st, "clk", 0); SimulateMain.propagate(st);
@@ -108,6 +111,19 @@ public final class FbTest {
   private static int pz(int c) {
     int m = c & 0xE0;
     return m | (m >> 3);
+  }
+
+  /** EDGE adaptiveThreshold(녹색): 중앙이 박스블러보다 C 어두우면 검은선, 아니면 유지 — 회로 오라클. */
+  private static final int EDGE_C = 8;
+
+  private static long[] edge(long[] in) {
+    long[] mean = colorBoxBlur(in);
+    long[] out = new long[N * N];
+    for (int i = 0; i < N * N; i++) {
+      int meanG = (int) ((mean[i] >> 8) & 0xFF), cenG = (int) ((in[i] >> 8) & 0xFF);
+      out[i] = (meanG > cenG + EDGE_C) ? 0L : in[i];
+    }
+    return out;
   }
 
   public static void main(String[] args) {

@@ -193,12 +193,14 @@ def latch_control(with_post=True):
         {
             "id": "startor",
             "type": "OR",
-            "in": ["rst", "blurb", "postb"],
+            "in": ["rst", "blurb", "postb", "edgeb"],
             "out": "start",
         },
-        {"id": "orbp", "type": "OR", "in": ["blurb", "postb"], "out": "rst_r"},
-        {"id": "orrp", "type": "OR", "in": ["rst", "postb"], "out": "blur_r"},
-        {"id": "orrb", "type": "OR", "in": ["rst", "blurb"], "out": "post_r"},
+        # 각 모드 래치 R = 나머지 세 버튼 OR (한 번에 한 모드만 set)
+        {"id": "orR", "type": "OR", "in": ["blurb", "postb", "edgeb"], "out": "rst_r"},
+        {"id": "orB", "type": "OR", "in": ["rst", "postb", "edgeb"], "out": "blur_r"},
+        {"id": "orP", "type": "OR", "in": ["rst", "blurb", "edgeb"], "out": "post_r"},
+        {"id": "orE", "type": "OR", "in": ["rst", "blurb", "postb"], "out": "edge_r"},
         {
             "id": "rstff",
             "type": "SRFlipFlop",
@@ -226,6 +228,17 @@ def latch_control(with_post=True):
                 "Qn": "_po",
             },
         },
+        {
+            "id": "edgeff",
+            "type": "SRFlipFlop",
+            "ports": {
+                "S": "edgeb",
+                "R": "edge_r",
+                "Clk": "clk",
+                "Q": "edge",
+                "Qn": "_eo",
+            },
+        },
     ]
 
 
@@ -244,6 +257,14 @@ def gui_wrapper(n, with_post=True):
                 "type": "Button",
                 "label": "POST",
                 "ports": {"Out": "postb"},
+            }
+        )
+        ctrl.append(
+            {
+                "id": "edgebtn",
+                "type": "Button",
+                "label": "EDGE",
+                "ports": {"Out": "edgeb"},
             }
         )
     return (
@@ -301,7 +322,7 @@ def run():
     # 2. 모드별 조립
     if mode == "headless":
         io = {
-            "in": ["clk", "start", "blur", "load", "post"],
+            "in": ["clk", "start", "blur", "load", "post", "edge"],
             "out": ["opix", "ovalid", "odone"],
             "widths": {
                 "clk": 1,
@@ -309,6 +330,7 @@ def run():
                 "blur": 1,
                 "load": 1,
                 "post": 1,
+                "edge": 1,
                 "opix": 24,
                 "ovalid": 1,
                 "odone": 1,
@@ -316,16 +338,17 @@ def run():
         }
         name, path = "conv_fb", os.path.join(HERE, "conv_fb.json")
     elif mode == "guictrl":
-        # GUI 제어경로(latch_control)를 핀으로 구동 — rst/blurb/postb는 버튼 대신 핀.
+        # GUI 제어경로(latch_control)를 핀으로 구동 — rst/blurb/postb/edgeb는 버튼 대신 핀.
         comps += latch_control()
         io = {
-            "in": ["clk", "rst", "blurb", "postb"],
+            "in": ["clk", "rst", "blurb", "postb", "edgeb"],
             "out": ["opix", "ovalid", "odone"],
             "widths": {
                 "clk": 1,
                 "rst": 1,
                 "blurb": 1,
                 "postb": 1,
+                "edgeb": 1,
                 "opix": 24,
                 "ovalid": 1,
                 "odone": 1,

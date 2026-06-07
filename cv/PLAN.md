@@ -51,7 +51,8 @@
 ## 카툰 파이프라인 — 누적 버튼 (순서: _spike/cartoon_steps = input→blur→posterize→edge→cartoon)
 - (C3) **프레임버퍼(누적) 토대 + BLUR 누적화**: Video는 read 불가 → 현재이미지 RAM 보관. 이웃연산(블러/엣지) in-place 불가 → **RAM 2개 핑퐁**(read=현재버퍼, write=반대버퍼, odone에 swap). RST=IMG ROM→FB 적재(원본 복귀), BLUR=현재 FB 읽어 블러→반대 FB+Video. 검증=헤드리스로 원본/블러/블러²(누적) == numpy → GUI(BLUR 두 번=더 블러) | status: blocked (사용자 GUI 검증 대기) — **헤드리스 PASS**: FbTest 원본/블러/블러²(누적) 64/64 == numpy. RAM=A/Din/Dout/W/Clk, asyncread=true(조합읽기). 핑퐁 cur은 odone **상승에지 1틱 지연** 토글(마지막 write가 올바른 버퍼 든 뒤 swap). core imgrom 분리. **데모 빌드**: conv_demo.circ(256, 89부품) RST/BLUR 누적, FB RAM 2개 우측 자동배치. 대기=GUI(RST→원본, BLUR 반복=점점 블러).
 - (C4) POSTERIZE 버튼 (색 양자화, 점단위 — base에 채널별 상위3비트 마스크+복제 `(c&0xE0)|((c&0xE0)>>3)`). 누적. | status: done — **사용자 GUI 검증 완료**(RST 원본/BLUR 블러/POST 색양자화, 누적). posterize=채널별 상위3비트 마스크+복제, post select는 X안전 AND/OR. **버그 원인=PANEL_LAYOUT 배치겹침**: 격자힌트 버튼이 자동배치 상수와 같은 좌표→출력포트 단락→드라이버충돌(E)→제어 멈춤. circ-gen 빌드는 물리겹침 미검출(논리넷만). 수정=**layout 힌트 제거(전부 자동배치)**. 배치 그룹핑은 사용자가 "신경쓰지 말라" → 자동배치 유지. 헤드리스 3종(ConvTest/FbTest/GuiTest) == numpy. with_post 플래그로 C3 재현가능. 산출 conv_demo.circ(256)·conv_demo64.circ(64). (postmux→AND/OR는 작동+X안전이라 유지.)
-- (C5) EDGE 버튼 (윤곽선; 3×3 이웃, Sobel/Laplacian+절댓값+threshold). | status: pending
+- (C5) EDGE 버튼 (윤곽선; adaptiveThreshold 재사용 — 중앙픽셀이 주변평균=박스블러보다 C만큼 어두우면 검은선, 아니면 유지. 녹색채널 프록시). 누적. | status: done — **사용자 GUI 검증 완료**(RST→BLUR→POST→EDGE=카툰, 임팩트 좋음). 헤드리스: ConvTest 4모드+FbTest/GuiTest 전체 파이프라인 64/64 == numpy. core: edge입력·kgate=blur|edge(박스커널)·중앙 k=4 래치(cen24)·mean_g(opixG) vs center_g+C 비교·X안전 AND/OR. GUI 4버튼(latch R=나머지3 OR). conv_demo.circ(256)·conv_demo64.circ(64,126부품). 후속: 사용자가 EDGE 문턱값 너무 민감(외곽선 과다) → **DipSwitch로 사용자 조정가능화** (C5b).
+- (C5b) EDGE 문턱값 사용자 조정 (DipSwitch=토글스위치 → Splitter로 합쳐 thrC, 코어 cthr 외부화). 헤드리스는 thrC 핀=8로 테스트 유지. | status: pending
 - (C6) CARTOON 합성 (posterized 색 × edge 마스크 = 외곽선 입힘). | status: pending
 
 ## 메모

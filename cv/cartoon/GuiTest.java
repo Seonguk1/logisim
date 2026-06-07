@@ -20,17 +20,20 @@ public final class GuiTest {
     }
     long[] blur1 = colorBoxBlur(img);
     long[] postBlur = posterize(blur1);
+    long[] cartoon = edge(postBlur);
     LogisimFile lf = SimulateMain.buildFromJson(JSON);
     SimulateMain.loadRom(lf, "main", img, "IMG");
     CircuitState st = SimulateMain.newState(lf, lf.getCircuit("main"));
-    SimulateMain.setPin(st, "rst", 0); SimulateMain.setPin(st, "blurb", 0); SimulateMain.setPin(st, "postb", 0);
+    SimulateMain.setPin(st, "rst", 0); SimulateMain.setPin(st, "blurb", 0);
+    SimulateMain.setPin(st, "postb", 0); SimulateMain.setPin(st, "edgeb", 0);
     SimulateMain.setPin(st, "clk", 0); SimulateMain.propagate(st);
     int fails = 0;
     fails += check(press(st, "rst"), img, "RST  (원본)");
     fails += check(press(st, "blurb"), blur1, "BLUR (블러)");
     fails += check(press(st, "postb"), postBlur, "POST (블러 위 포스터화)");
+    fails += check(press(st, "edgeb"), cartoon, "EDGE (그 위 외곽선=카툰)");
     if (fails == 0) {
-      System.out.println("GUI CTRL TEST PASS — 버튼래치 경로 RST/BLUR/POST == numpy 비트일치");
+      System.out.println("GUI CTRL TEST PASS — 버튼래치 경로 RST/BLUR/POST/EDGE == numpy 비트일치");
       return 0;
     }
     System.out.println("GUI CTRL TEST FAILED");
@@ -104,6 +107,18 @@ public final class GuiTest {
   private static int pz(int c) {
     int m = c & 0xE0;
     return m | (m >> 3);
+  }
+
+  private static final int EDGE_C = 8;
+
+  private static long[] edge(long[] in) {
+    long[] mean = colorBoxBlur(in);
+    long[] out = new long[N * N];
+    for (int i = 0; i < N * N; i++) {
+      int meanG = (int) ((mean[i] >> 8) & 0xFF), cenG = (int) ((in[i] >> 8) & 0xFF);
+      out[i] = (meanG > cenG + EDGE_C) ? 0L : in[i];
+    }
+    return out;
   }
 
   public static void main(String[] args) {
