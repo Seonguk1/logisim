@@ -43,6 +43,17 @@
 - (S6) 사용자 사진 폴리시: 0~9 실사 전처리 검증 + 촬영 가이드 + 데모 사진 큐레이션 + **사진→.mem 변환툴**(해상도독립 두께정규화, solid mask, S1서 이관) | pending
 - (S7) 문서: 설계문서 + examples README + 루트 README "컴퓨터비전을 회로로(숫자인식)" 섹션 | status: done — 루트 README CV 섹션(사용자 승인) + recognizer-design.md as-built 정합(곱셈기0·라이브argmax·90.5%·cv링크) + cv/README·.gitignore. 데모 스크린샷(🖼)만 사용자 GUI 캡처 TODO.
 
+## 카툰 데모 (게이트 영상처리 — OpenCV로 파이프라인 검증 완료, 가능연산만 단계별 빌드)
+- (C1) ROM→컬러 Video 표시: 이미지 .mem를 IMG ROM 적재 → 스캔 → 256×256 888RGB Video 래스터(처리 0). 검증=오토틱+Load+RST→원본 표시 | status: done — 사용자 GUI 검증 완료(오토틱+Load만→안그려짐, RST→1회 그리고 멈춤=원샷 래치, 256 픽셀화 완화, 65536틱 쓸만). 산출 display.json/.circ + image.mem(256² 컬러). (최종 res는 conv 단계가 결정)
+
+- (C2) conv 한 개 검증: **컬러** 3×3 box blur (R/G/B 채널 독립 평균, 랜덤액세스). 헤드리스 == numpy 먼저 → 버튼+Video 데모 | status: done — **사용자 GUI 검증 완료**(RST=원본 컬러/BLUR=컬러블러, 2×2 패널). 입력=기존 원본 컬러 image.mem(256²). 헤드리스 PASS(N=8 color box&identity 64/64 == numpy). conv_demo.circ(256, 74부품, ~59만틱/스캔). circ-gen BitSelector는 width 필수. core_components(naddr 출력/neighbor 외부구동)으로 헤드리스·데모 공유.
+
+## 카툰 파이프라인 — 누적 버튼 (순서: _spike/cartoon_steps = input→blur→posterize→edge→cartoon)
+- (C3) **프레임버퍼(누적) 토대 + BLUR 누적화**: Video는 read 불가 → 현재이미지 RAM 보관. 이웃연산(블러/엣지) in-place 불가 → **RAM 2개 핑퐁**(read=현재버퍼, write=반대버퍼, odone에 swap). RST=IMG ROM→FB 적재(원본 복귀), BLUR=현재 FB 읽어 블러→반대 FB+Video. 검증=헤드리스로 원본/블러/블러²(누적) == numpy → GUI(BLUR 두 번=더 블러) | status: blocked (사용자 GUI 검증 대기) — **헤드리스 PASS**: FbTest 원본/블러/블러²(누적) 64/64 == numpy. RAM=A/Din/Dout/W/Clk, asyncread=true(조합읽기). 핑퐁 cur은 odone **상승에지 1틱 지연** 토글(마지막 write가 올바른 버퍼 든 뒤 swap). core imgrom 분리. **데모 빌드**: conv_demo.circ(256, 89부품) RST/BLUR 누적, FB RAM 2개 우측 자동배치. 대기=GUI(RST→원본, BLUR 반복=점점 블러).
+- (C4) POSTERIZE 버튼 (색 양자화, 점단위 — base에 채널별 상위3비트 마스크+복제 `(c&0xE0)|((c&0xE0)>>3)`). 누적. | status: done — **사용자 GUI 검증 완료**(RST 원본/BLUR 블러/POST 색양자화, 누적). posterize=채널별 상위3비트 마스크+복제, post select는 X안전 AND/OR. **버그 원인=PANEL_LAYOUT 배치겹침**: 격자힌트 버튼이 자동배치 상수와 같은 좌표→출력포트 단락→드라이버충돌(E)→제어 멈춤. circ-gen 빌드는 물리겹침 미검출(논리넷만). 수정=**layout 힌트 제거(전부 자동배치)**. 배치 그룹핑은 사용자가 "신경쓰지 말라" → 자동배치 유지. 헤드리스 3종(ConvTest/FbTest/GuiTest) == numpy. with_post 플래그로 C3 재현가능. 산출 conv_demo.circ(256)·conv_demo64.circ(64). (postmux→AND/OR는 작동+X안전이라 유지.)
+- (C5) EDGE 버튼 (윤곽선; 3×3 이웃, Sobel/Laplacian+절댓값+threshold). | status: pending
+- (C6) CARTOON 합성 (posterized 색 × edge 마스크 = 외곽선 입힘). | status: pending
+
 ## 메모
 - 검증 척추 = 회로 출력 == numpy 양자화 망(비트일치) + 테스트셋 정확도. 사람이 보기 맞나(데모)는 별개, 보장은 == numpy.
 - 폰 원본(수천 픽셀)은 회로 밖 Python이 16×16 정규화(흑백·이진화·크롭·중심정렬·`clear_border`). S0서 실사 검증.

@@ -1,0 +1,148 @@
+{
+  "name": "cartoon_display",
+  "main": "main",
+  "circuits": [
+    {
+      "name": "main",
+      "io": {
+        "in": [],
+        "out": []
+      },
+      "components": [
+        {
+          "id": "one1",
+          "type": "Constant",
+          "value": 1,
+          "width": 1,
+          "ports": {
+            "Out": "one1"
+          }
+        },
+        {
+          "id": "clk0",
+          "type": "Clock",
+          "ports": {
+            "Out": "clk"
+          }
+        },
+        {
+          "id": "rstbtn",
+          "type": "Button",
+          "label": "RST",
+          "ports": {
+            "Out": "rst"
+          }
+        },
+        {
+          "id": "runff",
+          "type": "SRFlipFlop",
+          "ports": {
+            "S": "rst",
+            "R": "carry",
+            "Clk": "clk",
+            "Q": "run",
+            "Qn": "_runn"
+          }
+        },
+        {
+          "id": "scan",
+          "type": "Counter",
+          "width": 16,
+          "label": "Scan",
+          "ports": {
+            "Clk": "clk",
+            "Reset": "rst",
+            "En": "run",
+            "UpDown": "one1",
+            "Q": "scan",
+            "Carry": "carry"
+          }
+        },
+        {
+          "id": "imgrom",
+          "type": "ROM",
+          "addr_bits": 16,
+          "data_bits": 24,
+          "label": "IMG",
+          "ports": {
+            "A": "scan",
+            "D": "pixel"
+          }
+        },
+        {
+          "id": "split16",
+          "type": "Splitter",
+          "width": 16,
+          "ports": {
+            "Combined": "scan",
+            "0": "sb0",
+            "1": "sb1",
+            "2": "sb2",
+            "3": "sb3",
+            "4": "sb4",
+            "5": "sb5",
+            "6": "sb6",
+            "7": "sb7",
+            "8": "sb8",
+            "9": "sb9",
+            "10": "sb10",
+            "11": "sb11",
+            "12": "sb12",
+            "13": "sb13",
+            "14": "sb14",
+            "15": "sb15"
+          }
+        },
+        {
+          "id": "joinx",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "vx",
+            "0": "sb0",
+            "1": "sb1",
+            "2": "sb2",
+            "3": "sb3",
+            "4": "sb4",
+            "5": "sb5",
+            "6": "sb6",
+            "7": "sb7"
+          }
+        },
+        {
+          "id": "joiny",
+          "type": "Splitter",
+          "width": 8,
+          "ports": {
+            "Combined": "vy",
+            "0": "sb8",
+            "1": "sb9",
+            "2": "sb10",
+            "3": "sb11",
+            "4": "sb12",
+            "5": "sb13",
+            "6": "sb14",
+            "7": "sb15"
+          }
+        },
+        {
+          "id": "vid",
+          "type": "Video",
+          "cols": 256,
+          "rows": 256,
+          "attrs": {
+            "color": "888 RGB (24 bit)"
+          },
+          "ports": {
+            "RST": "rst",
+            "CLK": "clk",
+            "WE": "run",
+            "X": "vx",
+            "Y": "vy",
+            "DATA": "pixel"
+          }
+        }
+      ]
+    }
+  ]
+}

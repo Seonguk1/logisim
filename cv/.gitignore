@@ -2,3 +2,9 @@
 _spike/
 __pycache__/
 .ruff_cache/
+
+# 카툰 진단·재현용 회로 (재생성 가능: gen_conv_demo.py headless/guictrl/nopost)
+cartoon/conv_c3.*
+cartoon/conv_fb.*
+cartoon/conv_gui.*
+cartoon/*.mem.png
