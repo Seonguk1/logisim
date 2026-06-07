@@ -858,20 +858,107 @@
           }
         },
         {
-          "id": "cenGs",
-          "type": "BitSelector",
-          "width": 24,
-          "attrs": {
-            "group": "8"
-          },
+          "id": "zero8",
+          "type": "Constant",
+          "value": 0,
+          "width": 8,
           "ports": {
-            "In": "cen24",
-            "Sel": "csel1",
-            "Out": "cenG"
+            "Out": "zero8"
           }
         },
         {
-          "id": "cenGx",
+          "id": "c255",
+          "type": "Constant",
+          "value": 255,
+          "width": 8,
+          "ports": {
+            "Out": "c255"
+          }
+        },
+        {
+          "id": "minbase",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 8,
+          "ports": {
+            "Sel": "keq0",
+            "In0": "minq",
+            "In1": "c255",
+            "Out": "minbase"
+          }
+        },
+        {
+          "id": "maxbase",
+          "type": "Multiplexer",
+          "select_bits": 1,
+          "width": 8,
+          "ports": {
+            "Sel": "keq0",
+            "In0": "maxq",
+            "In1": "zero8",
+            "Out": "maxbase"
+          }
+        },
+        {
+          "id": "mmMin",
+          "type": "MinMax",
+          "width": 8,
+          "ports": {
+            "A": "minbase",
+            "B": "nbG",
+            "Min": "minnext",
+            "Max": "_mmx1"
+          }
+        },
+        {
+          "id": "mmMax",
+          "type": "MinMax",
+          "width": 8,
+          "ports": {
+            "A": "maxbase",
+            "B": "nbG",
+            "Min": "_mmn2",
+            "Max": "maxnext"
+          }
+        },
+        {
+          "id": "minq",
+          "type": "Register",
+          "width": 8,
+          "ports": {
+            "D": "minnext",
+            "Clk": "clk",
+            "En": "run",
+            "Reset": "start",
+            "Q": "minq"
+          }
+        },
+        {
+          "id": "maxq",
+          "type": "Register",
+          "width": 8,
+          "ports": {
+            "D": "maxnext",
+            "Clk": "clk",
+            "En": "run",
+            "Reset": "start",
+            "Q": "maxq"
+          }
+        },
+        {
+          "id": "gradsub",
+          "type": "Subtractor",
+          "width": 8,
+          "ports": {
+            "A": "maxnext",
+            "B": "minnext",
+            "Bin": "zero1",
+            "Out": "grad",
+            "Bout": "_gb"
+          }
+        },
+        {
+          "id": "gradext",
           "type": "BitExtender",
           "attrs": {
             "in_width": "8",
@@ -879,33 +966,8 @@
             "type": "zero"
           },
           "ports": {
-            "In": "cenG",
-            "Out": "cenG16"
-          }
-        },
-        {
-          "id": "meanGx",
-          "type": "BitExtender",
-          "attrs": {
-            "in_width": "8",
-            "out_width": "16",
-            "type": "zero"
-          },
-          "ports": {
-            "In": "opixG",
-            "Out": "meanG16"
-          }
-        },
-        {
-          "id": "cgadd",
-          "type": "Adder",
-          "width": 16,
-          "ports": {
-            "A": "cenG16",
-            "B": "thrC",
-            "Cin": "zero1",
-            "S": "cgC",
-            "Cout": "_cgc"
+            "In": "grad",
+            "Out": "grad16"
           }
         },
         {
@@ -913,8 +975,8 @@
           "type": "Comparator",
           "width": 16,
           "ports": {
-            "A": "meanG16",
-            "B": "cgC",
+            "A": "grad16",
+            "B": "thrC",
             "GT": "isedge",
             "EQ": "_ee",
             "LT": "_le"
@@ -1298,29 +1360,29 @@
           "type": "Slider",
           "label": "EDGE \uc784\uacc4\uac12",
           "attrs": {
-            "width": "8"
+            "width": "6"
           },
           "ports": {
-            "Out": "thr8"
+            "Out": "thr6"
           }
         },
         {
           "id": "thrext",
           "type": "BitExtender",
           "attrs": {
-            "in_width": "8",
+            "in_width": "6",
             "out_width": "16",
             "type": "zero"
           },
           "ports": {
-            "In": "thr8",
+            "In": "thr6",
             "Out": "thr16"
           }
         },
         {
           "id": "thrbase",
           "type": "Constant",
-          "value": 16,
+          "value": 48,
           "width": 16,
           "ports": {
             "Out": "thrbase"

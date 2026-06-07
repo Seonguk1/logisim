@@ -18,9 +18,10 @@ import sys
 import gen_conv
 
 HERE = os.path.dirname(__file__)
-# GUI EDGE 기본 문턱값(C). 실제 thrC = EDGE_BASE + Slider(0~255). Slider는 항상 0에서 시작하므로
-# 기본값을 base로 주고, 오른쪽으로 끌수록 문턱↑=외곽선↓. (C=8이 선이 너무 많다 하여 기본 16부터.)
-EDGE_BASE = 16
+# GUI EDGE 기본 문턱값(C). 실제 thrC = EDGE_BASE + Slider(0~63, 6bit). Slider는 항상 0에서 시작하므로
+# 기본값을 base로 주고, 오른쪽으로 끌수록 문턱↑=외곽선↓. morph 그라디언트 기준 C=48이 굵은 외곽선,
+# 끌면 ~111까지 점점 가늘어짐(전 구간 변화 보임, 완전히 비진 않음). 실측 튜닝값.
+EDGE_BASE = 48
 
 
 def framebuffer_components(n, with_post=True):
@@ -289,22 +290,22 @@ def gui_wrapper(n, with_post=True):
                 "ports": {"Out": "edgeb"},
             }
         )
-        # EDGE 문턱값 조절: Slider(0~255) + 기본값 EDGE_BASE → thrC(16bit). 끌수록 외곽선↓.
+        # EDGE 문턱값 조절: Slider(0~63, 6bit) + 기본값 EDGE_BASE → thrC(16bit). 끌수록 외곽선↓.
         ctrl.append(
             {
                 "id": "thrsld",
                 "type": "Slider",
                 "label": "EDGE 임계값",
-                "attrs": {"width": "8"},
-                "ports": {"Out": "thr8"},
+                "attrs": {"width": "6"},
+                "ports": {"Out": "thr6"},
             }
         )
         ctrl.append(
             {
                 "id": "thrext",
                 "type": "BitExtender",
-                "attrs": {"in_width": "8", "out_width": "16", "type": "zero"},
-                "ports": {"In": "thr8", "Out": "thr16"},
+                "attrs": {"in_width": "6", "out_width": "16", "type": "zero"},
+                "ports": {"In": "thr6", "Out": "thr16"},
             }
         )
         ctrl.append(gen_conv.const("thrbase", EDGE_BASE, 16))

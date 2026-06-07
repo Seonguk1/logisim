@@ -19,18 +19,18 @@ public final class ConvTest {
     }
     long[] expBox = colorBoxBlur(img);
     long[] expPost = posterize(img);
-    long[] expEdge = edge(img, 8);
-    long[] expEdge40 = edge(img, 40);  // 문턱값 외부주입 검증: C 키우면 외곽선 줄어듦
+    long[] expEdge = edge(img, 48);
+    long[] expEdge120 = edge(img, 120);  // 문턱값 외부주입 검증: C 키우면 외곽선 줄어듦
     // identity = 원본 그대로
-    // 2. 다섯 모드 실행·비교 (blur, identity, posterize, edge C=8, edge C=40)
+    // 2. 다섯 모드 실행·비교 (blur, identity, posterize, edge C=48, edge C=120)
     int rBox = runMode(img, 1, 0, 0, 0, expBox, "BLUR(color box)");
     int rId = runMode(img, 0, 0, 0, 0, img, "IDENTITY(원본 컬러)");
     int rPost = runMode(img, 0, 1, 0, 0, expPost, "POSTERIZE(상위3비트)");
-    int rEdge = runMode(img, 0, 0, 1, 8, expEdge, "EDGE(adaptiveThreshold C=8)");
-    int rEdge40 = runMode(img, 0, 0, 1, 40, expEdge40, "EDGE(문턱 C=40, thrC 외부주입)");
+    int rEdge = runMode(img, 0, 0, 1, 48, expEdge, "EDGE(morph gradient C=48)");
+    int rEdge120 = runMode(img, 0, 0, 1, 120, expEdge120, "EDGE(문턱 C=120, thrC 외부주입)");
     // 3. 판정
-    if (rBox == 0 && rId == 0 && rPost == 0 && rEdge == 0 && rEdge40 == 0) {
-      System.out.println("CONV TEST PASS — box & identity & posterize & edge(C=8,40) 모두 == numpy 비트일치");
+    if (rBox == 0 && rId == 0 && rPost == 0 && rEdge == 0 && rEdge120 == 0) {
+      System.out.println("CONV TEST PASS — box & identity & posterize & edge(C=48,120) 모두 == numpy 비트일치");
       return 0;
     }
     System.out.println("CONV TEST FAILED");
@@ -109,14 +109,22 @@ public final class ConvTest {
     return m | (m >> 3);
   }
 
-  /** EDGE adaptiveThreshold(녹색 프록시): 중앙 녹색이 박스블러 녹색보다 C 어두우면 검은선, 아니면 유지. */
+  /** EDGE 형태학적 그라디언트(녹색): 3×3 이웃 녹색의 (max−min) > C 이면 검은선, 아니면 유지. */
   private static long[] edge(long[] img, int c) {
-    long[] mean = colorBoxBlur(img);
     long[] out = new long[N * N];
-    for (int i = 0; i < N * N; i++) {
-      int meanG = (int) ((mean[i] >> 8) & 0xFF);
-      int cenG = (int) ((img[i] >> 8) & 0xFF);
-      out[i] = (meanG > cenG + c) ? 0L : img[i];
+    for (int oy = 0; oy < N; oy++) {
+      for (int ox = 0; ox < N; ox++) {
+        int mn = 255, mx = 0;
+        for (int dy = -1; dy <= 1; dy++) {
+          for (int dx = -1; dx <= 1; dx++) {
+            int nx = ((ox + dx) % N + N) % N, ny = ((oy + dy) % N + N) % N;
+            int gg = (int) ((img[ny * N + nx] >> 8) & 0xFF);
+            if (gg < mn) mn = gg;
+            if (gg > mx) mx = gg;
+          }
+        }
+        out[oy * N + ox] = ((mx - mn) > c) ? 0L : img[oy * N + ox];
+      }
     }
     return out;
   }

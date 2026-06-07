@@ -19,8 +19,8 @@ public final class FbTest {
     }
     long[] blur1 = colorBoxBlur(img);
     long[] postBlur = posterize(blur1);   // 블러 위에 포스터화
-    long[] cartoon8 = edge(postBlur, 8);  // 그 위에 엣지(C=8) = 카툰
-    long[] cartoon40 = edge(postBlur, 40); // 같은 토대에 문턱만 ↑ (비파괴 재적용 → 외곽선↓)
+    long[] cartoon48 = edge(postBlur, 48);  // 그 위에 엣지(C=48) = 카툰
+    long[] cartoon120 = edge(postBlur, 120); // 같은 토대에 문턱만 ↑ (비파괴 재적용 → 외곽선↓)
     long[] blurPost = colorBoxBlur(postBlur); // edge 비파괴 → 버퍼는 여전히 postBlur, 그 위 블러
     // 2. 회로 1개 상태에서 연속 스캔 (FB RAM 상태 유지 = 누적). EDGE는 버퍼 안 건드림(화면만).
     LogisimFile lf = SimulateMain.buildFromJson(JSON);
@@ -30,8 +30,8 @@ public final class FbTest {
     fails += check(scan(st, 1, 0, 0, 0, 0), img, "RST  (원본)");
     fails += check(scan(st, 0, 1, 0, 0, 0), blur1, "BLUR (블러)");
     fails += check(scan(st, 0, 0, 1, 0, 0), postBlur, "POST (블러 위 포스터화)");
-    fails += check(scan(st, 0, 0, 0, 1, 8), cartoon8, "EDGE C=8 (그 위 외곽선=카툰)");
-    fails += check(scan(st, 0, 0, 0, 1, 40), cartoon40, "EDGE C=40 (문턱↑ 비파괴 재적용)");
+    fails += check(scan(st, 0, 0, 0, 1, 48), cartoon48, "EDGE C=48 (그 위 외곽선=카툰)");
+    fails += check(scan(st, 0, 0, 0, 1, 120), cartoon120, "EDGE C=120 (문턱↑ 비파괴 재적용)");
     fails += check(scan(st, 0, 1, 0, 0, 0), blurPost, "BLUR 재차 (edge 비파괴 → postBlur 위 블러)");
     // 3. 판정
     if (fails == 0) {
@@ -118,13 +118,22 @@ public final class FbTest {
     return m | (m >> 3);
   }
 
-  /** EDGE adaptiveThreshold(녹색): 중앙이 박스블러보다 C 어두우면 검은선, 아니면 유지 — 회로 오라클. */
+  /** EDGE 형태학적 그라디언트(녹색): 3×3 이웃 녹색의 (max−min) > C 이면 검은선, 아니면 유지 — 회로 오라클. */
   private static long[] edge(long[] in, int c) {
-    long[] mean = colorBoxBlur(in);
     long[] out = new long[N * N];
-    for (int i = 0; i < N * N; i++) {
-      int meanG = (int) ((mean[i] >> 8) & 0xFF), cenG = (int) ((in[i] >> 8) & 0xFF);
-      out[i] = (meanG > cenG + c) ? 0L : in[i];
+    for (int oy = 0; oy < N; oy++) {
+      for (int ox = 0; ox < N; ox++) {
+        int mn = 255, mx = 0;
+        for (int dy = -1; dy <= 1; dy++) {
+          for (int dx = -1; dx <= 1; dx++) {
+            int nx = ((ox + dx) % N + N) % N, ny = ((oy + dy) % N + N) % N;
+            int gg = (int) ((in[ny * N + nx] >> 8) & 0xFF);
+            if (gg < mn) mn = gg;
+            if (gg > mx) mx = gg;
+          }
+        }
+        out[oy * N + ox] = ((mx - mn) > c) ? 0L : in[oy * N + ox];
+      }
     }
     return out;
   }

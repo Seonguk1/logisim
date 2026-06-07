@@ -383,8 +383,8 @@ def core_components(n, reset_net="start", runn_net="_rn", with_post=True):
                 "out": "post_out",
             },
         ]
-        # --- EDGE: 중앙픽셀이 주변평균(박스블러)보다 C 어두우면(녹색 기준) 검은선, 아니면 유지(adaptiveThreshold) ---
-        # mean_g=opixG(박스평균 녹색), center=k=4 이웃 래치. opix_final = edge ? (edge?0:cen) : post_out.
+        # --- EDGE: 3×3 녹색 이웃의 (max−min) > C 이면 검은선, 아니면 유지(형태학적 그라디언트) ---
+        # 점이 아니라 연결된 선. center=k=4 이웃 래치(출력색). opix_final = edge ? (edge?0:cen) : post_out.
         comps += [
             {
                 "id": "blurore",
@@ -411,44 +411,95 @@ def core_components(n, reset_net="start", runn_net="_rn", with_post=True):
                     "Q": "cen24",
                 },
             },
+            # 9개 이웃 녹색(nbG)의 running min/max. k=0에 255/0으로 초기화, 매 k 갱신, k=8에 9개 전부 반영.
+            const("zero8", 0, 8),
+            const("c255", 255, 8),
             {
-                "id": "cenGs",
-                "type": "BitSelector",
-                "width": 24,
-                "attrs": {"group": "8"},
-                "ports": {"In": "cen24", "Sel": "csel1", "Out": "cenG"},
-            },
-            {
-                "id": "cenGx",
-                "type": "BitExtender",
-                "attrs": {"in_width": "8", "out_width": "16", "type": "zero"},
-                "ports": {"In": "cenG", "Out": "cenG16"},
-            },
-            {
-                "id": "meanGx",
-                "type": "BitExtender",
-                "attrs": {"in_width": "8", "out_width": "16", "type": "zero"},
-                "ports": {"In": "opixG", "Out": "meanG16"},
-            },
-            {
-                "id": "cgadd",
-                "type": "Adder",
-                "width": 16,
+                "id": "minbase",
+                "type": "Multiplexer",
+                "select_bits": 1,
+                "width": 8,
                 "ports": {
-                    "A": "cenG16",
-                    "B": "thrC",
-                    "Cin": "zero1",
-                    "S": "cgC",
-                    "Cout": "_cgc",
+                    "Sel": "keq0",
+                    "In0": "minq",
+                    "In1": "c255",
+                    "Out": "minbase",
                 },
+            },
+            {
+                "id": "maxbase",
+                "type": "Multiplexer",
+                "select_bits": 1,
+                "width": 8,
+                "ports": {
+                    "Sel": "keq0",
+                    "In0": "maxq",
+                    "In1": "zero8",
+                    "Out": "maxbase",
+                },
+            },
+            {
+                "id": "mmMin",
+                "type": "MinMax",
+                "width": 8,
+                "ports": {"A": "minbase", "B": "nbG", "Min": "minnext", "Max": "_mmx1"},
+            },
+            {
+                "id": "mmMax",
+                "type": "MinMax",
+                "width": 8,
+                "ports": {"A": "maxbase", "B": "nbG", "Min": "_mmn2", "Max": "maxnext"},
+            },
+            {
+                "id": "minq",
+                "type": "Register",
+                "width": 8,
+                "ports": {
+                    "D": "minnext",
+                    "Clk": "clk",
+                    "En": "run",
+                    "Reset": reset_net,
+                    "Q": "minq",
+                },
+            },
+            {
+                "id": "maxq",
+                "type": "Register",
+                "width": 8,
+                "ports": {
+                    "D": "maxnext",
+                    "Clk": "clk",
+                    "En": "run",
+                    "Reset": reset_net,
+                    "Q": "maxq",
+                },
+            },
+            # grad = max−min (≥0). edge = grad > C(=thrC, 16bit). grad 8bit → 16 확장 후 비교.
+            {
+                "id": "gradsub",
+                "type": "Subtractor",
+                "width": 8,
+                "ports": {
+                    "A": "maxnext",
+                    "B": "minnext",
+                    "Bin": "zero1",
+                    "Out": "grad",
+                    "Bout": "_gb",
+                },
+            },
+            {
+                "id": "gradext",
+                "type": "BitExtender",
+                "attrs": {"in_width": "8", "out_width": "16", "type": "zero"},
+                "ports": {"In": "grad", "Out": "grad16"},
             },
             {
                 "id": "isedge",
                 "type": "Comparator",
                 "width": 16,
                 "ports": {
-                    "A": "meanG16",
-                    "B": "cgC",
+                    "A": "grad16",
+                    "B": "thrC",
                     "GT": "isedge",
                     "EQ": "_ee",
                     "LT": "_le",
